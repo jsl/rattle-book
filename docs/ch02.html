@@ -1,0 +1,840 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Meaning as a tree - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-2-meaning-as-a-tree"><a class="header" href="#chapter-2-meaning-as-a-tree">Chapter 2. Meaning as a tree</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>Before you can prove that a program is right, someone has to write down what the program <em>does</em>. That description is itself a program, and the choices made in it decide which proofs are easy, which are hard, and which say nothing at all.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> the laws of trees (monad laws, <code>iterate_unfold</code>) as equalities, in <code>Proofs/Tree.antt</code>.</li>
+<li><strong>Proved:</strong> <code>pausing_forever_is_unfair</code>, a check that the fairness definition rules out the silly runs.</li>
+<li><strong>Trusted:</strong> the semantics’ assumptions, such as foreign code never forging a reply, and the backend’s “No thread is starved.”</li>
+<li><strong>Tested:</strong> the interpreter is proved safe but not proved to agree with the semantics. Its tests port the semantics’ examples by hand.</li>
+<li><strong>Argued:</strong> the history, and the reasons behind design choices such as “no choice is empty,” which are my interpretation.</li>
+</ul>
+</div>
+
+<h2 id="21-what-a-semantics-is-for"><a class="header" href="#21-what-a-semantics-is-for">2.1 What a semantics is for</a></h2>
+<p>Chapter 1 kept saying things like “MIR’s semantics allows an abort at every <code>reserve</code>.” That assumes a precise, mathematical object called <em>the behavior of a MIR program</em>. This chapter is about that object: how Rattle defines it, where the ideas came from, and what the definition lets the rest of the system do.</p>
+<p>A semantics for a verifier serves several masters at once:</p>
+<ol>
+<li><strong>Contracts</strong> need it. A function’s <code>ensures</code> is a claim about what the function does, so “does” must be defined.</li>
+<li><strong>Proofs</strong> need it to be <em>modular</em>. A proof about one function shouldn’t have to look inside every function it calls, or verification of a large program never ends.</li>
+<li><strong>The compiler theorem</strong> needs it to be <em>operational enough</em> that an x86 executable can be compared with it step by step, including threads, system calls and runs that never end.</li>
+<li><strong>Testing</strong> needs it to be <em>runnable</em>, so that people can execute programs that aren’t proved yet and find out whether they fault.</li>
+</ol>
+<p>The two classical styles of semantics, denotational and operational, each serve some of these well and others badly. Rattle’s answer, stated in one line of the semantics documentation, is a hybrid:<sup class="footnote-reference" id="fr-c2-tree-1"><a href="#footnote-c2-tree">1</a></sup></p>
+<blockquote>
+<p><strong>A function means a tree.</strong> Its nodes are choices, operations and calls, and its leaves return or fault. A call is just a node, so a function’s tree doesn’t depend on any other body.</p>
+</blockquote>
+<p>and, a few lines later:</p>
+<blockquote>
+<p><strong>One machine interleaves the threads’ trees.</strong><sup class="footnote-reference" id="fr-c2-machine-1"><a href="#footnote-c2-machine">2</a></sup></p>
+</blockquote>
+<p>Each function gets a denotation, a tree built compositionally from its body. A separate machine, defined in the operational style, runs a whole program’s trees together.</p>
+<h2 id="22-two-old-traditions"><a class="header" href="#22-two-old-traditions">2.2 Two old traditions</a></h2>
+<h3 id="denotational-semantics"><a class="header" href="#denotational-semantics">Denotational semantics</a></h3>
+<p>Around 1970 Christopher Strachey and Dana Scott set out to give programming languages meanings the way logicians give meanings to formulas: map each phrase to a mathematical object, compositionally, so that the meaning of a compound phrase is a function of the meanings of its parts. Their monograph <em>Toward a Mathematical Semantics for Computer Languages</em> (1971) is the usual reference point. The hard problem was recursion: a loop’s meaning is a fixed point of an equation involving itself, and Scott’s <em>domain theory</em> supplied spaces where such fixed points exist.</p>
+<p>The payoff is <strong>compositionality</strong>: you can reason about each part on its own, and replace a part by any other with the same meaning. That is what modular verification wants. The cost is that the mathematical objects get exotic. Nondeterminism needs <em>powerdomains</em> (Plotkin, 1976; Smyth, 1978), and with concurrency the objects stop looking like anything a machine does.</p>
+<h3 id="operational-semantics"><a class="header" href="#operational-semantics">Operational semantics</a></h3>
+<p>The other tradition describes an <em>abstract machine</em>. Peter Landin’s SECD machine (1964) did this for a functional language. Gordon Plotkin’s Aarhus notes, <em>A Structural Approach to Operational Semantics</em> (1981), made it systematic: inference rules, guided by the program’s syntax, define a <em>step relation</em> between configurations. Gilles Kahn’s <em>natural semantics</em> (1987) gave the “big-step” variant. Operational semantics is concrete and easy to extend with threads, memory and I/O, which is why most verified compilers use it. CompCert’s languages each have a small-step semantics, and its theorem is a simulation between them. The cost is that compositionality isn’t automatic.</p>
+<h3 id="monads-and-effects-as-operations"><a class="header" href="#monads-and-effects-as-operations">Monads, and effects as operations</a></h3>
+<p>The bridge came from Eugenio Moggi (1989, 1991), who showed that state, exceptions, nondeterminism and I/O could all be described in denotational semantics by a <em>monad</em>: a type constructor <code>T</code> with <code>return</code> and a “bind” that sequences computations. Gordon Plotkin and John Power (around 2001–2003) refined this: many effects are best described by a set of <strong>operations</strong>, such as <code>get</code>, <code>put</code>, <code>choose</code> and <code>read</code>, and the monad is the free structure they generate. Plotkin and Matija Pretnar (2009) added <strong>handlers</strong>, which give operations their meaning later. On this view, a computation is a tree of the operations it performs, and an interpretation is a fold over the tree.</p>
+<p>In Haskell this became the folklore <strong>free monad</strong>:</p>
+<pre><code class="language-haskell">data Free f a = Pure a | Impure (f (Free f a))
+</code></pre>
+<p>Wouter Swierstra’s “Data Types à la Carte” (2008) used it to combine effects, and Oleg Kiselyov and Hiromi Ishii’s “freer” monads (2015) stored the continuation as a plain function from the operation’s answer. That last form is very close to Rattle’s.</p>
+<h2 id="23-interaction-trees-and-choice-trees"><a class="header" href="#23-interaction-trees-and-choice-trees">2.3 Interaction trees and choice trees</a></h2>
+<p>A free monad describes <em>finite</em> computations well. Programs that loop forever need infinite ones, and in a proof assistant, unlike in lazy Haskell, infinite structures must be defined with care.</p>
+<p>Venanzio Capretta’s <em>delay monad</em> (2005) gave the first piece: a coinductive type where a computation is either <code>now a</code> or <code>later</code> another computation, so an infinite stack of <code>later</code>s is divergence. Programs that can loop become total functions into this type.</p>
+<p><strong>Interaction trees</strong> (Li-yao Xia, Yannick Zakowski, Paul He, Chung-Kil Hur, Gregory Malecha, Benjamin Pierce and Steve Zdancewic, POPL 2020) combined the two ideas in Coq. An interaction tree over an event signature <code>E</code> is coinductive, with three kinds of node:</p>
+<ul>
+<li><code>Ret r</code>: finished with result <code>r</code>;</li>
+<li><code>Tau t</code>: a silent internal step, then <code>t</code>;</li>
+<li><code>Vis e k</code>: perform the visible event <code>e</code>, then continue with <code>k</code> applied to its answer.</li>
+</ul>
+<p>An infinite loop is an infinite chain of <code>Tau</code>s, never a non-terminating definition. Interaction trees come with a monad structure, an <code>iter</code> combinator for loops, and <em>equivalence up to taus</em> (<code>eutt</code>), which ignores finite runs of silent steps. Crucially for us, the paper treats <em>recursive calls</em> as events too: calls appear as <code>Vis</code> nodes, and a handler (<code>mrec</code> in the library) ties the knot afterward by substituting the callee’s tree for each call. Interaction trees went on to underpin Vellvm, a semantics for LLVM IR (Zakowski and coauthors, ICFP 2021).</p>
+<p>Rattle’s list of related work credits exactly that piece:<sup class="footnote-reference" id="fr-c2-itrees-1"><a href="#footnote-c2-itrees">3</a></sup></p>
+<blockquote>
+<p>Xia et al., <em>Interaction Trees</em> (POPL 2020): calls as open operations, and recursion as their handler.</p>
+</blockquote>
+<p>Interaction trees are deterministic apart from events’ answers. Nondeterminism can be added as an event, but then the natural equivalences don’t match how people reason about nondeterministic programs. <strong>Choice trees</strong> (Nicolas Chappe, Paul He, Ludovic Henrio, Yannick Zakowski and Steve Zdancewic, POPL 2023) made branching a primitive node, in two kinds: a <em>stepping</em> branch, which counts as an observable step, and a <em>delayed</em> branch, which is invisible (the paper writes them <code>BrS</code> and <code>BrD</code>, if I remember its notation correctly). A delayed branch with one child plays the role of <code>Tau</code>. Their equivalences are bisimulations that treat branches as genuine nondeterminism, so concurrency could be modeled with the same toolkit. Again from the related-work list:<sup class="footnote-reference" id="fr-c2-ctrees-1"><a href="#footnote-c2-ctrees">4</a></sup></p>
+<blockquote>
+<p>Chappe et al., <em>Choice Trees</em> (POPL 2023): nondeterministic choice as a node.</p>
+</blockquote>
+<p>The family resemblance looks like this:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Structure</th><th>Finished</th><th>Silent step</th><th>Effect</th><th>Choice</th><th>Undefined or stuck</th></tr>
+</thead>
+<tbody>
+<tr><td>Free monad</td><td><code>Pure a</code></td><td>(none)</td><td><code>Impure (f …)</code></td><td>as an effect</td><td>(none)</td></tr>
+<tr><td>Delay monad</td><td><code>now a</code></td><td><code>later t</code></td><td>(none)</td><td>(none)</td><td>(none)</td></tr>
+<tr><td>Interaction tree</td><td><code>Ret</code></td><td><code>Tau</code></td><td><code>Vis e k</code></td><td>as an event</td><td>as an event</td></tr>
+<tr><td>Choice tree</td><td><code>Ret</code></td><td>a delayed (invisible) branch with one child</td><td><code>Vis e k</code></td><td>a branch node, stepping (observable) or delayed (invisible)</td><td>a branch with no children (stuck)</td></tr>
+<tr><td>Rattle’s <code>Tree</code></td><td><code>ret</code></td><td><code>choose (fin 0)</code></td><td><code>op o k</code></td><td><code>choose arity k</code></td><td><code>fault</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The last row is the subject of the next section.</p>
+<h2 id="24-rattles-trees"><a class="header" href="#24-rattles-trees">2.4 Rattle’s trees</a></h2>
+<p>The definitions are short enough to quote almost whole. They live in <code>rattle/logic/semantics/trees/src/Node.antt</code> and <code>Tree.antt</code>, written in AnTT, Rattle’s proof language (Chapter 13).</p>
+<p>A <strong>signature</strong> is a set of operations, each with the type of its answer:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/trees/src/Node.antt</code></div>
+
+<pre><code class="language-antt">pub record Signature : Type 1 where
+  pub Operation : Type 0
+  pub Answer : Operation → Type 0
+</code></pre>
+<p>Two signatures combine with <code>⊕</code>, a disjoint union. A <strong>node</strong> is one layer of a tree, with its children of some type <code>Child</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/trees/src/Node.antt</code></div>
+
+<pre><code class="language-antt">pub data Node (E : Signature) (A Child : Type 0) : Type 0 where
+  ret : A → Node E A Child
+  fault : Node E A Child  -- undefined behavior
+  choose : (arity : Arity) → (Choice arity → Child) → Node E A Child  -- any child may run
+  op : (o : E.Operation) → (E.Answer o → Child) → Node E A Child
+</code></pre>
+<p>And a <strong>tree</strong> is the greatest solution of <code>Tree E A = Node E A (Tree E A)</code>, which means trees may be infinite. The file’s header calls them what they are: “Choice trees, which may be infinite.”<sup class="footnote-reference" id="fr-c2-header-1"><a href="#footnote-c2-header">5</a></sup></p>
+<p>Each of the following details is a design decision.</p>
+<p><strong>There’s no <code>Tau</code>.</strong> A silent step is a choice with exactly one child:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/trees/src/Tree.antt</code></div>
+
+<pre><code class="language-antt">-- A silent step. An endless run of them is divergence.
+abbrev pub step : Tree E A → Tree E A
+step t = node (choose (fin 0) λ _. t)
+</code></pre>
+<p><strong>No choice is empty.</strong> <code>Arity</code> is either <code>fin n</code>, meaning <code>n + 1</code> children, or <code>ω</code>, meaning one child for each natural number. The comment on <code>Arity</code> is explicit: “<code>n + 1</code> for <code>fin n</code>, so never none.”<sup class="footnote-reference" id="fr-c2-never-none-1"><a href="#footnote-c2-never-none">6</a></sup> In choice trees, a branch with no children is a legitimate node: it is a stuck computation, which has no behaviors at all. In refinement calculi, a program with no behaviors is a <em>miracle</em> (Carroll Morgan’s term): it refines every specification, because the inclusion <code>behaviors(C) ⊆ behaviors(S)</code> holds trivially when the left side is empty. My interpretation: by making empty choice unrepresentable, Rattle makes sure that no tree can satisfy a contract by having no runs at all. Undefined behavior gets its own leaf, <code>fault</code>, and that leaf is what a proof must rule out.</p>
+<p><strong>Countable choice is allowed.</strong> <code>choose ω</code> picks a natural number, used for example for a NaN’s bits (§2.6). Unbounded nondeterminism is classically awkward for domain-based semantics (Krzysztof Apt and Gordon Plotkin studied it in 1986, in connection with fairness). Rattle’s trees are just possibly-infinite data, so it costs nothing.</p>
+<p><strong>Infinite trees without coinduction.</strong> The encoding’s header explains: “antt has no coinductive types. Its library builds infinite trees from a node’s shape and the positions of its children.”<sup class="footnote-reference" id="fr-c2-encoding-1"><a href="#footnote-c2-encoding">7</a></sup> The library type <code>M</code> of <em>non-wellfounded trees</em> follows Benedikt Ahrens, Paolo Capriotti and Régis Spadotti (TLCA 2015).<sup class="footnote-reference" id="fr-c2-ahrens-1"><a href="#footnote-c2-ahrens">8</a></sup> Trees are built with <code>generate</code>, an unfold from a seed.</p>
+<p><strong>The laws are equalities.</strong> <code>Proofs/Tree.antt</code> begins: “The laws of trees. They are all equalities, and none holds by computation.”<sup class="footnote-reference" id="fr-c2-laws-1"><a href="#footnote-c2-laws">9</a></sup> The monad laws (<code>pure-bind</code>, <code>bind-pure</code>, <code>bind_assoc</code>), the behavior of <code>&gt;&gt;=</code> on each kind of node (<code>fault-bind</code>, <code>step-bind</code>, <code>trigger-bind</code>), and the unfolding law for loops (<code>iterate_unfold</code>) are stated with AnTT’s path equality <code>≡</code>. The laws about a single node (<code>pure-bind</code>, <code>fault-bind</code>, <code>step-bind</code>, <code>trigger-bind</code>) follow from how <code>&gt;&gt;=</code> acts on a root (<code>node-bind</code>). The ones about whole trees (<code>bind-pure</code>, <code>bind_assoc</code>, <code>iterate_unfold</code>) are proved from one coinduction principle, <code>follows_unique</code>. In Coq’s interaction-tree library such laws hold up to a bisimulation relation instead. In my reading, AnTT’s cubical setting lets Rattle state them as plain equalities, usable for rewriting anywhere. The laws keep silent steps: <code>step t &gt;&gt;= next</code> equals <code>step (t &gt;&gt;= next)</code>. There is no built-in “up to taus” equivalence, and that suits Rattle, which proves termination (§2.11).</p>
+<p><strong>Bind and loops.</strong> Sequencing replaces each <code>ret a</code> leaf with the tree <code>next a</code>, exactly as in a free monad. Loops use <code>iterate</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/trees/src/Tree.antt</code></div>
+
+<pre><code class="language-antt">-- Runs `body a`. On `inl a'` it takes a silent step and runs again from `a'`, and on `inr b` it
+-- returns `b`.
+unfoldable pub iterate : (body : A → Tree E (A ⊎ B)) → A → Tree E B
+</code></pre>
+<p>The silent step between iterations makes an endless loop an infinite tree, as in interaction trees’ <code>iter</code>.</p>
+<h2 id="25-from-a-mir-function-to-a-tree"><a class="header" href="#25-from-a-mir-function-to-a-tree">2.5 From a MIR function to a tree</a></h2>
+<p>The function that turns MIR into trees is <code>denotation</code>, in <code>rattle/logic/semantics/denotation/src/Denotation.antt</code>. Its header says what it does: “What one function means: a tree in which each call is left as an operation.”<sup class="footnote-reference" id="fr-c2-denotation-1"><a href="#footnote-c2-denotation">10</a></sup></p>
+<p>Its type is worth reading slowly:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Denotation.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub denotation :
+    Declarations
+    → Function
+    → (generic_args : List Concrete) (arguments : List Value) (result : Concrete)
+    → Tree (Op ⊕ Call) Value
+</code></pre>
+<p>Given the declarations, a function, its generic arguments, its argument values, and the result type the caller expects, you get a tree. So:</p>
+<ul>
+<li><strong>There is one tree per argument list.</strong> The trees for <code>f(3)</code> and <code>f(4)</code> are different objects.</li>
+<li><strong>There is one tree per instantiation of a generic.</strong> The comment above <code>denotation</code> puts it this way: “A generic function has one tree for each list of generic arguments. So shared and specialized code have the same specification.”<sup class="footnote-reference" id="fr-c2-generic-1"><a href="#footnote-c2-generic">11</a></sup> This is why Rattle can compile generic code either once, with witness tables, or once per type, and verify only one version (Chapter 6).</li>
+<li><strong>The tree’s operations come from two signatures</strong>, <code>Op</code> and <code>Call</code>, defined in <code>Operations.antt</code>: “They form two signatures: <code>Op</code>, whose members are <code>Builtin</code>s, and <code>Call</code>, whose members are <code>Invocation</code>s.”<sup class="footnote-reference" id="fr-c2-signatures-1"><a href="#footnote-c2-signatures">12</a></sup></li>
+</ul>
+<p>The built-in operations are few:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Operations.antt</code></div>
+
+<pre><code class="language-antt">pub data Builtin : Type 0 where
+  abort : AbortKind → Builtin
+  on_world : Request → Builtin
+  -- Does nothing, or aborts for lack of stack or of room for witness tables.
+  reserve : Room → Builtin
+  -- The size is what the thread asks of the backend, in bytes, and 0 means the default.
+  spawn : Invocation → (stack_size : ℕ) → Builtin
+  system_call : (name : String) (operands : List Value) → Builtin
+</code></pre>
+<p><code>on_world</code> covers every interaction with shared state: memory, atomics, futexes, and waiting for a system call’s reply. A <code>Call</code>’s answer is a <code>Value</code>: “A call is answered by the value that the callee returns.”<sup class="footnote-reference" id="fr-c2-answered-1"><a href="#footnote-c2-answered">13</a></sup> A few patterns recur in the body of <code>denotation</code>.</p>
+<p><strong>The prologue.</strong> Every function starts with <code>prologue</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Denotation.antt</code></div>
+
+<pre><code class="language-antt">-- A function first reserves its frame, and then builds its tables if it has any.
+abbrev pub prologue : Function → Tree (Op ⊕ Call) Value → Tree (Op ⊕ Call) Value
+prologue f next = reserving true for_frame (reserving (builds_tables f) for_tables next)
+</code></pre>
+<p>So every function’s tree starts with an <code>op (reserve for_frame)</code> node, the first of the points where Chapter 1’s “may always abort” applies, in plain view. It isn’t the only one (§2.6).</p>
+<p><strong>Faults from bad states.</strong> Whenever the semantics needs something to exist (a local’s value, a well-typed result, a layout), it uses <code>or_fault</code>, which turns <code>none</code> into a <code>fault</code> leaf. The file’s header says: “A value of the wrong type faults, as does reading a local that was never assigned.”<sup class="footnote-reference" id="fr-c2-wrong-type-1"><a href="#footnote-c2-wrong-type">14</a></sup> The semantics is defined on <em>untyped</em> MIR, and a type error is undefined behavior that a proof must rule out. My interpretation: this keeps the type checker out of the trusted base. If it lets an ill-typed statement through, the function’s proof still stands in the way.</p>
+<p><strong>Control flow.</strong> <code>run_body</code> threads a <code>Flow</code> value (continue, exit some enclosing blocks, or return) through statements. Blocks, loops and exits by depth come from WebAssembly.<sup class="footnote-reference" id="fr-c2-wasm-1"><a href="#footnote-c2-wasm">15</a></sup> Loops become <code>iterate</code>.</p>
+<p><strong>Calls.</strong> The <code>call</code> statement evaluates its callee and arguments and then performs a <code>Call</code> operation:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Denotation.antt</code></div>
+
+<pre><code class="language-antt">trigger (inr (call callee values result)) &gt;&gt;= finish_with context types locals target
+</code></pre>
+<p>That <code>trigger</code> is the whole story of a call in the caller’s tree. The callee’s body isn’t referenced (§2.8).</p>
+<p>Here is a sketch of what that produces for a tiny function. The source is illustrative Rust-style code that hasn’t been compiled, <code>log</code> stands for any other function, and the tree is a hand drawing, not output from any tool. I assume strict arithmetic, so overflow faults:</p>
+<div class="snippet-tag">Excerpt: not compiled on its own</div>
+
+<pre><code class="language-rust">fn double_then_log(x: u32) -&gt; u32 {
+    let y = x * 2;      // overflow is a fault
+    log(y);             // a call to some other function
+    y
+}</code></pre>
+<pre><code class="language-text">denotation(double_then_log, args = [x]):
+
+op reserve(for_frame)            -- may abort: stack
+ └─ (x * 2 overflows?)           -- decided by x, not a choice node
+     ├─ yes: fault
+     └─ no:  op Call(log, [2x])  -- the callee's body is not here
+              └─ λ _ . ret 2x
+</code></pre>
+<p>Since the tree is built for a particular <code>x</code>, the overflow test isn’t a branch at all. For <code>x = 3_000_000_000</code> the tree is <code>reserve</code>, then <code>fault</code>. For <code>x = 5</code> it’s <code>reserve</code>, a call, then <code>ret 10</code>. A <code>requires { x &lt;= 1000 }</code> limits the proof to trees with no <code>fault</code> leaf.</p>
+<h2 id="26-nondeterminism-as-implementation-freedom"><a class="header" href="#26-nondeterminism-as-implementation-freedom">2.6 Nondeterminism as implementation freedom</a></h2>
+<p>Chapter 1 explained that nondeterminism in a <em>specification</em> is freedom for the <em>implementation</em>: the compiler may resolve any choice, and the proof must hold for every resolution. Rattle expresses that freedom in two places: <code>choose</code> nodes in a tree, and choices the <em>machine</em> makes as it runs the trees. Inside trees, choice is rare. The clearest example is a NaN’s bits:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Denotation.antt</code></div>
+
+<pre><code class="language-antt">-- A value that is about to become bytes needs bits for its NaNs, if it has any without.
+abbrev pub choose_nans : Option Value → Tree (Op ⊕ Call) ℕ
+choose_nans value = cond (holds_of value has_nan) (node (choose ω pure)) (pure 0)
+</code></pre>
+<p>The semantics documentation explains the design: the type <code>maybe_nan</code> “has one NaN with no bits, so its arithmetic is total and deterministic. That NaN gets bits when it becomes bytes, or from <code>choose_bits</code>.”<sup class="footnote-reference" id="fr-c2-nan-1"><a href="#footnote-c2-nan">16</a></sup> Float arithmetic stays deterministic, and hardware’s freedom over NaN payloads is pushed to the moment it becomes observable. Most of the freedom is in the machine. The table collects the places I found:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What the implementation may choose</th><th>Where the choice is made</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>Where each allocation and static lands</td><td><code>Placement</code> at program start; <code>MemoryChoice</code> at each allocation</td><td><code>Machine.antt</code> (<code>Starts</code>), <code>World.antt</code></td></tr>
+<tr><td>A NaN’s bits when it becomes bytes</td><td><code>choose ω</code> in the tree</td><td><code>Denotation.antt</code></td></tr>
+<tr><td>Which thread runs next</td><td>the <code>schedules</code> step</td><td><code>Machine.antt</code></td></tr>
+<tr><td>Which earlier write an atomic read sees</td><td>the “age” of a message</td><td><code>World.antt</code> (<code>RequestChoice</code>)</td></tr>
+<tr><td>Which sleepers a wake wakes, and spurious wake-ups</td><td><code>wake</code>’s choice; the <code>wakes_up</code> step</td><td><code>World.antt</code>, <code>Machine.antt</code></td></tr>
+<tr><td>What bytes uninitialized memory sends to a system call</td><td><code>junk</code></td><td><code>World.antt</code></td></tr>
+<tr><td>What a system call replies</td><td>the platform’s <code>allows</code></td><td><code>Platform.antt</code></td></tr>
+<tr><td>Whether a mapping, remapping or spawn is refused</td><td><code>map_pages</code>’s <code>MemoryChoice</code> (a refusal is a <code>map_refused</code> event); <code>remap_pages</code>’s choice (a refusal leaves no event); the <code>spawn_fails</code> step</td><td><code>Memory.antt</code>, <code>World.antt</code>, <code>Machine.antt</code>, semantics README</td></tr>
+<tr><td>Whether a <code>reserve</code> (frame, scope or tables), a stack allocation or a thread-local lookup runs out of room</td><td>the <code>exhausts</code> step versus the ordinary step</td><td><code>Machine.antt</code> (<code>runs_out</code>), <code>Thread.antt</code></td></tr>
+<tr><td>Whether the heap runs out</td><td><strong>not a machine choice</strong>: library code executes <code>abort heap_overflow</code> when the allocator gives up, for example after Linux refuses a mapping</td><td>Chapter 1, §1.5</td></tr>
+</tbody>
+</table>
+</div>
+<p>The next-to-last row shows how Chapter 1’s “may always abort” rule is built. Take a <code>reserve</code> node, whose answer type is <code>Unit</code>. A thread at that node can take either of two steps: <code>ThreadStep.reserves</code> continues, and <code>StepBy.exhausts</code> halts the program. <code>exhausts</code> applies wherever <code>runs_out</code> gives an abort kind, and <code>runs_out</code> has five cases:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Machine.antt</code></div>
+
+<pre><code class="language-antt">-- Only these operations can run out of room. When there is enough is for a backend to promise.
+abbrev pub runs_out : Thread → Option AbortKind
+runs_out (at_node (op (inl (reserve for_frame)) _) _) = some stack_overflow
+runs_out (at_node (op (inl (reserve (for_scope _))) _) _) = some stack_overflow
+runs_out (at_node (op (inl (reserve for_tables)) _) _) = some table_overflow
+runs_out (at_node (op (inl (on_world (plain (allocate_stack _ _)))) _) _) = some stack_overflow
+runs_out (at_node (op (inl (on_world (find_thread_local _ _ _))) _) _) = some stack_overflow
+runs_out _ = none
+</code></pre>
+<p>So three kinds of <code>reserve</code>, the allocation of stack storage and a thread local’s lookup can each be cut off, which matches the semantics documentation: “Only named operations can run out of stack or of room for witness tables: <code>reserve</code>, and allocating stack storage or a thread local.”<sup class="footnote-reference" id="fr-c2-named-1"><a href="#footnote-c2-named">17</a></sup> Nothing restricts when <code>exhausts</code> may be taken. (<code>reserve end_of_scope</code> is in no case, matching its comment “gives that back, and never aborts.”<sup class="footnote-reference" id="fr-c2-end-scope-1"><a href="#footnote-c2-end-scope">18</a></sup>)</p>
+<p>The heap isn’t on that list. MIR has no allocator. When library code can’t get memory (for example, the platform refused a <code>map_pages</code>, which the machine <em>may</em> choose to do), it executes an explicit <code>abort heap_overflow</code>, an ordinary abort statement that runs when control reaches it, like a panic (Chapter 1, §1.5). So the only nondeterminism behind a heap abort is in the platform’s and the machine’s answers. Whether to abort is decided by code, and that’s why a contract can rule it out.</p>
+<p>All of this is <em>demonic</em> nondeterminism: an adversary makes every choice, and the proof must hold whatever it does. The semantics describes the <em>envelope</em> of permitted implementations, and refinement (Chapter 1) lets each implementation pick one path through it. Compare the C standard, which has three tiers of freedom in prose: implementation-defined, unspecified, and undefined. Rattle has two. Every freedom is a choice the proof must cover in full, and everything else is <code>fault</code>.</p>
+<h2 id="27-two-ways-to-stop-as-two-kinds-of-node"><a class="header" href="#27-two-ways-to-stop-as-two-kinds-of-node">2.7 Two ways to stop, as two kinds of node</a></h2>
+<p>Chapter 1 explained <em>why</em> Rattle separates faults from aborts. Here’s how the tree makes the separation structural.</p>
+<p>A <strong>fault</strong> is a constructor of <code>Node</code>: <code>fault</code>, commented “undefined behavior.” Nothing handles it, nothing comes after it, and the machine turns a thread at a fault into the outcome <code>faulted</code>, commented “undefined behavior, so compiled code may do anything.”<sup class="footnote-reference" id="fr-c2-outcome-1"><a href="#footnote-c2-outcome">19</a></sup></p>
+<p>An <strong>abort</strong> is an <em>operation</em>: <code>op (abort kind) k</code>. Its answer type is empty:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Operations.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub BuiltinAnswer : Builtin → Type 0
+BuiltinAnswer (abort _) = ⊥
+</code></pre>
+<p>So its continuation <code>k</code> has type <code>⊥ → Tree …</code>, a function that can never be called. In Denotation.antt that continuation is written <code>absurd</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/denotation/src/Denotation.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub aborting : {A : Type 0} → AbortKind → Tree (Op ⊕ Call) A
+aborting kind = node (op (inl (abort kind)) absurd)
+</code></pre>
+<p>An operation with no possible answers is the algebraic-effects way to write “this never returns,” as for exceptions. Unlike <code>fault</code>, an abort <em>is</em> an effect: visible, with a reason, and recorded by the machine as the outcome <code>aborted kind</code>. That choice, effect versus leaf, carries the whole distinction. A contract can talk about effects, and Rattle’s <em>limits</em> do, banning for example the heap’s abort. Nothing can talk about what follows a fault, because the semantics has nothing there.</p>
+<h2 id="28-calls-as-nodes-and-why-that-makes-proofs-modular"><a class="header" href="#28-calls-as-nodes-and-why-that-makes-proofs-modular">2.8 Calls as nodes, and why that makes proofs modular</a></h2>
+<p>In a conventional operational semantics, a call continues <em>into the callee’s code</em>, so the caller’s meaning depends on every function it might reach. Rattle’s trees cut that dependency. A call is an <code>op (inr (call callee arguments result)) k</code> node whose children are indexed by the <code>Value</code> returned. Every value has a subtree, whether or not the real callee can return it. The callee’s behavior comes in at two separate places.</p>
+<p><strong>In the machine</strong>, which acts as the handler for <code>Call</code>. A thread is a current node plus a stack of waiting callers (<code>Thread.antt</code>):</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/semantics/machine/src/Thread.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">-- A function that is waiting for a call to return.
+abbrev pub Caller : Type 0
+Caller = Value → Computation
+
+pub data Thread : Type 0 where
+  at_node : Node (Op ⊕ Call) Value Computation → (callers : List Caller) → Thread
+</code></pre>
+<p>The <code>calls</code> step looks up the callee’s tree with <code>enter</code> and pushes the continuation. <code>returns</code> pops it and feeds it the value. This is Xia et al.’s “recursion as handler,” done with an explicit stack rather than by substituting trees into trees.</p>
+<p><strong>In the logic</strong>, which never looks at the callee’s body at all. From the logic’s README:<sup class="footnote-reference" id="fr-c2-sees-1"><a href="#footnote-c2-sees">20</a></sup></p>
+<blockquote>
+<p><strong>A proof sees its callees’ contracts and never their bodies.</strong> One theorem links the crates. Termination needs a measure that falls at each call.</p>
+</blockquote>
+<p>And on the shape of a function’s meaning in the logic:<sup class="footnote-reference" id="fr-c2-spec-1"><a href="#footnote-c2-spec">21</a></sup></p>
+<blockquote>
+<p><strong>A function means a tree, and its contract is a spec, which is any predicate on its run.</strong> A run is the tree with its calls left open, and the ownership that its signature gives.</p>
+</blockquote>
+<p>“The tree with its calls left open” is exactly what <code>denotation</code> produces. At each call node, a proof assumes the callee’s contract. Linking per-function proofs into one statement about a program is a separate theorem, done once.</p>
+<p>Most modern verifiers work function by function against callees’ specifications; Hoare’s rule for procedures (1971) is an early ancestor. What the tree semantics adds is that the <em>semantics itself</em> is organized the same way, so there’s no gap between “the meaning of <code>f</code>” and “what the proof of <code>f</code> reasons about.” My interpretation: a change to a callee’s body can’t invalidate a caller’s proof unless the contract changes.</p>
+<p><strong>Foreign code is just a tree.</strong> A function with no MIR body gets its tree from the program record (<code>Program.antt</code>):</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/semantics/denotation/src/Program.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">-- What a function with no MIR does. Foreign code is any tree, so it can use memory and call back.
+pub foreign : FunctionId → (arguments : List Value) (result : Concrete) → Tree (Op ⊕ Call) Value
+</code></pre>
+<p>So foreign code can call back, and can do anything a MIR function could. In a standalone program, calling a body-less function faults. The semantics documentation lists one assumption here: “That foreign code never performs <code>await_reply</code> itself, which would forge a reply.”<sup class="footnote-reference" id="fr-c2-forge-1"><a href="#footnote-c2-forge">22</a></sup></p>
+<p><strong>Recursion costs nothing extra.</strong> A recursive function’s tree contains a call node for itself, not a copy, so it has no infinite path whenever its body has no loops. That includes the retry loops the semantics gives some atomics: a <code>fetch</code> other than an add or subtract may be “a compare-exchange loop … and need never end.”<sup class="footnote-reference" id="fr-c2-fetch-1"><a href="#footnote-c2-fetch">23</a></sup> Deep recursion appears only in the machine, as a growing caller stack, and each entry’s <code>reserve for_frame</code> lets the machine stop it at any depth.</p>
+<h2 id="29-system-calls-as-request-and-reply"><a class="header" href="#29-system-calls-as-request-and-reply">2.9 System calls as request and reply</a></h2>
+<p>MIR has no files, sockets or processes. The semantics documentation is blunt:<sup class="footnote-reference" id="fr-c2-no-files-1"><a href="#footnote-c2-no-files">24</a></sup></p>
+<blockquote>
+<p><strong>MIR has no files or processes.</strong> A platform describes each of its system calls: the memory that it touches, and what it may answer. A call is two steps, a request and a reply, each with an event in the trace. So calls can overlap, and a read can return what a write that is still under way has sent.</p>
+</blockquote>
+<p>In the tree, a system call is one operation whose answer is an integer. The two steps live in the machine. <code>calls_platform</code> validates the request, appends a <code>requested</code> event, and parks the thread at <code>on_world (await_reply it)</code>. Later, possibly after other threads have run, the machine chooses what the call received and its result, checks them against the platform’s <code>allows</code>, fills the buffers, and appends a <code>replied</code> event (<code>World.antt</code>):</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/World.antt</code></div>
+
+<pre><code class="language-antt">perform (await_reply call) (received, result) world = do
+  filled ← fill_buffers call.filled received world
+  let it : Exchange = record { request = call.request; received = received; result = result }
+  assume (fits (signed_word target) result &amp;&amp; call.row.allows world.trace it)
+  done (result, record filled { trace = world.trace ++ [ replied me it ] })
+</code></pre>
+<p>A platform gives a record per system call (<code>Platform.antt</code>): its <code>footprint</code> in memory, whether it accepts what is sent, whether it exits, and what it <code>allows</code> as a reply <em>given the trace so far</em>. That last parameter is where a model of an operating system lives. <code>machine/tests/src/Linux.antt</code> is “a toy platform with five calls.”<sup class="footnote-reference" id="fr-c2-toy-1"><a href="#footnote-c2-toy">25</a></sup></p>
+<ul>
+<li><strong>Overlap.</strong> A <code>read</code> on a pipe can reply with bytes from a <code>write</code> that hasn’t replied yet. A one-event model can’t express that.</li>
+<li><strong>A quiet answer is always possible.</strong> Every <code>SystemCall</code> supplies <code>can_answer</code>: an allowed reply that fills no buffer, such as an error. My interpretation: a waiting thread can always be moved forward, which fairness relies on. The logic’s README: “A fair run is shown to exist only if no tree has an <code>await_reply</code> of its own … and only on a platform that can answer quietly.”<sup class="footnote-reference" id="fr-c2-fair-exists-1"><a href="#footnote-c2-fair-exists">26</a></sup></li>
+<li><strong>Refusals are events</strong>, <code>map_refused</code> and <code>spawn_refused</code>: “So compiled code can’t just pretend to have been refused.”<sup class="footnote-reference" id="fr-c2-refused-1"><a href="#footnote-c2-refused">27</a></sup></li>
+<li><strong>Uninitialized bytes leak</strong>: “Sending uninitialized bytes to a system call is defined, so no fault rules out that leak.”<sup class="footnote-reference" id="fr-c2-junk-1"><a href="#footnote-c2-junk">28</a></sup></li>
+<li><strong>Exit is a request that never replies</strong>, and the machine halts with <code>stopped</code>.</li>
+</ul>
+<p>CompCert records a system call as one event with its arguments and result. CakeML’s I/O goes through a foreign-function interface specified by an <em>oracle</em>. Interaction trees use one <code>Vis</code> event per call. Rattle’s split is, as far as I know, unusual among verified compilers,<sup class="footnote-reference" id="fr-c2-unusual-1"><a href="#footnote-c2-unusual">29</a></sup> and the reason is concurrency: the backend theorem promises that “requests and replies come in the same order”,<sup class="footnote-reference" id="fr-c2-order-1"><a href="#footnote-c2-order">30</a></sup> which means something only if they are separate.</p>
+<h2 id="210-the-machine-interleaving-trees"><a class="header" href="#210-the-machine-interleaving-trees">2.10 The machine: interleaving trees</a></h2>
+<p>Everything comes together in <code>machine/src/Machine.antt</code>. Its header sets the tone: “The machine that runs a program, a step at a time. Compiled code may end only as the machine may.”<sup class="footnote-reference" id="fr-c2-machine-header-1"><a href="#footnote-c2-machine-header">31</a></sup></p>
+<p>A <strong>state</strong> is either <code>running</code> with a list of threads and a shared <code>World</code> (memory, the history of accesses that defines races and atomics, sleeping threads, and the trace) or <code>halted</code> with an outcome and a trace. The outcomes:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Machine.antt</code></div>
+
+<pre><code class="language-antt">pub data Outcome : Type 0 where
+  returned : Value → Outcome
+  stopped : Outcome  -- by the request that ends the trace
+  aborted : AbortKind → Outcome
+  faulted : Outcome  -- undefined behavior, so compiled code may do anything
+</code></pre>
+<p>A <strong>step</strong> lets any awake thread do one thing: choose, reserve, call, return, perform a request, start a system call, spawn or have a spawn refused, halt, run out of room (<code>exhausts</code>), fault on a bad request or system call, or free a finished thread’s thread locals. Two steps belong to no thread. <code>wakes_up</code> lets a sleeper time out “or wake up for no reason,” and <code>pauses</code> does nothing:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Machine.antt</code></div>
+
+<pre><code class="language-antt">-- Nothing happens. So a run goes on even if every thread is asleep, or the program has halted.
+pauses : (state : State) → Step program state state
+</code></pre>
+<p>Because a step is always available, every run extends forever, so a “run” can uniformly be an infinite sequence of states. The machine also defines <code>MayEnd</code>, <code>MayHaveTrace</code> and <code>MayDeadlock</code>, the observables the compiler theorem uses. Memory and races are Chapters 3 and 4.</p>
+<h2 id="211-fairness-termination-and-deadlock-defined-on-runs"><a class="header" href="#211-fairness-termination-and-deadlock-defined-on-runs">2.11 Fairness, termination and deadlock, defined on runs</a></h2>
+<p>Chapter 10 is about <em>proving</em> that programs finish. This section is about what “finish” <em>means</em>.</p>
+<h3 id="why-termination-needs-a-precondition"><a class="header" href="#why-termination-needs-a-precondition">Why termination needs a precondition</a></h3>
+<p>One thread spins on an atomic flag, waiting for another to set it. If the scheduler never runs the setter, the program never ends, but that’s the scheduler’s fault. Termination must exclude such runs:</p>
+<blockquote>
+<p><strong>Termination has a precondition on the run,</strong> usually that it is fair: no thread stays runnable without moving, and no atomic write is passed over forever. A deadlock is a fair run that never ends.</p>
+</blockquote>
+<p>Daniel Lehmann, Amir Pnueli and Jonathan Stavi (1981) distinguished strengths of fairness, and Nissim Francez’s <em>Fairness</em> (1986) surveyed the area. <strong>Weak fairness</strong> (their <em>justice</em>): a thread <em>continuously</em> enabled from some point eventually moves. <strong>Strong fairness</strong> (their <em>fairness</em>, later called <em>compassion</em> by Manna and Pnueli): a thread enabled <em>infinitely often</em> eventually moves. Leslie Lamport’s TLA (1994) has both as <code>WF</code> and <code>SF</code>.</p>
+<h3 id="rattles-definitions"><a class="header" href="#rattles-definitions">Rattle’s definitions</a></h3>
+<p>A run is an infinite sequence of states, each linked to the next by a step (<code>Fairness.antt</code>):</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Fairness.antt</code></div>
+
+<pre><code class="language-antt">pub record Run (program : Program) : Type 0 where
+  pub state : (time : ℕ) → State
+  pub step : (time : ℕ) → Step program (state time) (state (suc time))
+</code></pre>
+<p>Fairness has two parts:</p>
+<div class="snippet-tag">Excerpt: not compiled on its own</div>
+
+<pre><code class="language-antt">pub record IsFair : Type 0 where
+  -- No thread stays runnable without moving.
+  pub to_threads : (id : ThreadId) (now : ℕ) → (later : ℕ) × now ≤ later × HasTurn id later
+  -- From some time on, no write that has been made by now is passed over.
+  pub to_writes : (now : ℕ) → (settled : ℕ) × ( … )
+</code></pre>
+<p><code>HasTurn id later</code> says: <em>if</em> thread <code>id</code> is runnable at <code>later</code>, it moves then. So for every <code>now</code> there’s a later time when the thread isn’t runnable or moves. That is exactly weak fairness, relative to <code>is_runnable</code> rather than to “has an enabled step.” (The two differ: a sleeper with a timeout counts as runnable, though only a <code>wakes_up</code> step can move it.) A thread that is runnable only now and then may be passed over every time.</p>
+<p>Fairness also says nothing about <em>which</em> sleeper a wake picks, and spurious wake-ups are allowed. So, as the file says: “A fair run may still have endless spurious wake-ups, and a wake may pick any sleeper. So a thread can lose the race for a lock forever.”<sup class="footnote-reference" id="fr-c2-spurious-1"><a href="#footnote-c2-spurious">32</a></sup> Such a thread is asleep, not runnable, so no strength of fairness over “runnable” would help. Fair locks and Chapter 10’s proofs deal with that.</p>
+<p>Fairness to <em>writes</em> is for weak memory (Chapter 4), where an atomic read may return an older write. Without it, a spinning reader could read a stale flag forever. Rattle credits Ori Lahav and coauthors, <em>Making Weak Memory Models Fair</em>, for the idea.<sup class="footnote-reference" id="fr-c2-lahav-1"><a href="#footnote-c2-lahav">33</a></sup></p>
+<p>What counts as <strong>runnable</strong> depends on a parameter, <code>MayHang</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Fairness.antt</code></div>
+
+<pre><code class="language-antt">-- Which threads need never take their next step.
+abbrev pub MayHang : Type 0
+MayHang = Thread → Bool
+
+-- The usual choice: those that wait for a reply to certain system calls, such as a server's `read`.
+abbrev pub in_calls : ((name : String) (arguments : List ℕ) → Bool) → MayHang
+</code></pre>
+<p>A <code>read</code> on a socket may legitimately wait forever, so a termination claim lists the calls it assumes will return. A sleeper with no timeout isn’t runnable; one <em>with</em> a timeout is, so the timeout must expire. <code>machine/tests/src/Fairness.antt</code> builds a seven-thread state, checks by computation which threads are runnable when <code>close</code> may hang, and proves that pausing forever there is unfair:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/tests/src/Fairness.antt</code></div>
+
+<pre><code class="language-antt">pausing_forever_is_unfair : ¬ (
+    IsFair {program = on_linux} close_may_hang
+      (record { state = λ _. seven_threads; step = λ _. pauses _ }))
+</code></pre>
+<p><code>pauses</code> makes every infinite run possible; fairness rules out the silly ones.</p>
+<h3 id="termination-and-deadlock"><a class="header" href="#termination-and-deadlock">Termination and deadlock</a></h3>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Fairness.antt</code></div>
+
+<pre><code class="language-antt">-- No run that meets a precondition goes on forever. With `IsFair`, that rules out deadlock too. An
+-- abort or a fault counts as ending, so safety is a separate claim.
+abbrev pub Terminates :
+    (program : Program) (main : Invocation) (Assumed : Run program → Type 0) → Type 0
+Terminates program main Assumed =
+    (run : Run program) → Starts program main (run.state 0) → Assumed run → ¬ (NeverHalts run)
+</code></pre>
+<p>This is Chapter 1 in miniature: “An abort or a fault counts as ending.” So a program first proves it never faults, and termination then says it reaches <em>some</em> ending. Which one is for contracts and limits. A deadlock is a state:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Machine.antt</code></div>
+
+<pre><code class="language-antt">-- `main` is blocked, and so is every other thread that hasn't ended. So a program in which one
+-- thread keeps running is never deadlocked, even if others wait for each other.
+abbrev pub Deadlocked : State → Type 0
+</code></pre>
+<p>In a deadlocked state no thread is runnable, so the run that reaches it and then pauses forever is fair, and it never halts. That’s why <code>Terminates</code> under <code>IsFair</code> rules out deadlock, as its comment says. (Pausing is also fair to writes: a <code>pauses</code> step passes over no write.) The semantics documentation’s “Not modeled” list names the edges: “Neither <code>Terminates</code> nor <code>Deadlocked</code> sees one stuck thread while others run,” so a server whose workers deadlocked while its accept loop runs is neither. And “A thread in [a system call] is never deadlocked.”<sup class="footnote-reference" id="fr-c2-not-modeled-1"><a href="#footnote-c2-not-modeled">34</a></sup></p>
+<p>The compiler theorem carries all this to the executable: “Since runs can be infinite, this preserves termination and deadlock freedom along with safety, though an overflow counts as terminating.” It assumes, of the real system, “No thread is starved.”<sup class="footnote-reference" id="fr-c2-starved-1"><a href="#footnote-c2-starved">35</a></sup></p>
+<h2 id="212-the-interpreter-one-seeded-path-through-the-tree"><a class="header" href="#212-the-interpreter-one-seeded-path-through-the-tree">2.12 The interpreter: one seeded path through the tree</a></h2>
+<p>A semantics written in a proof assistant tells you what a program may do. It doesn’t run the program. For that, Rattle has an interpreter, <code>rattle/compiler/interpreter</code>, whose README opens:<sup class="footnote-reference" id="fr-c2-interp-1"><a href="#footnote-c2-interp">36</a></sup></p>
+<blockquote>
+<p>This crate runs a MIR program once, with a seed deciding every choice that the semantics leaves open. We use it to test lowering without a backend, as a reference for backends, and to find undefined behavior in programs that aren’t proved yet.</p>
+</blockquote>
+<p>Its closest relative is Miri, credited in Rattle’s related-work list as “an interpreter that finds undefined behavior, with a seed for addresses, schedules and weak memory.”<sup class="footnote-reference" id="fr-c2-miri-1"><a href="#footnote-c2-miri">37</a></sup> A nondeterministic semantics can’t be executed in full, so pick <em>one</em> path pseudo-randomly and report faithfully what happens on it. The seed drives a SplitMix64 generator;<sup class="footnote-reference" id="fr-c2-splitmix-1"><a href="#footnote-c2-splitmix">38</a></sup> <code>Options::seed</code> “Decides every choice, so runs with the same options are the same,” and <code>rattle interpret</code> takes <code>--seed</code>.<sup class="footnote-reference" id="fr-c2-seed-1"><a href="#footnote-c2-seed">39</a></sup> The interpreter follows the trees without building them:</p>
+<blockquote>
+<p>There are no trees here. Where the semantics gives a node, the interpreter performs the operation or makes the choice at once.<sup class="footnote-reference" id="fr-c2-no-trees-1"><a href="#footnote-c2-no-trees">40</a></sup></p>
+</blockquote>
+<p>My interpretation: building and walking the tree are fused, as in any efficient free-monad implementation. The fusion isn’t proved: “The crate is proved safe, and <code>specs/Holding.antt</code> says what it keeps true of the handles and values that it holds. It isn’t proved to agree with the semantics.” Its tests port most of the semantics’ examples by hand.<sup class="footnote-reference" id="fr-c2-holding-1"><a href="#footnote-c2-holding">41</a></sup></p>
+<p>The scheduler picks a random thread that hasn’t ended for a turn of random length: “Short turns interleave finely, and long ones let a thread get far ahead.”<sup class="footnote-reference" id="fr-c2-turns-1"><a href="#footnote-c2-turns">42</a></sup> If every live thread is blocked, the run ends <code>Deadlocked</code>. The interpreter’s <code>Outcome</code> adds its own endings, such as <code>OutOfSteps</code> and <code>TooComplex</code>, and faults carry reasons like <code>Overflow</code> or <code>UseAfterFree</code>: “The semantics has only one fault, so the reasons are the interpreter’s own.”<sup class="footnote-reference" id="fr-c2-reasons-1"><a href="#footnote-c2-reasons">43</a></sup> The README’s example:</p>
+<pre><code class="language-text">faulted: Overflow
+  thread 0, in factorial at [4]: an assignment
+</code></pre>
+<p>Under “What it doesn’t explore,” the README lists runs the semantics permits but the interpreter never produces, among them:<sup class="footnote-reference" id="fr-c2-explore-1"><a href="#footnote-c2-explore">44</a></sup></p>
+<ul>
+<li>“A short or interrupted read or write, an interrupted sleep, or a refused map, remap or spawn, unless <code>Options::is_unreliable</code> is set.”</li>
+<li>“Running out of stack before <code>max_interpreted_call_depth</code>, or of room for tables while a function’s terms need fewer than <code>max_held_types</code> parts of witnesses.” So the “may always abort” choice at each <code>reserve</code> is resolved as <em>don’t abort</em> until a fixed depth.</li>
+<li>“A <code>Fetch</code> that has to retry. Where the semantics makes it a loop, the first try succeeds.”</li>
+<li>“A switch of threads within a statement.”</li>
+<li>“A sleeper that wakes for no reason once every thread is blocked. The run ends as <code>Deadlocked</code> instead.”</li>
+</ul>
+<p>“Where it differs” adds departures: six simulated system calls, simulated time (“A step takes 100 ns”), and a few limits and fault timings of its own.<sup class="footnote-reference" id="fr-c2-differs-1"><a href="#footnote-c2-differs">45</a></sup></p>
+<p>So a run that ends <code>returned</code> shows that <em>one</em> path is fault-free; a proof covers all of them. A run that ends <code>faulted</code> is more telling: provided the path is one the machine allows, which is the intent (“Each run is meant to be one that the machine allows”), no proof of that program can succeed. But the README names a few faults of its own that the semantics lacks: “A place past the end of the address space faults at once. The semantics would allow an access of no bytes there,” and, when computing a constant, “Reading a pointer as a number faults.”<sup class="footnote-reference" id="fr-c2-own-faults-1"><a href="#footnote-c2-own-faults">46</a></sup> So a reported fault still needs checking against the semantics. One more role: “The compiler trusts it to compute constants, and a program’s proof is about the MIR that holds their values.” A wrong constant can’t make a proof unsound, but it can make the MIR differ from what the author meant (Appendix A).</p>
+<h2 id="213-summary"><a class="header" href="#213-summary">2.13 Summary</a></h2>
+<ul>
+<li><strong>Denotational semantics</strong> (Scott and Strachey) gives compositional meanings. <strong>Operational semantics</strong> (Landin, Plotkin, Kahn) describes a machine. Rattle uses both: each function <em>denotes</em> a tree, and one <em>machine</em> interleaves the trees.</li>
+<li>The tree type descends from <strong>free monads</strong>, Moggi’s <strong>monads</strong>, Plotkin and Power’s <strong>algebraic effects</strong>, <strong>interaction trees</strong> (Xia et al., POPL 2020: calls as open operations, recursion as their handler) and <strong>choice trees</strong> (Chappe et al., POPL 2023: nondeterministic choice as a node).</li>
+<li>Rattle’s <code>Node</code> has four constructors: <code>ret</code>, <code>fault</code>, <code>choose</code> and <code>op</code>. A silent step is a one-child <code>choose</code>. No choice is empty. Trees may be infinite, built in AnTT without coinduction, and their laws are equalities.</li>
+<li>A MIR function’s tree is built per argument list and per generic instantiation. Every tree starts with <code>reserve for_frame</code>. Ill-typed MIR faults rather than being assumed away.</li>
+<li><strong>Nondeterminism is implementation freedom</strong>: NaN bits in the tree, and addresses, schedules, atomic reads, wake-ups, uninitialized bytes, system-call replies, refusals and running out of stack or table room in the machine. Running out of heap is not a machine choice: library code executes <code>abort heap_overflow</code>. Every choice is demonic: the proof must cover all of them.</li>
+<li>A <strong>fault</strong> is a leaf with nothing after it. An <strong>abort</strong> is an operation whose answer type is empty, so it is a visible, nameable effect (Chapter 1 explains why the difference matters).</li>
+<li><strong>Calls are nodes.</strong> A caller’s tree doesn’t contain its callee’s body. The machine handles calls with a stack, and the logic handles them with contracts, so proofs are modular. Foreign code is any tree.</li>
+<li><strong>System calls</strong> are a request and a later reply, each an event in the trace, so calls can overlap and the compiler theorem can promise their order. Refusals are events too.</li>
+<li><strong>Termination and deadlock</strong> are defined on infinite runs, under <strong>fairness</strong> to threads (weak fairness, relative to <code>is_runnable</code>) and to atomic writes (after Lahav et al.). Aborts and faults count as ending, so safety is a separate claim. A stuck thread among running ones is neither terminated nor deadlocked.</li>
+<li>The <strong>interpreter</strong> reads the semantics as one seeded path, like Miri. It builds no trees, isn’t proved to agree with the semantics, and lists the paths it never explores. A fault it finds is evidence of real undefined behavior, as far as the unproved interpreter can be trusted. A clean run covers only that path.</li>
+</ul>
+<h2 id="214-exercises"><a class="header" href="#214-exercises">2.14 Exercises</a></h2>
+<p><strong>1. Draw a tree.</strong> In the style of §2.5, draw the tree that <code>denotation</code> gives for this illustrative function at <code>n = 2</code>, assuming strict arithmetic: <code>fn sum_to(n: u32) -&gt; u32 { let mut s = 0; let mut i = 0; while i &lt; n { i += 1; s += i; } s }</code>. Mark every <code>reserve</code>, every silent step that <code>iterate</code> adds, and every place a <code>fault</code> leaf could appear. Then say what changes at <code>n = 0</code>.</p>
+<p><em>Hint:</em> the tree is built for one argument list, so arithmetic is not a branch.</p>
+<p><strong>2. Find the flaw.</strong> Two claims, each with a flaw. (a) “Suppose <code>Arity</code> allowed a choice with no children. A function whose body is that choice would be a harmless dead end.” Explain, using the word <em>miracle</em>, why that would be dangerous for contracts. (b) “The interpreter ran my program under 1,000 seeds and every run returned, so the program never faults.” Say what the runs do show, and name two kinds of run from §2.12 that no seed produces.</p>
+<p><strong>3. Answer types.</strong> Open <code>rattle/logic/semantics/denotation/src/Operations.antt</code> and read <code>BuiltinAnswer</code>. For each <code>Builtin</code>, give its answer type and say how many children an <code>op</code> node for it has. Which one makes the continuation uncallable, and how does that give the difference between an abort and a <code>fault</code> described in §2.7?</p>
+<p><strong>4. Who must move?</strong> Read <code>rattle/logic/semantics/machine/tests/src/Fairness.antt</code>. Using the comments and the definition of <code>seven_threads</code>, predict which threads are runnable when <code>close</code> may hang, then check your answer against the list the file computes. Explain in your own words why <code>pausing_forever_is_unfair</code> holds, and why the same proof would fail for a state in which every thread is asleep with no timeout.</p>
+<p><em>Hint:</em> compare <code>HasTurn</code> with §2.11’s argument about <code>Deadlocked</code>.</p>
+<p><strong>5. One seeded path.</strong> Write a small program whose <code>main</code> computes the factorial of 12 in <code>u32</code> with strict arithmetic, and a second version that computes the factorial of 13. Run each with <code>rattle interpret</code> under several values of <code>--seed</code>. Before running, predict the outcome of each, and whether changing the seed can change either. Then add a second thread that shares no data with the first and repeat: what, if anything, can the seed now change?</p>
+<p><em>Hint:</em> §2.6 lists the choices the machine makes; which of them does this program reach?</p>
+<h2 id="further-reading-for-chapter-2"><a class="header" href="#further-reading-for-chapter-2">Further reading for Chapter 2</a></h2>
+<ul>
+<li>D. Scott and C. Strachey, <em>Toward a Mathematical Semantics for Computer Languages</em>, Oxford PRG Technical Monograph, 1971.</li>
+<li>P. J. Landin, “The Mechanical Evaluation of Expressions,” <em>The Computer Journal</em>, 1964.</li>
+<li>G. D. Plotkin, <em>A Structural Approach to Operational Semantics</em>, Aarhus University lecture notes, 1981 (reprinted in <em>JLAP</em>, 2004).</li>
+<li>G. Kahn, “Natural Semantics,” STACS 1987.</li>
+<li>G. D. Plotkin, “A Powerdomain Construction,” <em>SIAM Journal on Computing</em>, 1976.</li>
+<li>E. Moggi, “Notions of Computation and Monads,” <em>Information and Computation</em>, 1991.</li>
+<li>G. Plotkin and J. Power, “Algebraic Operations and Generic Effects,” <em>Applied Categorical Structures</em>, 2003. G. Plotkin and M. Pretnar, “Handlers of Algebraic Effects,” ESOP 2009.</li>
+<li>W. Swierstra, “Data Types à la Carte,” <em>JFP</em>, 2008. O. Kiselyov and H. Ishii, “Freer Monads, More Extensible Effects,” Haskell Symposium 2015.</li>
+<li>V. Capretta, “General Recursion via Coinductive Types,” <em>LMCS</em>, 2005.</li>
+<li>L. Xia, Y. Zakowski, P. He, C.-K. Hur, G. Malecha, B. C. Pierce, S. Zdancewic, “Interaction Trees: Representing Recursive and Impure Programs in Coq,” POPL 2020.</li>
+<li>N. Chappe, P. He, L. Henrio, Y. Zakowski, S. Zdancewic, “Choice Trees: Representing Nondeterministic, Recursive, and Impure Programs in Coq,” POPL 2023.</li>
+<li>B. Ahrens, P. Capriotti, R. Spadotti, “Non-wellfounded Trees in Homotopy Type Theory,” TLCA 2015.</li>
+<li>K. R. Apt and G. D. Plotkin, “Countable Nondeterminism and Random Assignment,” <em>JACM</em>, 1986.</li>
+<li>D. Lehmann, A. Pnueli, J. Stavi, “Impartiality, Justice and Fairness: The Ethics of Concurrent Termination,” ICALP 1981. N. Francez, <em>Fairness</em>, Springer, 1986.</li>
+<li>L. Lamport, “The Temporal Logic of Actions,” <em>TOPLAS</em>, 1994.</li>
+<li>O. Lahav et al., “Making Weak Memory Models Fair” (as credited in Rattle’s <code>RELATED_WORK.md</code>).</li>
+<li>A. Haas et al., “Bringing the Web up to Speed with WebAssembly,” PLDI 2017.</li>
+<li>R. Jung et al., “Miri: Practical Undefined Behavior Detection for Rust,” POPL 2026 (as credited in Rattle’s <code>RELATED_WORK.md</code>).</li>
+<li>G. L. Steele Jr., D. Lea, C. H. Flood, “Fast Splittable Pseudorandom Number Generators,” OOPSLA 2014.</li>
+<li>Rattle sources used:
+<ul>
+<li><code>rattle/logic/semantics/README.md</code> (big ideas, details and limits, not modeled)</li>
+<li><code>rattle/logic/semantics/trees/src/Node.antt</code>, <code>Tree.antt</code>, <code>Tree/Encoding.antt</code>, <code>Proofs/Tree.antt</code></li>
+<li><code>rattle/logic/semantics/denotation/src/Denotation.antt</code>, <code>Operations.antt</code>, <code>Program.antt</code>, <code>Platform.antt</code></li>
+<li><code>rattle/logic/semantics/machine/src/Machine.antt</code>, <code>Thread.antt</code>, <code>World.antt</code>, <code>Fairness.antt</code>, <code>History.antt</code></li>
+<li><code>rattle/logic/semantics/machine/tests/src/Fairness.antt</code>, <code>Deadlock.antt</code></li>
+<li><code>rattle/logic/README.md</code> (big ideas; termination and deadlock)</li>
+<li><code>rattle/compiler/backend/refinement/README.md</code> (the theorem and its assumptions)</li>
+<li><code>rattle/compiler/interpreter/README.md</code>, <code>src/run.rt</code>, <code>src/outcome.rt</code>, <code>src/choices.rt</code>, <code>src/machine.rt</code></li>
+<li><code>rattle/RELATED_WORK.md</code> (sections <code>logic/semantics</code>, <code>compiler/backend/refinement</code>, <code>compiler/interpreter</code>)</li>
+</ul>
+</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-c2-tree">
+<p>rattle/logic/semantics/README.md:12. <a href="#fr-c2-tree-1">↩</a></p>
+</li>
+<li id="footnote-c2-machine">
+<p>rattle/logic/semantics/README.md:16. <a href="#fr-c2-machine-1">↩</a></p>
+</li>
+<li id="footnote-c2-itrees">
+<p>rattle/RELATED_WORK.md:74. <a href="#fr-c2-itrees-1">↩</a></p>
+</li>
+<li id="footnote-c2-ctrees">
+<p>rattle/RELATED_WORK.md:75. <a href="#fr-c2-ctrees-1">↩</a></p>
+</li>
+<li id="footnote-c2-header">
+<p>rattle/logic/semantics/trees/src/Tree.antt:4. <a href="#fr-c2-header-1">↩</a></p>
+</li>
+<li id="footnote-c2-never-none">
+<p>rattle/logic/semantics/trees/src/Node.antt:18. <a href="#fr-c2-never-none-1">↩</a></p>
+</li>
+<li id="footnote-c2-encoding">
+<p>rattle/logic/semantics/trees/src/Tree/Encoding.antt:4. <a href="#fr-c2-encoding-1">↩</a></p>
+</li>
+<li id="footnote-c2-ahrens">
+<p>Credited in rattle/RELATED_WORK.md:76. <a href="#fr-c2-ahrens-1">↩</a></p>
+</li>
+<li id="footnote-c2-laws">
+<p>rattle/logic/semantics/trees/src/Proofs/Tree.antt:4. Attributing the plain equalities to AnTT’s cubical setting is my interpretation; the file says only that the laws are equalities and none holds by computation. <a href="#fr-c2-laws-1">↩</a></p>
+</li>
+<li id="footnote-c2-denotation">
+<p>rattle/logic/semantics/denotation/src/Denotation.antt:4. <a href="#fr-c2-denotation-1">↩</a></p>
+</li>
+<li id="footnote-c2-generic">
+<p>rattle/logic/semantics/denotation/src/Denotation.antt:293–294. <a href="#fr-c2-generic-1">↩</a></p>
+</li>
+<li id="footnote-c2-signatures">
+<p>rattle/logic/semantics/denotation/src/Operations.antt:4. <a href="#fr-c2-signatures-1">↩</a></p>
+</li>
+<li id="footnote-c2-answered">
+<p>rattle/logic/semantics/denotation/src/Operations.antt:89. <a href="#fr-c2-answered-1">↩</a></p>
+</li>
+<li id="footnote-c2-wrong-type">
+<p>rattle/logic/semantics/denotation/src/Denotation.antt:6. <a href="#fr-c2-wrong-type-1">↩</a></p>
+</li>
+<li id="footnote-c2-wasm">
+<p>rattle/RELATED_WORK.md:71 credits Haas et al., PLDI 2017. <a href="#fr-c2-wasm-1">↩</a></p>
+</li>
+<li id="footnote-c2-nan">
+<p>rattle/logic/semantics/README.md:11. <a href="#fr-c2-nan-1">↩</a></p>
+</li>
+<li id="footnote-c2-named">
+<p>rattle/logic/semantics/README.md:76. <a href="#fr-c2-named-1">↩</a></p>
+</li>
+<li id="footnote-c2-end-scope">
+<p>rattle/logic/semantics/denotation/src/Operations.antt:65. <a href="#fr-c2-end-scope-1">↩</a></p>
+</li>
+<li id="footnote-c2-outcome">
+<p>The <code>Outcome</code> type, rattle/logic/semantics/machine/src/Machine.antt:39 onward. <a href="#fr-c2-outcome-1">↩</a></p>
+</li>
+<li id="footnote-c2-sees">
+<p>rattle/logic/README.md:39. <a href="#fr-c2-sees-1">↩</a></p>
+</li>
+<li id="footnote-c2-spec">
+<p>rattle/logic/README.md:29. <a href="#fr-c2-spec-1">↩</a></p>
+</li>
+<li id="footnote-c2-forge">
+<p>rattle/logic/semantics/README.md:116. <a href="#fr-c2-forge-1">↩</a></p>
+</li>
+<li id="footnote-c2-fetch">
+<p>rattle/logic/semantics/README.md:72. <a href="#fr-c2-fetch-1">↩</a></p>
+</li>
+<li id="footnote-c2-no-files">
+<p>rattle/logic/semantics/README.md:14. <a href="#fr-c2-no-files-1">↩</a></p>
+</li>
+<li id="footnote-c2-toy">
+<p>rattle/logic/semantics/README.md:121. <a href="#fr-c2-toy-1">↩</a></p>
+</li>
+<li id="footnote-c2-fair-exists">
+<p>rattle/logic/README.md:139. <a href="#fr-c2-fair-exists-1">↩</a></p>
+</li>
+<li id="footnote-c2-refused">
+<p>rattle/logic/semantics/denotation/src/Platform.antt:30. <a href="#fr-c2-refused-1">↩</a></p>
+</li>
+<li id="footnote-c2-junk">
+<p>rattle/logic/semantics/README.md:67. <a href="#fr-c2-junk-1">↩</a></p>
+</li>
+<li id="footnote-c2-unusual">
+<p>This isn’t a survey. Concurrent verified systems such as CertiKOS, or concurrent variants of CompCert, weren’t checked. <a href="#fr-c2-unusual-1">↩</a></p>
+</li>
+<li id="footnote-c2-order">
+<p>rattle/compiler/backend/refinement/README.md:7. <a href="#fr-c2-order-1">↩</a></p>
+</li>
+<li id="footnote-c2-machine-header">
+<p>rattle/logic/semantics/machine/src/Machine.antt:4. <a href="#fr-c2-machine-header-1">↩</a></p>
+</li>
+<li id="footnote-c2-spurious">
+<p>rattle/logic/semantics/machine/src/Fairness.antt:76–77. <a href="#fr-c2-spurious-1">↩</a></p>
+</li>
+<li id="footnote-c2-lahav">
+<p>rattle/RELATED_WORK.md:86. <a href="#fr-c2-lahav-1">↩</a></p>
+</li>
+<li id="footnote-c2-not-modeled">
+<p>rattle/logic/semantics/README.md:111 and :114. <a href="#fr-c2-not-modeled-1">↩</a></p>
+</li>
+<li id="footnote-c2-starved">
+<p>rattle/compiler/backend/refinement/README.md:7 (the theorem) and :24 (the assumption). <a href="#fr-c2-starved-1">↩</a></p>
+</li>
+<li id="footnote-c2-interp">
+<p>rattle/compiler/interpreter/README.md:3. <a href="#fr-c2-interp-1">↩</a></p>
+</li>
+<li id="footnote-c2-miri">
+<p>rattle/RELATED_WORK.md:118. <a href="#fr-c2-miri-1">↩</a></p>
+</li>
+<li id="footnote-c2-splitmix">
+<p>rattle/compiler/interpreter/src/choices.rt. rattle/RELATED_WORK.md:120 credits Steele, Lea and Flood for SplitMix64. <a href="#fr-c2-splitmix-1">↩</a></p>
+</li>
+<li id="footnote-c2-seed">
+<p>rattle/compiler/interpreter/src/run.rt:17; <code>--seed</code> is in rattle/compiler/interpreter/README.md:16. <a href="#fr-c2-seed-1">↩</a></p>
+</li>
+<li id="footnote-c2-no-trees">
+<p>rattle/compiler/interpreter/README.md:26. <a href="#fr-c2-no-trees-1">↩</a></p>
+</li>
+<li id="footnote-c2-holding">
+<p>rattle/compiler/interpreter/README.md:20. <a href="#fr-c2-holding-1">↩</a></p>
+</li>
+<li id="footnote-c2-turns">
+<p><code>choose_thread</code> and the turn comment, rattle/compiler/interpreter/src/machine.rt:244 and :268. <a href="#fr-c2-turns-1">↩</a></p>
+</li>
+<li id="footnote-c2-reasons">
+<p>rattle/compiler/interpreter/src/outcome.rt:44. <a href="#fr-c2-reasons-1">↩</a></p>
+</li>
+<li id="footnote-c2-explore">
+<p>rattle/compiler/interpreter/README.md:28–45. <a href="#fr-c2-explore-1">↩</a></p>
+</li>
+<li id="footnote-c2-differs">
+<p>rattle/compiler/interpreter/README.md:49 onward; simulated time at :52. <a href="#fr-c2-differs-1">↩</a></p>
+</li>
+<li id="footnote-c2-own-faults">
+<p>rattle/compiler/interpreter/README.md:30 (“Each run is meant to be one that the machine allows”), :55 and :66 (the interpreter’s own faults), and :20 (computing constants). <a href="#fr-c2-own-faults-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch01.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch03.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch01.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch03.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

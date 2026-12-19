@@ -1,0 +1,730 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Proving a compiler versus checking its output - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-11-proving-a-compiler-versus-checking-its-output"><a class="header" href="#chapter-11-proving-a-compiler-versus-checking-its-output">Chapter 11. Proving a compiler versus checking its output</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>You can prove that a cook never poisons anyone, or you can taste every dish before it leaves the kitchen. A good kitchen does some of each, and lets the cook improvise only where the taster will catch the mistakes.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> one theorem for all three code generators: <code>IsCompiled</code> for each function, <code>IsBuiltFrom</code> for each build.</li>
+<li><strong>Proved:</strong> the MIR optimizer for any chain of passes (<code>optimizing_composes</code>), and each dev-specializer copy a version of its generic function (<code>IsVersion</code>). The heuristics that choose are untrusted.</li>
+<li><strong>Tested:</strong> that a build finishes, optimizes, and doesn’t overflow at once; the backend, by fuzzing against the MIR interpreter. Determinism isn’t proved.</li>
+<li><strong>Argued:</strong> that removing unused storage would break refinement.</li>
+<li><strong>Trusted:</strong> the <code>rattle</code> binary and its bootstrap (AnTT, the Rust toolchain, the reference front end, the scripts). The recheck path removes the binary from this list for <code>verified</code>.</li>
+</ul>
+</div>
+
+<h2 id="111-two-ways-to-trust-a-compiler"><a class="header" href="#111-two-ways-to-trust-a-compiler">11.1 Two ways to trust a compiler</a></h2>
+<p>Chapter 1 stated the backend’s theorem: every fair run of the executable corresponds to a fair run of its MIR. This chapter asks how a compiler earns a theorem like that, and why Rattle earns it in more than one way at once.</p>
+<p><strong>Prove the compiler.</strong> Write the compiler in a language with a logic, state what “correct translation” means, and prove that the compiler meets that statement <em>for every input</em>. This is a <em>verified</em> or <em>certified</em> compiler, like CompCert or CakeML.</p>
+<p><strong>Check the output.</strong> Leave the compiler alone, possibly unverified and possibly huge, and after each compilation run a separate <em>validator</em> that compares this source with this output and says yes or no. A “no” teaches you something but leaves you without a program. This is <em>translation validation</em>.</p>
+<p>Each has a weakness. Proving a whole optimizing compiler is expensive, and every clever heuristic must be proved with the rest. Checking output is cheap to bolt on, but a validator can refuse correct output, and an unproved validator is one more program to trust.</p>
+<p>The modern answer, which CompCert used from the start for graph coloring and widened over the following years, and which Rattle adopts nearly everywhere, is a hybrid: <strong>write the search as untrusted code, and prove a checker for its answer.</strong> The register allocator can be as clever as you like, because a proved checker accepts or refuses each allocation. The README of Rattle’s dev-mode specializer puts the rule in one sentence:<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup></p>
+<blockquote>
+<p>No choice can make code wrong.</p>
+</blockquote>
+<p>This chapter is about how that sentence is made true. Sections 11.2–11.5 give the history and theory. Sections 11.6–11.11 take Rattle’s backend apart. Sections 11.12–11.13 face the oldest worry, which no theorem about a compiler’s source removes: the binary you run might not be the one the source describes.</p>
+<h2 id="112-from-mccarthy-to-compcert"><a class="header" href="#112-from-mccarthy-to-compcert">11.2 From McCarthy to CompCert</a></h2>
+<p><strong>McCarthy and Painter, 1967.</strong> John McCarthy and James Painter’s “Correctness of a Compiler for Arithmetic Expressions” is usually counted as the first compiler correctness proof. The source had constants, variables and addition. The target was a machine with an accumulator and memory. The proof was by hand, by induction on the expression, and its statement already had the shape later theorems kept: the compiled code leaves in the accumulator the value the source semantics assigns, and doesn’t disturb the memory that holds variables. (Chapter 1 noted that Rattle’s <code>examples/exprc</code> echoes this paper.)</p>
+<p><strong>Milner and Weyhrauch, 1972.</strong> Robin Milner and Richard Weyhrauch’s “Proving Compiler Correctness in a Mechanized Logic” moved the proof onto a machine, in Stanford LCF (Chapter 14 tells what LCF became). The language was a small ALGOL-like one compiled to a stack machine. As I understand it, part of the proof was machine-checked and the rest sketched. What matters here is that the theorem became a statement in a logic, checked by a program.</p>
+<p><strong>Morris, 1973, and the CLI stack.</strong> F. Lockwood Morris’s “Advice on Structuring Compilers and Proving Them Correct” gave the picture textbooks still draw: a square whose top edge is the compiler, whose sides map programs to meanings, and which must <em>commute</em>. In the late 1980s, J Strother Moore, Warren Hunt, William Bevier, William Young and colleagues at Computational Logic Inc. stacked verified layers in the Boyer–Moore prover: a microprocessor (FM8502), a compiler for the language Piton, and a small kernel. It was the first serious attempt at “proofs all the way down.”</p>
+<p><strong>CompCert, 2006 onward.</strong> Xavier Leroy’s CompCert made the idea industrial. It compiles most of C to several architectures, is written and proved in Coq (now Rocq), and has been used in avionics. Three of its choices matter here.</p>
+<p>First, <strong>the theorem is about behaviors.</strong> As Chapter 1 described, a program terminates with a trace and an exit status, diverges, or goes wrong. If the source can’t go wrong, every behavior of the compiled program is a behavior of the source.</p>
+<p>Second, <strong>the proof is a chain of simulations,</strong> one per pass, composed (Section 11.3).</p>
+<p>Third, <strong>some passes are validated rather than proved.</strong> From the 2006 paper on, CompCert computed its register allocator’s graph coloring in untrusted OCaml and checked the result in Coq. Rideau and Leroy (2010) extended validation to the whole allocation, spilling included, a design that later entered the released compiler. Jean-Baptiste Tristan and Leroy built verified validators, as research prototypes not all of which shipped, for instruction scheduling, lazy code motion and software pipelining (2008–2010), and CompCert’s parser came to be validated too (Jourdan, Pottier and Leroy, 2012). So CompCert is already a hybrid: a theorem “for every input” holds because each run either passes a proved check or stops.</p>
+<p>An outside test supports the approach. In 2011 Xuejun Yang, Yang Chen, Eric Eide and John Regehr ran Csmith, a random generator of C programs, against many compilers. It found hundreds of bugs in GCC and LLVM. In CompCert it found bugs only in parts that weren’t then verified, and no wrong-code bugs in the verified middle.</p>
+<p><strong>CakeML, 2014 onward.</strong> CakeML (Kumar, Myreen, Norrish and Owens, POPL 2014; a new backend by Tan et al., 2016) is a verified ML compiler in HOL4. Its theorem has the explicit “or it stopped early for lack of memory” clause that Chapter 1 discussed. And it is <em>bootstrapped inside the logic</em>: the compiler is applied to its own source by evaluation inside HOL4, which yields a theorem about the resulting machine code. So the CakeML <em>binary</em> has a proof, not just its source (Section 11.12).</p>
+<p><strong>Vellvm and CompCertO, briefly.</strong> Vellvm (Zhao, Nagarakatte, Martin and Zdancewic, 2012) formalized LLVM’s IR in Coq, later with interaction trees (Zakowski et al., 2021), the tool Chapter 2 traces into Rattle’s MIR. CompCertO (Koenig and Shao, 2021), after Compositional CompCert (Stewart et al., 2015), gives each module a semantics of its calls in and out, so separately compiled pieces link with a theorem. Rattle meets that problem crate by crate (Section 11.8).</p>
+<h2 id="113-what-a-simulation-is"><a class="header" href="#113-what-a-simulation-is">11.3 What a simulation is</a></h2>
+<p>A correctness proof can’t compare possibly infinite behaviors directly, so it relates <em>states</em>. Pick a relation <code>R</code> between a source state and a target state (“this register holds that variable, this stack slot holds that local, and so on”). Then show that steps preserve it.</p>
+<p>A <strong>forward simulation</strong> says: if <code>R(s, t)</code> and the source steps from <code>s</code> to <code>s'</code>, the target can step from <code>t</code> to some <code>t'</code> with <code>R(s', t')</code>, producing the same events. A <strong>backward simulation</strong> says every target step is matched by source steps. Backward is what refinement needs, since it’s about what the <em>target</em> does. Forward is easier, because it follows the compiler’s logic: “this statement became these instructions.” CompCert’s trick is that its targets are <em>deterministic</em>, and a forward simulation into a deterministic target implies a backward one.</p>
+<p>Two complications show up in every real proof.</p>
+<p><strong>Stuttering.</strong> One source step may take many target steps, or none. If a side can stand still, a diverging run on one side could match a stopped run on the other. The fix is a <em>measure</em> that decreases whenever one side stands still. Rattle’s documentation says this plainly. The README of the O3 interface lists as a big idea “<strong>Either side may stand still for a while.</strong> A step of Low may take no instruction, and a call of Mid no step of MIR.”<sup class="footnote-reference" id="fr-n2-1"><a href="#footnote-n2">2</a></sup> The specializer’s proofs use a relation called <code>Follows</code>, “in which either side may step alone.”<sup class="footnote-reference" id="fr-n3-1"><a href="#footnote-n3">3</a></sup></p>
+<p><strong>Divergence.</strong> CompCert’s theorem preserves divergence: an infinite source run that does nothing observable maps to an infinite target run. Rattle’s relation does too, and the optimizing passes’ README states it in the terms of its refinement symbol: “<strong><code>⊑</code> covers endless runs.</strong> Unless the source may get stuck, the target makes only calls and returns that the source may, and goes on forever only if the source may.”<sup class="footnote-reference" id="fr-n4-1"><a href="#footnote-n4">4</a></sup></p>
+<p>The clause “unless the source may get stuck” is the analogue of CompCert’s “if the source doesn’t go wrong.” Rattle’s top-level theorem has the same premise: the refinement README says “The theorem only applies to programs whose MIR can’t fault, which is what verifying a program establishes, and it doesn’t cover programs with foreign code.”<sup class="footnote-reference" id="fr-n5-1"><a href="#footnote-n5">5</a></sup> The program logic supplies exactly the premise the backend needs.</p>
+<h2 id="114-translation-validation-and-certified-versus-certifying"><a class="header" href="#114-translation-validation-and-certified-versus-certifying">11.4 Translation validation, and certified versus certifying</a></h2>
+<p><strong>Pnueli, Siegel and Singerman, 1998.</strong> Amir Pnueli, Michael Siegel and Eli Singerman coined the term <em>translation validation</em> in a TACAS paper about a compiler from the synchronous language Signal to C. Their argument was practical. Proving the compiler is hard, and the compiler changes. Proving that <em>this</em> C program implements <em>this</em> Signal program can be automated, because both are concrete. Each run of the compiler is followed by a validator, which produces either a proof or a counterexample.</p>
+<p><strong>Necula, 2000.</strong> George Necula’s “Translation Validation for an Optimizing Compiler” applied the idea to GCC’s optimizer, comparing each function before and after optimization by inferring a simulation relation and checking it. Its failures pointed at both validator gaps and real compiler bugs.</p>
+<p><strong>seL4’s binary, 2013.</strong> Thomas Sewell, Magnus Myreen and Gerwin Klein validated GCC’s output for the seL4 kernel against its C semantics, so seL4’s proofs reach the binary without trusting GCC. That’s translation validation at its most valuable: an enormous unverified compiler, and one output that has to be trusted for years.</p>
+<p>Tristan and Leroy made the decisive move: <strong>prove the validator once.</strong> Then a “yes” carries the weight of a proof about the compiler. Only <em>completeness</em> is unproved, so the validator might refuse correct code. That costs a failed build, not a wrong program.</p>
+<p>This gives a vocabulary that Chapter 7 introduced for algorithms in general (McConnell, Mehlhorn, Näher and Schweitzer, 2011):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Approach</th><th>What’s proved</th><th>What happens on a bad run</th><th>Example</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>Certified</strong> (verified) pass</td><td>The pass, for all inputs</td><td>Can’t happen</td><td>Most CompCert passes; Rattle’s MIR rewrites</td></tr>
+<tr><td><strong>Certifying</strong> pass + verified checker</td><td>The checker, for all inputs</td><td>Checker refuses; fall back or fail</td><td>CompCert’s register allocation; Rattle’s O3 allocator</td></tr>
+<tr><td>Unverified validator</td><td>Nothing; the validator is trusted</td><td>Validator refuses, if it’s right</td><td>Necula’s GCC validator; Alive2</td></tr>
+<tr><td>Testing</td><td>Nothing</td><td>Found if a test hits it</td><td>Csmith; Rattle’s fuzzing against its interpreter</td></tr>
+</tbody>
+</table>
+</div>
+<p>The table’s middle rows are the interesting ones. A certifying design lets the expensive, heuristic part of the compiler (the search) stay unproved and easy to change, and puts the proof effort into a checker that’s usually much smaller and much more stable than the search.</p>
+<h2 id="115-alive-and-alive2-verification-for-an-unverified-compiler"><a class="header" href="#115-alive-and-alive2-verification-for-an-unverified-compiler">11.5 Alive and Alive2: verification for an unverified compiler</a></h2>
+<p>LLVM isn’t verified and won’t be. But two tools have made parts of it far more reliable, and they illustrate the difference between proving a <em>rule</em> and validating a <em>run</em>.</p>
+<p><strong>Alive (Lopes, Menendez, Nagarakatte and Regehr, PLDI 2015)</strong> targets LLVM’s peephole optimizer, InstCombine, a long list of local rewrites like “<code>(x ^ -1) + 1</code> becomes <code>0 - x</code>.” Each rewrite is written in a small DSL with preconditions and turned into an SMT query: for all inputs, does the right side refine the left? Translating 334 of InstCombine’s rules, the authors found eight wrong ones, mostly involving LLVM’s <code>undef</code> and <code>poison</code> values and overflow flags. A proved rule is certified: it’s correct wherever it fires.</p>
+<p><strong>Alive2 (Lopes, Lee, Hur, Liu and Regehr, PLDI 2021)</strong> moved from rules to whole functions. It checks an LLVM function before and after a pass for refinement, unrolling loops to a bounded depth, and has found many bugs. Being <em>bounded</em>, its “yes” isn’t a proof, and it isn’t run inside every build. It’s a bug-finding tool rather than a guarantee.</p>
+<p>The lasting lesson is about semantics. Rewrites were often right under one reading of <code>undef</code>/<code>poison</code> and wrong under another, and related work by much the same group (Lee et al., “Taming Undefined Behavior in LLVM,” PLDI 2017) showed that some of LLVM’s optimizations were mutually inconsistent under any single reading. You can’t validate a translation until you know exactly what the source means. Rattle takes the same view: Chapter 2 described MIR’s meaning as a tree of choices and faults, and much of the backend’s design follows from what that tree allows.</p>
+<h2 id="116-rattles-backend-three-generators-one-theorem"><a class="header" href="#116-rattles-backend-three-generators-one-theorem">11.6 Rattle’s backend: three generators, one theorem</a></h2>
+<p>Rattle’s backend offers two presets and three code generators:<sup class="footnote-reference" id="fr-n6-1"><a href="#footnote-n6">6</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Preset</th><th>MIR to MIR</th><th>MIR to x86-64</th></tr>
+</thead>
+<tbody>
+<tr><td>dev</td><td><code>passes/quick-specialize/</code>, in one walk</td><td><code>codegen/quick/</code>, which gives values registers</td></tr>
+<tr><td>O3</td><td><code>passes/optimize/</code>, in rounds, and the smaller passes beside it</td><td><code>codegen/optimizing/</code>, through two more IRs</td></tr>
+</tbody>
+</table>
+</div>
+<p>Then the key sentence: “Either generator may leave a function to a third, <code>codegen/baseline/</code>, which compiles it in one pass. All three have one ABI, one linker and one theorem, so their code can be mixed.”<sup class="footnote-reference" id="fr-n7-1"><a href="#footnote-n7">7</a></sup></p>
+<p>The per-function statement is <code>IsCompiled</code>, which says of O3’s bytes “what the baseline generator’s theorem says of its own.”<sup class="footnote-reference" id="fr-n8-1"><a href="#footnote-n8">8</a></sup> Whole builds end in <code>IsBuiltFrom</code>, which carries <code>IsCompiledFrom</code>, Chapter 1’s top-level refinement.<sup class="footnote-reference" id="fr-n9-1"><a href="#footnote-n9">9</a></sup></p>
+<p>Because all three generators prove one statement at one interface, the generator chosen <em>for each function</em> is, in effect, a free variable that no proof depends on. That gives Rattle its <strong>fallback</strong> discipline. The O3 README lists what it leaves to the baseline generator, including a <code>with_witness</code>, ill-typed MIR, some vector forms, a frame of 2 GiB or more, and “a function that outgrows a table or fails the check of selection, allocation or emission.”<sup class="footnote-reference" id="fr-n10-1"><a href="#footnote-n10">10</a></sup> That last clause is certifying design at work: when a proved checker refuses what an untrusted search produced, the function goes to a simpler generator instead of failing the build.</p>
+<p>The build as a whole does the same. <code>build</code> in <code>compiler/backend/build/src/lib.rt</code> is a loop:<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup></p>
+<div class="snippet-tag">Excerpt: not compiled on its own</div>
+
+<pre><code class="language-rust">/// Builds the program. An optimization mustn't fail a build, so a failure is tried again with less,
+/// as far as [`Config`] has something to give up.
+pub fn build&lt;level l&gt;(program: Program&lt;'_&gt;, mut config: Config, /* ... */)
+    -&gt; Result&lt;Built, BuildError&gt;
+where
+    l &gt;= 1,
+    logic l
+    ensures { IfOk result λ it. Builds program it.bytes }
+{
+    // ...
+    loop {
+        match run_stages(program, &amp;mut config, &amp;outgrown, workers, pool) {
+            Ok(mut built) =&gt; { /* ... */ return Ok(built); }
+            Err(error) =&gt; {
+                let Some(without) = config.give_up(&amp;error) else { return Err(error); };
+                retries.push(Retry { without, error });
+            }
+        }
+    }
+}</code></pre>
+<p><code>Config::give_up</code> is a ladder.<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup> A dev build stops offering the library to the optimizing generator, then stops buying “exposed” copies, then uses the baseline generator alone. An O3 build stops using copies (if a copy was unusable), stops emptying unused statics (after a link error), keeps its atomics instead of making them plain, and finally gives up its rewrites. The contract <code>IfOk result λ it. Builds program it.bytes</code> holds at every rung. Nothing proves that any rung succeeds, only that whatever comes out is correct.</p>
+<p>One hard limit: in a <em>proved</em> build, a function can only go to a generator whose proof covers it. The baseline backend’s proof “leaves out vectors of generic lanes and folds by comparisons, and then the build fails as <code>Unproved</code>.”<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> Fallback can make a build slower. It can’t lower the bar.</p>
+<h2 id="117-the-dev-specializer-heuristics-on-a-fuel-budget"><a class="header" href="#117-the-dev-specializer-heuristics-on-a-fuel-budget">11.7 The dev specializer: heuristics on a fuel budget</a></h2>
+<p>The baseline generator compiles each generic function once and passes it its types’ sizes at run time (Chapter 6). That’s simple and slow. The dev preset’s specializer copies generic code for the arguments it’s called with and inlines small callees, in a single walk, on a budget the README calls <em>fuel</em>:<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup></p>
+<blockquote>
+<p>A fuel of N gives each function that isn’t generic N times its own size to spend, counting it as 64 instructions longer. Instances earn none. With no fuel, no function is changed.</p>
+</blockquote>
+<p>The README describes an elaborate economy. A function pays once for each instance it reaches, the first copy of each generic function is free up to N²/4 instructions, and each caller “splits its claim among its callees, and favors those in loops and small ones.”<sup class="footnote-reference" id="fr-n15-1"><a href="#footnote-n15">15</a></sup> Large purchases are rounded to powers of two and shared.</p>
+<p>None of this is proved to be good, and the README says so:<sup class="footnote-reference" id="fr-n16-1"><a href="#footnote-n16">16</a></sup></p>
+<blockquote>
+<p><strong>Fuel and policy aren’t trusted.</strong> Changing nothing meets every contract, so <code>tests/corpus</code> has floors on what is changed.</p>
+</blockquote>
+<p>What <em>is</em> proved is a relation. “An instance is a version of its generic function (<code>IsVersion</code>), in the relation that the MIR optimizer’s proofs use.” “An instruction listing means MIR (<code>IsCodeOf</code>).” The build that results ensures <code>IsBuiltFrom</code> for any <code>RuntimeConfig</code>, and “that is proved down to this crate’s functions and those of <code>compiler/backend/codegen/quick</code>.”<sup class="footnote-reference" id="fr-n17-1"><a href="#footnote-n17">17</a></sup> So whatever the policy buys, the code that comes out is a version of the code that went in. The policy can make the program slow, large or deep in stack, but not wrong.</p>
+<p>“Changing nothing meets every contract” is this chapter’s version of Chapter 1’s vacuous theorem. A specializer that does nothing is correct, and so is a backend whose code overflows on entry (“an executable that overflows immediately therefore satisfies the theorem,” says the refinement README).<sup class="footnote-reference" id="fr-n18-1"><a href="#footnote-n18">18</a></sup> The theorem guards against <em>wrong</em> output, never <em>useless</em> output, so the floors and bounds live in tests.<sup class="footnote-reference" id="fr-n19-1"><a href="#footnote-n19">19</a></sup></p>
+<p>My interpretation: verification also changes what heuristic design is <em>about</em>. The README stresses that “a copy’s name settles its code,” so “a function’s code therefore depends only on what it reaches, and not on threads or on other functions.”<sup class="footnote-reference" id="fr-n20-1"><a href="#footnote-n20">20</a></sup> That’s a property for determinism and parallelism, not correctness. Freed from guarding correctness, the heuristics’ engineering goes into properties like that.</p>
+<h2 id="118-the-o3-mir-optimizer-rewrite-isrewrite-apply-compare"><a class="header" href="#118-the-o3-mir-optimizer-rewrite-isrewrite-apply-compare">11.8 The O3 MIR optimizer: Rewrite, IsRewrite, apply, compare</a></h2>
+<p>The O3 preset’s MIR optimizer is a conventional middle end.<sup class="footnote-reference" id="fr-n21-1"><a href="#footnote-n21">21</a></sup> It summarizes each function, plans which generic instances to make, then rewrites each function in parallel “after the callees that it may inline.” Its passes are <code>specialize</code>, <code>resolve</code>, <code>separate</code>, <code>inline</code>, <code>propagate</code>, <code>sweep</code>, <code>pick</code>, <code>promote</code>, <code>split</code> and <code>control</code>, the last six repeated for a few rounds, plus <code>devirtualize</code> and passes for pruning, statics, atomics and recursion. The choices live in <code>src/heuristics/</code>.</p>
+<p>The proof has four layers, which together show how Rattle mixes certified and certifying work.</p>
+<p><strong>1. A relation for any chain of passes.</strong> In <code>passes/common/theory/src/Optimized.antt</code>, a function is <code>Derived</code> from the source program by an inductive relation with a constructor for each way a function can arise: as written, as a copy of a generic function, after one local pass, or after inlining other derived functions. The local passes are themselves a data type, each constructor carrying evidence for one pass:<sup class="footnote-reference" id="fr-n22-1"><a href="#footnote-n22">22</a></sup></p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/compiler/backend/passes/common/theory/src/Optimized.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">-- A pass that looks at no other function.
+pub data Pass (context : Context) (f : Function) : Function → Type 0 where
+  by_propagating : (more : List Ty) (body : Body)
+      → IsPropagation context f more body
+      → Pass context f (with_body f more body)
+  by_splitting : ...
+  by_promoting : ...
+  by_devirtualizing : ...
+  by_rearranging : ...
+</code></pre>
+<p><code>AreDerived</code> says a whole set of new functions arose this way, noting that “the limits bind only the last version of each function.”<sup class="footnote-reference" id="fr-n23-1"><a href="#footnote-n23">23</a></sup> The theorems are stated once, for <em>any</em> derivation. <code>optimizing_composes</code>: “on any target and for any chain of passes (<code>AreDerived</code>), if the original is safe then so is the copy, and the original allows all that the copy does.” <code>optimizing_needs_no_more</code>: the copy reaches no system call the original can’t.<sup class="footnote-reference" id="fr-n24-1"><a href="#footnote-n24">24</a></sup> <code>AreDerived</code> “leaves the choice of calls to a heuristic.”<sup class="footnote-reference" id="fr-n25-1"><a href="#footnote-n25">25</a></sup> It says what inlining may <em>produce</em>, not which calls to inline.</p>
+<p><strong>2. A certified rewriter.</strong> One run of the optimizer yields a <code>Rewrite</code>, a record with fields such as <code>sources</code>, <code>changed</code> and <code>exposed</code>.<sup class="footnote-reference" id="fr-n26-1"><a href="#footnote-n26">26</a></sup> The build README says it “records all that it read. What it ensures (<code>IsRewrite</code>) holds in any program that has those items.”<sup class="footnote-reference" id="fr-n27-1"><a href="#footnote-n27">27</a></sup> The rewriter is proved to produce <code>IsRewrite</code>, so this is the certified kind of pass, with output that states what it assumed.</p>
+<p><strong>3. A checked application.</strong> “<code>apply</code> checks that runs fit the proved crates and each other. So a whole program is one run, and crates that are optimized apart are several.”<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup> This is Rattle’s answer to separate compilation, the problem CompCertO solved with open semantics. Rattle’s answer is more like a linker check: each rewrite says what it read, and <code>apply</code> confirms those items are what’s present.</p>
+<p><strong>4. A final comparison.</strong> The last step of a proved build recomputes the MIR the executable must be the code of, and checks the linked bytes against it. The comparison’s source file opens: “Checks that an executable was compiled from the MIR that was proved. It compiles nothing.”<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> The whole-program O3 build, which is the ordinary one, optimizes all crates as one run and ends in this comparison (“Link and compare” in the build README’s table).<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> For O3 a crate at a time, <code>build/src/steps.rt</code> has the function that ends the chain:<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup></p>
+<div class="snippet-tag">Excerpt: not compiled on its own</div>
+
+<pre><code class="language-rust">/// Gives the linked bytes, if they are the code of what the rewrites make of the proved crates.
+pub fn executable_from&lt;'a, level l&gt;(
+    proved: &amp;[Unit], main: ItemId, rewrites: &amp;[Rewrite],
+    limits: CompilationConfig, linked: &amp;'a Linked,
+) -&gt; Result&lt;&amp;'a Rope, BuildError&gt;
+where
+    l &gt;= 1,
+    logic l
+    ensures {
+        IfOk result λ bytes.
+          Every IsRewrite rewrites.now
+          → (config : RuntimeConfig) → IsLinked config linked.now
+          → IsBuiltFrom limits config (map code_of proved.now) main bytes.now
+    }
+{
+    // ...
+    let applied = optimize::apply(proved, rewrites, limits)?;
+    // ... turn recursion into loops, fold loads, prune ...
+    let bytes = executable_for(&amp;kept, main, limits, linked)?;
+    Ok(bytes)
+}</code></pre>
+<p>The contract doesn’t say the rewrites are correct. It says <em>if</em> every rewrite meets <code>IsRewrite</code> and the linked object meets <code>IsLinked</code>, the bytes are built from the <em>proved</em> crates. The build README states the payoff: “It works out the MIR that the executable has to be the code of, so hints, plans and object files needn’t be trusted.”<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup></p>
+<p>Two qualifications. First, the build README says “Only tests run <code>executable_from</code>, the last step of a build in steps”;<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup> the crate-at-a-time path is exercised by tests, not by ordinary proved builds. Second, its contract <em>assumes</em> <code>Every IsRewrite rewrites</code> rather than checking it. That hypothesis is discharged where the rewriter’s proof is in scope; a <code>Rewrite</code> read back from disk would have to be trusted to meet it.</p>
+<p>In my reading, layers 1 and 2 are the certified part, and layers 3 and 4 are a certifying wrapper around the inputs the README names: “hints, plans and object files needn’t be trusted.” A rewrite’s <code>IsRewrite</code> comes from the rewriter’s proof, and <code>executable_from</code> assumes it rather than checking it.</p>
+<p>Two notes in the optimizer README show how precise the semantics must be.</p>
+<p><strong>A pass that doesn’t fit.</strong> “Removing storage doesn’t fit. This is argued. Nest three unused variables of the largest size around an <code>unreachable</code>. The original can only abort, since the third has no address, but without them it faults.”<sup class="footnote-reference" id="fr-n34-1"><a href="#footnote-n34">34</a></sup> Every compiler removes dead stack slots. But in Rattle’s semantics, as I read the example, a variable that can’t be given an address is an <em>abort</em> (allowed), while reaching <code>unreachable</code> is a <em>fault</em> (forbidden).<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup> With the variables, every run aborts first. Without them, the program faults, a behavior the original lacks, so refinement fails. Chapter 1’s fault/abort distinction constrains the optimizer, not just contracts. The fix is narrow: “Moving a variable’s loads and stores to locals is covered, if its unused <code>with_storage</code> stays.”<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup></p>
+<p><strong>The tests refute wrong copies.</strong> “The tests refuse three wrong copies. One that adds an endless loop or a panic shows behavior that the statement forbids. One that drops a store is only shown to break the relation’s rules.”<sup class="footnote-reference" id="fr-n37-1"><a href="#footnote-n37">37</a></sup> A theorem about a relation is only as good as the relation, and Alive showed how semantics can quietly allow the wrong thing. These tests check the <em>specification</em>, not the compiler.</p>
+<h2 id="119-mid-and-low-two-halves-and-a-boundary"><a class="header" href="#119-mid-and-low-two-halves-and-a-boundary">11.9 Mid and Low: two halves and a boundary</a></h2>
+<p>Below MIR, O3 compiles one function at a time “from MIR to x86-64, through two IRs called Mid and Low.”<sup class="footnote-reference" id="fr-n38-1"><a href="#footnote-n38">38</a></sup> Much of this part is a copy, with changes, of an earlier, unreleased Rattle compiler, with ideas read from LLVM and Cranelift.<sup class="footnote-reference" id="fr-n39-1"><a href="#footnote-n39">39</a></sup></p>
+<p>The proof is split at a seam. The interface’s README says:<sup class="footnote-reference" id="fr-n40-1"><a href="#footnote-n40">40</a></sup></p>
+<blockquote>
+<p><strong>Two halves meet at a boundary.</strong> Lowering takes MIR to a function of Mid, and the back end takes the last function of Low to bytes. <code>Boundary</code> says what the processor holds where such a function starts, calls and returns.</p>
+<p><strong>Any refinement may go between them.</strong> <code>../refinement</code> proves that.</p>
+</blockquote>
+<p>This is Morris’s commuting square split in two, with an open middle. Lowering proves its Mid function explains the MIR function’s runs at calls and returns. Emission proves the bytes behave like the final Low function at the same boundary. Anything that refines Mid into Low (Section 11.3’s <code>⊑</code>) fits between without changing either half’s proof, so passes can be added, reordered or turned off independently.</p>
+<p>The interface also fixes the synchronization points: “<strong>What synchronizes is a call.</strong> So are atomics, thread locals, casts to pointers and reads of a table that may be unfilled.”<sup class="footnote-reference" id="fr-n41-1"><a href="#footnote-n41">41</a></sup> The passes’ README adds: “<strong>A pass never sees threads.</strong> An atomic is a call, and a thread holds the same bytes from one call to the next.”<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup> Rattle’s list of related work credits this to Cho et al.’s <em>Sequential Reasoning for Optimizing Compilers under Weak Memory Concurrency</em>:<sup class="footnote-reference" id="fr-n43-1"><a href="#footnote-n43">43</a></sup> an optimizer proved for one thread stays correct for many if memory changes only at points treated as opaque calls. In my reading, the price is that the optimizer treats each atomic as an opaque barrier, which fits Chapter 4’s conservative memory model.</p>
+<p>Between the halves, certifying design dominates. The passes’ README:<sup class="footnote-reference" id="fr-n44-1"><a href="#footnote-n44">44</a></sup></p>
+<blockquote>
+<p><strong>Searches aren’t trusted.</strong> Most passes search, and then a proved check accepts or refuses what they found.</p>
+</blockquote>
+<p><code>alloc</code> is “Register allocation, which is an untrusted search,” followed by <code>check_alloc</code>, whose module comment reads “Checks that a function after allocation does what it did before.”<sup class="footnote-reference" id="fr-n45-1"><a href="#footnote-n45">45</a></sup> Rattle’s related-work list cites Rideau and Leroy for that check (“Only the paper was read”).<sup class="footnote-reference" id="fr-n46-1"><a href="#footnote-n46">46</a></sup> <code>simplify</code>, the largest pass, “checks itself by <code>check_rename</code> and <code>check_reshape</code>.”<sup class="footnote-reference" id="fr-n47-1"><a href="#footnote-n47">47</a></sup> In <code>homes/</code>, a search for where large locals live, “<code>lowering/</code> checks the plan, and falls back to one that shares nothing.”<sup class="footnote-reference" id="fr-n48-1"><a href="#footnote-n48">48</a></sup> And for the whole generator: “If an optional step fails its check, only that step is dropped.”<sup class="footnote-reference" id="fr-n49-1"><a href="#footnote-n49">49</a></sup></p>
+<p>So O3 has three nested fallbacks: a failed optional step is dropped, a function a required step can’t handle goes to the baseline generator, and a failed build retries with less. Each time, a checker’s “no” becomes a slower but still correct result. The O3 README is equally plain about the theorem’s reach: <code>compile</code> “ensures <code>IsCompiled</code>: if it gives code, that code does what the function’s MIR does until that faults,” but “<strong>It may decline, run out of memory or not end.</strong> Only <code>tests/</code> bounds how often it declines.”<sup class="footnote-reference" id="fr-n50-1"><a href="#footnote-n50">50</a></sup></p>
+<h2 id="1110-profiles-determinism-and-what-may-vary"><a class="header" href="#1110-profiles-determinism-and-what-may-vary">11.10 Profiles, determinism, and what may vary</a></h2>
+<p>A verified compiler is free to make choices from information that might be wrong, as long as that information affects only choices. The clearest case is profile-guided optimization. The backend README:<sup class="footnote-reference" id="fr-n51-1"><a href="#footnote-n51">51</a></sup></p>
+<blockquote>
+<p><code>--profile FILE</code>, or a binary’s <code>profile</code>, names what ran when the program was last measured. O3 then inlines the hot calls, places spills, and orders blocks and functions by the counts. The file reaches only those choices, so a stale or wrong one costs only speed, and stack where it has a call inlined.</p>
+</blockquote>
+<p>In an unverified compiler a stale profile is usually harmless too, but only by convention: nothing stops a pass from assuming a zero-count branch never runs. Here it’s structural. The profile feeds heuristics, whose outputs pass through proved rewrites and checks. The stack caveat follows Chapter 1: inlining merges frames, and overflow is allowed at any call, so a bad profile can move <em>where</em> a program runs out of stack, and nothing else.</p>
+<p><strong>Determinism is a separate property.</strong> Functions are scheduled in <em>waves</em>, and “a function sees the results of all earlier waves and of no other, so the output shouldn’t depend on the threads.” The optimizer README continues:<sup class="footnote-reference" id="fr-n52-1"><a href="#footnote-n52">52</a></sup></p>
+<blockquote>
+<p>That isn’t proved. O3’s passes have read what a worker’s earlier function left in their tables, which gave different but correct code from one build to the next, and more such bugs may remain. <code>--threads 1</code> fixes the order.</p>
+</blockquote>
+<p>As I read it, leftover state changed what the heuristics saw, so builds made different but equally valid choices. The theorem was never at risk; reproducibility was. Rattle’s threat model notes an environmental source too: “A dev build optimizes the library only if the address space has room for O3’s tables, so its bytes depend on the machine’s limits. It prints a note if there is no room, and the theorem holds either way.”<sup class="footnote-reference" id="fr-n53-1"><a href="#footnote-n53">53</a></sup></p>
+<p>Determinism still matters: the bootstrap’s last check is that two builds match <em>byte for byte</em>, which means something only if the compiler is deterministic.</p>
+<h2 id="1111-what-a-proof-of-the-compiler-leaves-to-testing"><a class="header" href="#1111-what-a-proof-of-the-compiler-leaves-to-testing">11.11 What a proof of the compiler leaves to testing</a></h2>
+<p>Rattle’s documentation lists what its backend theorems don’t say: “A build may fail, run out of memory or not end”; “Changing nothing meets every contract, so only <code>tests/executables/</code> rules that out”;<sup class="footnote-reference" id="fr-n54-1"><a href="#footnote-n54">54</a></sup> “The theorem holds of what the compiler writes. That it writes anything is tested, and not proved”;<sup class="footnote-reference" id="fr-n55-1"><a href="#footnote-n55">55</a></sup> and O3 may overflow the stack where the baseline generator doesn’t.</p>
+<p>These are <em>liveness</em> and <em>quality</em> properties of the compiler itself, which Chapter 1 showed refinement can’t express. So Rattle tests them. The threat model reports that “the backend was fuzzed against the MIR interpreter,” and that AI agents “built thousands more programs unoptimized, with fuel and at O3, and compared the three runs… None whose behavior is defined gave two results.” Those agents’ runs were on earlier versions of the compiler.<sup class="footnote-reference" id="fr-n56-1"><a href="#footnote-n56">56</a></sup> A December 2026 audit by AI agents found, for programs without foreign code, “no miscompilation in a proved build’s backend,” while finding about 40 bugs in the front end, about ten in foreign-code support, and over a dozen more ways for a contract to mislead.<sup class="footnote-reference" id="fr-n57-1"><a href="#footnote-n57">57</a></sup> That audit was a reading, not random differential testing, but the pattern resembles Csmith’s result for CompCert: the verified part held, and the unverified parts did not. The threat model adds: “Every search has found something, so expect more.”<sup class="footnote-reference" id="fr-n58-1"><a href="#footnote-n58">58</a></sup></p>
+<h2 id="1112-trusting-trust-the-bootstrap"><a class="header" href="#1112-trusting-trust-the-bootstrap">11.12 Trusting trust: the bootstrap</a></h2>
+<p>Everything so far concerns the compiler’s <em>source</em>. Ken Thompson’s Turing Award lecture (1983; published 1984), “Reflections on Trusting Trust,” explained why that isn’t enough. Thompson described a C compiler modified to recognize two programs: compiling <code>login</code>, it inserts a backdoor; compiling <em>itself</em>, it inserts the code that does both. Build it once, delete the modification from the source, and every later binary built from clean source still carries the backdoor. You can’t fully trust code you didn’t create yourself, including the compiler that compiled your compiler.</p>
+<p>A verified source is no defense, because the attack lives in a binary. CakeML’s in-logic bootstrap is one answer: its compiler’s machine code comes out of a proof, so you trust the prover and the hardware model but no chain of earlier compiler binaries.</p>
+<p><strong>Diverse double-compiling.</strong> David A. Wheeler’s ACSAC 2005 paper and 2009 dissertation gave a practical test. Compile the suspect compiler’s source with an independent second compiler, which yields a functionally equivalent but byte-different binary. Use that binary to compile the same source again. If the compiler is deterministic, the result should be <em>byte-for-byte identical</em> to the suspect binary’s own self-compilation. If it is, either both compilers are clean or both carry the same attack, which is unlikely if they’re truly independent.</p>
+<p><strong>Rattle’s stages.</strong> Rattle’s bootstrap runs a fixed schedule:<sup class="footnote-reference" id="fr-n59-1"><a href="#footnote-n59">59</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Stage</th><th>Built by</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>Cargo</td><td>AnTT</td></tr>
+<tr><td>1</td><td>AnTT</td><td>A slow compiler without the prover</td></tr>
+<tr><td>2</td><td>Stage 1</td><td>The full compiler</td></tr>
+<tr><td>3</td><td>Stage 2</td><td>A dev build, which is fast enough to run O3</td></tr>
+<tr><td>4</td><td>Stage 3</td><td>An O3 build</td></tr>
+<tr><td>5</td><td>Stage 4</td><td>Another O3 build, which must match stage 4 byte for byte</td></tr>
+</tbody>
+</table>
+</div>
+<p>Stage 1 matters most here. AnTT, the proof assistant, also runs programs, and it runs a small Rattle compiler written in AnTT: a reference front end and “a simple backend” that “is verified against the same theorem as the main compiler, and AnTT checks its proof directly.” The README adds at once: “That theorem assumes that the reference’s MIR never faults, which we don’t prove.”<sup class="footnote-reference" id="fr-n60-1"><a href="#footnote-n60">60</a></sup> The design of that backend is this chapter in miniature. Generic code is fully specialized, every local lives in memory, and unproved hints from <code>Survey</code> and a shell script say where everything goes: “The theorem holds for any hints,” and each piece checks what it uses.<sup class="footnote-reference" id="fr-n61-1"><a href="#footnote-n61">61</a></sup></p>
+<p><strong>What the fixpoint shows.</strong> Stages 4 and 5 compile the same source at O3, stage 4 by a dev build and stage 5 by an O3 build. If both faithfully implement the source and compile deterministically, their outputs must be identical. A byte-for-byte match is strong evidence that the two binaries behave alike on the largest input they’ll see, the compiler itself.</p>
+<p>My interpretation of what it doesn’t show: both binaries descend from <em>one</em> chain, Cargo → AnTT → stage 1 → stage 2 → stage 3. That isn’t Wheeler’s diverse double-compiling, which needs an independent second chain. An attack planted in the Rust toolchain that builds AnTT, or in AnTT’s evaluator, could in principle survive every stage and the comparison. The repository doesn’t claim otherwise: the bootstrap trusts “AnTT and the Rust toolchain that builds it,” “the reference front end, which is not verified,” and “the shell scripts that drive the build.”<sup class="footnote-reference" id="fr-n62-1"><a href="#footnote-n62">62</a></sup> Stage 1 is genuinely diverse <em>from the Rattle compiler</em> (a different front end and backend, in a different language). On this view, Rattle’s strongest answer to Thompson is the recheck path of Section 11.13, not the fixpoint. Even that removes only the chain of Rattle binaries: it still trusts AnTT and the Rust toolchain that built it.</p>
+<p>The bootstrap README is direct: “The final <code>rattle</code> executable is not verified, since it statically links AnTT (written in Rust) and <code>bootstrap.sh</code> builds it without checking proofs.”<sup class="footnote-reference" id="fr-n63-1"><a href="#footnote-n63">63</a></sup> The threat model’s trust table says the unproved build steps could “give a compiler that doesn’t match its source, and that can pass any proof, its own included.”<sup class="footnote-reference" id="fr-n64-1"><a href="#footnote-n64">64</a></sup> That’s Thompson’s attack in one sentence.</p>
+<h2 id="1113-rechecking-verifying-the-output-of-an-unverified-compiler"><a class="header" href="#1113-rechecking-verifying-the-output-of-an-unverified-compiler">11.13 Rechecking: verifying the output of an unverified compiler</a></h2>
+<p>If the <code>rattle</code> binary is unverified, why believe a verdict it produces? Rattle’s answer is to apply translation validation to the compiler’s <em>own</em> output, using only AnTT. The recheck README:<sup class="footnote-reference" id="fr-n65-1"><a href="#footnote-n65">65</a></sup></p>
+<blockquote>
+<p>A verdict is normally checked by the compiler’s own binary. <code>recheck.sh</code> checks it again with only AnTT, and then has the small backend compile the MIR that was proved. So the executable meets its claim even if the compiler that made the proofs was wrong.</p>
+</blockquote>
+<p>In five steps, AnTT checks the claim; the verdict’s MIR is written out as modules; AnTT checks the logic, the x86 model, the stage-1 backend’s proof and those modules against the statement; <code>antt-core</code> checks all of that again; and the stage-1 backend compiles the modules.<sup class="footnote-reference" id="fr-n66-1"><a href="#footnote-n66">66</a></sup></p>
+<p>The <code>rattle</code> binary produced the proofs and the MIR, but isn’t trusted to have checked them, and doesn’t produce the executable. AnTT checks the proofs, optionally with both of its kernels (<code>KERNEL=both</code>; Chapter 14 explains why there are two),<sup class="footnote-reference" id="fr-n67-1"><a href="#footnote-n67">67</a></sup> and the small, separately proved backend compiles. It’s the certifying pattern applied to the whole compiler: the big untrusted program searches, and a small trusted path checks and compiles.</p>
+<p>The README then makes a verified compiler. It builds <code>compiler/cli/verified</code>, “the compiler without its prover, as a filter,” and rechecks its proofs: “So <code>verified</code>’s source is proved, with all three backends, and <code>build/verified</code> meets its claim, with no more trust than that in a binary that they built.” Per the threat model, that claim is that if its step from MIR to an executable exits with 0, “its output is compiled from its input, provided that the MIR has all that it names, gives each static a value of its type, and never faults.”<sup class="footnote-reference" id="fr-n68-1"><a href="#footnote-n68">68</a></sup></p>
+<p>The limits are stated as plainly. “<strong>That doesn’t cover stages 2 to 5.</strong> They are compiled a crate at a time and linked with an image, by code that has no theorem.” In the from-source sequence, the last step takes “about 35 minutes on 16 cores, and 33 GB,” and “only a claim at the lowest levels, <code>Claim {0, 0}</code>, can be rechecked, and only of a program with no <code>async</code> code, <code>asm fn</code> or foreign function.” The README also notes that each step of that sequence “has passed, but with other scripts in place of Bazel and <code>listing.sh</code>,” and that “these commands use no sandbox.” And “a hostile stage 1 can have the compiler’s binary include any file that you can read,” because Cargo runs outside the sandbox on two files that stage writes.<sup class="footnote-reference" id="fr-n69-1"><a href="#footnote-n69">69</a></sup></p>
+<p>Compare CakeML, whose binary is proved by construction. Rattle’s production binary isn’t proved, but <code>build/verified</code> rests on, among other things, AnTT, the stage-1 backend’s proof, the trusted definitions, the claim with its specs and <code>types/</code>, <code>Result.antt</code>, the front end’s source and the scripts, and not on the <code>rattle</code> binary that did most of the work. Both projects arrive at the same idea from different directions: what finally emits machine code must come out of a proof checker’s hands.</p>
+<h2 id="1114-summary"><a class="header" href="#1114-summary">11.14 Summary</a></h2>
+<ul>
+<li>A compiler can be trusted by proving it for all inputs (certified) or by checking each output (translation validation). The strongest designs pair untrusted searches with <em>proved</em> checkers, as CompCert’s register allocation and Rattle’s whole backend do.</li>
+<li>The line runs from McCarthy and Painter (1967) and Milner and Weyhrauch (1972) through CompCert’s simulation proofs and CakeML’s in-logic bootstrap. Translation validation runs from Pnueli, Siegel and Singerman (1998) and Necula (2000) to Tristan and Leroy’s proved validators and LLVM’s Alive and Alive2.</li>
+<li>Rattle’s three code generators prove one statement at one ABI, so they mix per function. Failures fall back (step dropped, function to baseline, build retried with less), but a proved build never lowers the bar.</li>
+<li>The dev specializer’s fuel policy is untrusted. Each instance is proved a version of its generic function: “No choice can make code wrong.”</li>
+<li>O3’s MIR optimizer is proved against <code>AreDerived</code>, which covers any chain of passes. Each run yields a <code>Rewrite</code> meeting <code>IsRewrite</code>, <code>apply</code> checks runs fit, and a final step that “compiles nothing” checks the bytes against the proved MIR. Below MIR, Mid and Low meet at a <code>Boundary</code>, and searches such as register allocation are checked.</li>
+<li>Profiles reach only choices. Determinism isn’t proved, and a real bug gave “different but correct code.”</li>
+<li>Nothing proves that a build finishes, optimizes, or avoids overflowing at once. Tests cover that.</li>
+<li>The byte-for-byte bootstrap fixpoint shows consistency, not Wheeler-style independence. The <code>rattle</code> binary isn’t verified; the recheck path yields a <code>verified</code> compiler that doesn’t depend on trusting it.</li>
+</ul>
+<h2 id="1115-exercises"><a class="header" href="#1115-exercises">11.15 Exercises</a></h2>
+<p><strong>1. The do-nothing specializer.</strong> “Changing nothing meets every contract.” Explain why a specializer that returns its input unchanged satisfies every theorem in Section 11.7, and why an executable that overflows on entry satisfies the backend theorem. Then explain why the guard against both has to be a test rather than a theorem.</p>
+<p><em>Hint:</em> Chapter 1’s argument that stopping early satisfies every safety property.</p>
+<p><strong>2. Climb the ladder.</strong> Read <code>Config::give_up</code> in <code>rattle/compiler/backend/build/src/config.rt</code>. For an O3 build whose every attempt fails with a link error, list the rungs it gives up, in order. Which rungs fire only for a particular kind of error? What does <code>build</code> return once <code>give_up</code> returns <code>None</code>, and why does that never weaken the contract <code>IfOk result λ it. Builds program it.bytes</code>?</p>
+<p><strong>3. Find the flaw.</strong> A colleague writes: “Rattle’s stage 5 is compiled by stage 4 and matches it byte for byte, so Rattle has ruled out Thompson’s attack.” Say exactly what this argument assumes, what Wheeler’s diverse double-compiling would add, and which part of Rattle’s tooling removes the <code>rattle</code> binary from the trusted base. What does that part still trust?</p>
+<p><strong>4. Why dead storage can’t go.</strong> Using the optimizer README’s example (three unused variables of the largest size nested around an <code>unreachable</code>), trace the original program and the program with the variables removed. For each, say whether it can abort, fault, or both. Explain why the second doesn’t refine the first, and why moving the variables’ loads and stores to locals is fine as long as the unused <code>with_storage</code> stays.</p>
+<p><em>Hint:</em> refinement lets the target abort where the source may, never fault where the source can’t.</p>
+<p><strong>5. Overflow is allowed.</strong> Write a short recursive program, with a recursion depth you choose from the command line, and build it with <code>rattle build --unproved</code>, once as a dev build and once at O3. Find roughly the depth at which each executable reports a stack overflow. Rattle’s threat model reports that at O3 some short programs overflow near depth 100, where a dev build goes far deeper. Does yours? Explain why, if the program were proved, both executables would still satisfy the backend theorem.</p>
+<p><em>Hint:</em> see <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>, near the start, on overflows.</p>
+<h2 id="further-reading-for-chapter-11"><a class="header" href="#further-reading-for-chapter-11">Further reading for Chapter 11</a></h2>
+<ul>
+<li>J. McCarthy and J. Painter, “Correctness of a Compiler for Arithmetic Expressions,” in <em>Mathematical Aspects of Computer Science</em>, Proc. Symposia in Applied Mathematics 19, AMS, 1967.</li>
+<li>R. Milner and R. Weyhrauch, “Proving Compiler Correctness in a Mechanized Logic,” <em>Machine Intelligence 7</em>, 1972.</li>
+<li>F. L. Morris, “Advice on Structuring Compilers and Proving Them Correct,” POPL 1973.</li>
+<li>W. R. Bevier, W. A. Hunt Jr., J S. Moore and W. D. Young, “An Approach to Systems Verification,” <em>JAR</em>, 1989.</li>
+<li>X. Leroy, “Formal Certification of a Compiler Back-end,” POPL 2006; “A Formally Verified Compiler Back-end,” <em>JAR</em>, 2009.</li>
+<li>J.-B. Tristan and X. Leroy, “Formal Verification of Translation Validators: A Case Study on Instruction Scheduling Optimizations,” POPL 2008. S. Rideau and X. Leroy, “Validating Register Allocation and Spilling,” CC 2010.</li>
+<li>J.-H. Jourdan, F. Pottier and X. Leroy, “Validating LR(1) Parsers,” ESOP 2012.</li>
+<li>X. Yang, Y. Chen, E. Eide and J. Regehr, “Finding and Understanding Bugs in C Compilers,” PLDI 2011.</li>
+<li>R. Kumar, M. O. Myreen, M. Norrish and S. Owens, “CakeML: A Verified Implementation of ML,” POPL 2014. Y. K. Tan et al., “A New Verified Compiler Backend for CakeML,” ICFP 2016.</li>
+<li>J. Zhao, S. Nagarakatte, M. M. K. Martin and S. Zdancewic, “Formalizing the LLVM Intermediate Representation for Verified Program Transformations,” POPL 2012. Y. Zakowski et al., “Modular, Compositional, and Executable Formal Semantics for LLVM IR,” ICFP 2021.</li>
+<li>G. Stewart, L. Beringer, S. Cuellar and A. W. Appel, “Compositional CompCert,” POPL 2015. J. Koenig and Z. Shao, “CompCertO: Compiling Certified Open C Components,” PLDI 2021.</li>
+<li>A. Pnueli, M. Siegel and E. Singerman, “Translation Validation,” TACAS 1998.</li>
+<li>G. C. Necula, “Translation Validation for an Optimizing Compiler,” PLDI 2000.</li>
+<li>T. Sewell, M. O. Myreen and G. Klein, “Translation Validation for a Verified OS Kernel,” PLDI 2013.</li>
+<li>N. P. Lopes, D. Menendez, S. Nagarakatte and J. Regehr, “Provably Correct Peephole Optimizations with Alive,” PLDI 2015. N. P. Lopes, J. Lee, C.-K. Hur, Z. Liu and J. Regehr, “Alive2: Bounded Translation Validation for LLVM,” PLDI 2021.</li>
+<li>J. Lee et al., “Taming Undefined Behavior in LLVM,” PLDI 2017.</li>
+<li>R. M. McConnell, K. Mehlhorn, S. Näher and P. Schweitzer, “Certifying Algorithms,” <em>Computer Science Review</em>, 2011.</li>
+<li>K. Thompson, “Reflections on Trusting Trust,” <em>CACM</em> 27(8), 1984.</li>
+<li>D. A. Wheeler, “Countering Trusting Trust through Diverse Double-Compiling,” ACSAC 2005, and the 2009 dissertation “Fully Countering Trusting Trust through Diverse Double-Compiling.”</li>
+<li>Rattle sources, under <code>rattle/</code> in <a href="https://github.com/anthropics/rattle">Rattle’s repository</a>: <code>README.md</code>, <code>RELATED_WORK.md</code>, <code>docs/THREAT_MODEL.md</code> and <code>docs/THREAT_MODEL_DETAILS.md</code>; in <code>compiler/backend/</code>: <code>README.md</code>, <code>build/README.md</code>, <code>build/src/{lib,config,steps}.rt</code>, <code>passes/optimize/README.md</code>, <code>passes/optimize/rewrite/specs/</code>, <code>passes/common/theory/src/Optimized.antt</code>, <code>passes/quick-specialize/README.md</code>, <code>codegen/optimizing/{README.md,NOTICE}</code>, <code>codegen/optimizing/passes/README.md</code>, <code>codegen/optimizing/passes/check_alloc/src/lib.rt</code>, <code>codegen/common/interface/README.md</code>, <code>codegen/src/compare.rt</code>, <code>refinement/README.md</code> and <code>DETAILS.md</code>; and <code>bootstrap/README.md</code>, <code>bootstrap/BACKEND.md</code>, <code>bootstrap/recheck/README.md</code>.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>Paths are relative to Rattle’s repository at commit <code>3237c1496</code>. “Backend” abbreviates <code>rattle/compiler/backend</code>.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-n1">
+<p>Backend <code>passes/quick-specialize/README.md:29</code>. <a href="#fr-n1-1">↩</a></p>
+</li>
+<li id="footnote-n2">
+<p>Backend <code>codegen/common/interface/README.md:10</code>. <a href="#fr-n2-1">↩</a></p>
+</li>
+<li id="footnote-n3">
+<p>Backend <code>passes/quick-specialize/README.md:47</code>. <a href="#fr-n3-1">↩</a></p>
+</li>
+<li id="footnote-n4">
+<p>Backend <code>codegen/optimizing/passes/README.md:9</code>. <a href="#fr-n4-1">↩</a></p>
+</li>
+<li id="footnote-n5">
+<p>Backend <code>refinement/README.md:9</code>. <a href="#fr-n5-1">↩</a></p>
+</li>
+<li id="footnote-n6">
+<p>Backend <code>README.md</code>. <a href="#fr-n6-1">↩</a></p>
+</li>
+<li id="footnote-n7">
+<p>Backend <code>README.md:10</code>. <a href="#fr-n7-1">↩</a></p>
+</li>
+<li id="footnote-n8">
+<p><code>IsCompiled</code> is described in backend <code>codegen/common/interface/README.md:3</code>. <a href="#fr-n8-1">↩</a></p>
+</li>
+<li id="footnote-n9">
+<p><code>IsBuiltFrom</code> is the record in backend <code>codegen/specs/Program.antt:78</code>; its field giving <code>IsCompiledFrom</code> is at line 88. <a href="#fr-n9-1">↩</a></p>
+</li>
+<li id="footnote-n10">
+<p>Backend <code>codegen/optimizing/README.md:34–40</code>. <a href="#fr-n10-1">↩</a></p>
+</li>
+<li id="footnote-n11">
+<p>Backend <code>build/src/lib.rt:90</code>. The signature’s parameters are abbreviated with <code>/* ... */</code>; the doc comment and <code>ensures</code> are verbatim. <a href="#fr-n11-1">↩</a></p>
+</li>
+<li id="footnote-n12">
+<p>Backend <code>build/src/config.rt:186–220</code>. Dropping used copies happens only on an <code>UnusableCopy</code> error, and emptying statics is given up only on a <code>Link</code> error. <a href="#fr-n12-1">↩</a></p>
+</li>
+<li id="footnote-n13">
+<p>Backend <code>codegen/optimizing/README.md:42</code>. <a href="#fr-n13-1">↩</a></p>
+</li>
+<li id="footnote-n14">
+<p>Backend <code>passes/quick-specialize/README.md:22</code>. <a href="#fr-n14-1">↩</a></p>
+</li>
+<li id="footnote-n15">
+<p>Backend <code>passes/quick-specialize/README.md:25</code>. <a href="#fr-n15-1">↩</a></p>
+</li>
+<li id="footnote-n16">
+<p>Backend <code>passes/quick-specialize/README.md:50</code>. <a href="#fr-n16-1">↩</a></p>
+</li>
+<li id="footnote-n17">
+<p>Backend <code>passes/quick-specialize/README.md:41, 46–47</code>. The build in question is <code>build/specializing/</code>. <a href="#fr-n17-1">↩</a></p>
+</li>
+<li id="footnote-n18">
+<p>Backend <code>refinement/README.md:13</code>. <a href="#fr-n18-1">↩</a></p>
+</li>
+<li id="footnote-n19">
+<p>The floors are in <code>tests/corpus</code> (for the specializer) and backend <code>build/tests/executables/</code>. <a href="#fr-n19-1">↩</a></p>
+</li>
+<li id="footnote-n20">
+<p>Backend <code>passes/quick-specialize/README.md:27, 29</code>. <a href="#fr-n20-1">↩</a></p>
+</li>
+<li id="footnote-n21">
+<p>Backend <code>passes/optimize/README.md</code>; the quoted phrase is at line 9. <a href="#fr-n21-1">↩</a></p>
+</li>
+<li id="footnote-n22">
+<p>Backend <code>passes/common/theory/src/Optimized.antt:34</code>. The other constructors are elided in the listing. <a href="#fr-n22-1">↩</a></p>
+</li>
+<li id="footnote-n23">
+<p>Backend <code>passes/common/theory/src/Optimized.antt:109–110</code>. <a href="#fr-n23-1">↩</a></p>
+</li>
+<li id="footnote-n24">
+<p>The theorems are proved in backend <code>passes/common/theory/src/Proofs/Optimized.antt</code>; the quoted summaries are from backend <code>passes/optimize/README.md:62–63</code>. <a href="#fr-n24-1">↩</a></p>
+</li>
+<li id="footnote-n25">
+<p>Backend <code>passes/optimize/README.md:50</code>. <a href="#fr-n25-1">↩</a></p>
+</li>
+<li id="footnote-n26">
+<p>Backend <code>passes/optimize/rewrite/specs/Rewrite.antt:15–19</code>. <a href="#fr-n26-1">↩</a></p>
+</li>
+<li id="footnote-n27">
+<p>Backend <code>build/README.md:19</code>. <a href="#fr-n27-1">↩</a></p>
+</li>
+<li id="footnote-n28">
+<p>Backend <code>build/README.md:20</code>. <a href="#fr-n28-1">↩</a></p>
+</li>
+<li id="footnote-n29">
+<p>Backend <code>codegen/src/compare.rt:4</code>. <a href="#fr-n29-1">↩</a></p>
+</li>
+<li id="footnote-n30">
+<p>Backend <code>build/README.md:10</code>. <a href="#fr-n30-1">↩</a></p>
+</li>
+<li id="footnote-n31">
+<p>Backend <code>build/src/steps.rt:121</code>. The middle of the body is elided; the elided calls (<code>recur::crates</code>, <code>fold_loads</code>, <code>optimize::prune</code>) are summarized in the comment. <a href="#fr-n31-1">↩</a></p>
+</li>
+<li id="footnote-n32">
+<p>Backend <code>build/README.md:21</code>. <a href="#fr-n32-1">↩</a></p>
+</li>
+<li id="footnote-n33">
+<p>Backend <code>build/README.md:41</code>. <a href="#fr-n33-1">↩</a></p>
+</li>
+<li id="footnote-n34">
+<p>Backend <code>passes/optimize/README.md:76</code>. <a href="#fr-n34-1">↩</a></p>
+</li>
+<li id="footnote-n35">
+<p>The README says only that “the original can only abort, since the third has no address, but without them it faults.” Reading the missing address as an abort is an interpretation, consistent with Chapter 1’s account of storage aborts. <a href="#fr-n35-1">↩</a></p>
+</li>
+<li id="footnote-n36">
+<p>Backend <code>passes/optimize/README.md:77</code>. <a href="#fr-n36-1">↩</a></p>
+</li>
+<li id="footnote-n37">
+<p>Backend <code>passes/optimize/README.md:69</code>. <a href="#fr-n37-1">↩</a></p>
+</li>
+<li id="footnote-n38">
+<p>Backend <code>codegen/optimizing/README.md:3</code>. <a href="#fr-n38-1">↩</a></p>
+</li>
+<li id="footnote-n39">
+<p>Backend <code>codegen/optimizing/NOTICE:1</code>, and the repository’s top-level <code>NOTICE</code>. <a href="#fr-n39-1">↩</a></p>
+</li>
+<li id="footnote-n40">
+<p>Backend <code>codegen/common/interface/README.md:7–8</code>. <a href="#fr-n40-1">↩</a></p>
+</li>
+<li id="footnote-n41">
+<p>Backend <code>codegen/common/interface/README.md:9</code>. <a href="#fr-n41-1">↩</a></p>
+</li>
+<li id="footnote-n42">
+<p>Backend <code>codegen/optimizing/passes/README.md:10</code>. <a href="#fr-n42-1">↩</a></p>
+</li>
+<li id="footnote-n43">
+<p><code>rattle/RELATED_WORK.md:85</code>. <a href="#fr-n43-1">↩</a></p>
+</li>
+<li id="footnote-n44">
+<p>Backend <code>codegen/optimizing/passes/README.md:11</code>. <a href="#fr-n44-1">↩</a></p>
+</li>
+<li id="footnote-n45">
+<p>Backend <code>codegen/optimizing/passes/README.md:37</code>, and <code>codegen/optimizing/passes/check_alloc/src/lib.rt:4</code>. <a href="#fr-n45-1">↩</a></p>
+</li>
+<li id="footnote-n46">
+<p><code>rattle/RELATED_WORK.md:46</code>. <a href="#fr-n46-1">↩</a></p>
+</li>
+<li id="footnote-n47">
+<p>Backend <code>codegen/optimizing/passes/README.md:30</code>. <a href="#fr-n47-1">↩</a></p>
+</li>
+<li id="footnote-n48">
+<p>Backend <code>codegen/optimizing/README.md:10</code>. <a href="#fr-n48-1">↩</a></p>
+</li>
+<li id="footnote-n49">
+<p>Backend <code>codegen/optimizing/README.md:40</code>. <a href="#fr-n49-1">↩</a></p>
+</li>
+<li id="footnote-n50">
+<p>Backend <code>codegen/optimizing/README.md:24, 26</code>. <a href="#fr-n50-1">↩</a></p>
+</li>
+<li id="footnote-n51">
+<p>Backend <code>README.md:68</code>. <a href="#fr-n51-1">↩</a></p>
+</li>
+<li id="footnote-n52">
+<p>Backend <code>passes/optimize/README.md:34</code>. <a href="#fr-n52-1">↩</a></p>
+</li>
+<li id="footnote-n53">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:230</code>. <a href="#fr-n53-1">↩</a></p>
+</li>
+<li id="footnote-n54">
+<p>Both from backend <code>build/README.md:40, 43</code>. <a href="#fr-n54-1">↩</a></p>
+</li>
+<li id="footnote-n55">
+<p>Backend <code>refinement/DETAILS.md:80</code>. <a href="#fr-n55-1">↩</a></p>
+</li>
+<li id="footnote-n56">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:381</code>. <a href="#fr-n56-1">↩</a></p>
+</li>
+<li id="footnote-n57">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:392</code>. These are the project’s own reports. <a href="#fr-n57-1">↩</a></p>
+</li>
+<li id="footnote-n58">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:390</code>. <a href="#fr-n58-1">↩</a></p>
+</li>
+<li id="footnote-n59">
+<p><code>rattle/bootstrap/README.md:5–16</code>. <a href="#fr-n59-1">↩</a></p>
+</li>
+<li id="footnote-n60">
+<p><code>rattle/bootstrap/README.md:18</code>. <a href="#fr-n60-1">↩</a></p>
+</li>
+<li id="footnote-n61">
+<p><code>rattle/bootstrap/BACKEND.md:29</code>. <a href="#fr-n61-1">↩</a></p>
+</li>
+<li id="footnote-n62">
+<p><code>rattle/bootstrap/README.md:26–29</code>. <a href="#fr-n62-1">↩</a></p>
+</li>
+<li id="footnote-n63">
+<p><code>rattle/bootstrap/README.md:31</code>. <a href="#fr-n63-1">↩</a></p>
+</li>
+<li id="footnote-n64">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:218</code>. <a href="#fr-n64-1">↩</a></p>
+</li>
+<li id="footnote-n65">
+<p><code>rattle/bootstrap/recheck/README.md:3</code>. <a href="#fr-n65-1">↩</a></p>
+</li>
+<li id="footnote-n66">
+<p><code>rattle/bootstrap/recheck/README.md:5–9</code>. The statement is <code>Wanted</code> in <code>Result.antt</code>. <a href="#fr-n66-1">↩</a></p>
+</li>
+<li id="footnote-n67">
+<p><code>rattle/bootstrap/recheck/README.md:15</code>. <code>KERNEL=both</code> adds AnTT’s proved kernel. <a href="#fr-n67-1">↩</a></p>
+</li>
+<li id="footnote-n68">
+<p><code>rattle/bootstrap/recheck/README.md:38</code>, and <code>rattle/docs/THREAT_MODEL_DETAILS.md:51</code>. <a href="#fr-n68-1">↩</a></p>
+</li>
+<li id="footnote-n69">
+<p><code>rattle/bootstrap/recheck/README.md:28, 38, 40, 56</code>. The 35-minute figure is for the last step of the from-source sequence, not necessarily the whole recheck. <a href="#fr-n69-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch10.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch12.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch10.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch12.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

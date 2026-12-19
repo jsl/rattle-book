@@ -1,0 +1,538 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Review: Chapters 1 and 5 - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="adversarial-review-chapter-1-and-chapter-5"><a class="header" href="#adversarial-review-chapter-1-and-chapter-5">Adversarial review: Chapter 1 and Chapter 5</a></h1>
+<p>Repository paths below are relative to the <code>rattle/</code> directory of Rattle’s repository (github.com/anthropics/rattle). No <code>chNN.claims.md</code> exists for either chapter, so every claim was treated as suspect.</p>
+<hr>
+<h2 id="chapter-1-what-a-verified-program-promises"><a class="header" href="#chapter-1-what-a-verified-program-promises">Chapter 1. What a verified program promises</a></h2>
+<h3 id="overall-verdict"><a class="header" href="#overall-verdict">Overall verdict</a></h3>
+<p>The chapter’s main argument is right and well supported: stack and table exhaustion are nondeterministic aborts in MIR’s semantics, the backend theorem is a refinement, and so an executable that overflows at once satisfies it. The headline quote is verbatim (<code>compiler/backend/refinement/README.md:13</code>), and the Hoare, Lamport, Alpern–Schneider, CakeML, seL4 and SPARK history is substantially correct. There are four real problems. (1) It lists use of a freed pointer as a MIR fault, which the docs explicitly deny. (2) It says, in the summary and by implication in §1.5, that <em>heap</em> exhaustion is built into MIR the same way stack exhaustion is. It isn’t: MIR has no allocator, and <code>heap_overflow</code> is an explicit abort issued by library code, not one of the operations that <code>runs_out</code> may nondeterministically abort. This matters, because the user’s question was exactly “where can memory run out but the theorem still hold”. (3) The §1.8 “what you get” box overclaims: it omits <code>type_overflow</code>, which §1.4 itself lists as unbannable, along with hung system calls, kills and <code>SIGSEGV</code> at startup, and it ignores that a <code>#[total]</code> <code>main</code> can’t read or write. (4) “The empty behavior satisfies every safety property” is false as stated, and the chapter’s own <code>#[never_panics]</code> is a counterexample. The rest is minor imprecision.</p>
+<h3 id="findings"><a class="header" href="#findings">Findings</a></h3>
+<p><strong>1.1 — critical.</strong> §1.4: “Integer overflow under strict arithmetic, an out-of-bounds index, a data race, and using a freed pointer are all faults.”</p>
+<ul>
+<li><em>Problem:</em> In Rattle’s MIR, using a freed <code>Box</code> is explicitly <em>not</em> a fault, and neither is going past the end of a heap allocation. MIR has no allocator, and heap blocks are carved out of mapped memory, so these “needn’t fault on the machine”. Only the program logic’s ownership accounting rules them out. “An out-of-bounds index” is ambiguous in the same way: a pointer leaving its MIR <em>block</em> faults, but overrunning a heap allocation inside a larger block doesn’t.</li>
+<li><em>Evidence:</em> <code>logic/README.md:132</code> (“It doesn’t rule out going past the end of a heap allocation, using a freed <code>Box</code> or freeing one twice, since those needn’t fault on the machine. Only the logic refuses them.”). <code>logic/semantics/README.md:15</code> (a pointer reaches only its block), <code>:18</code> (MIR has no <code>Box</code> or allocator). <code>docs/THREAT_MODEL.md:23</code> (the standard library’s contracts are what rule out use after free).</li>
+<li><em>Fix:</em> “Integer overflow under strict arithmetic, a pointer leaving the block it came from, and a data race are faults. Use after free and heap overruns are different: MIR has no allocator, so they aren’t MIR faults at all. The program logic rules them out through ownership, and the standard library’s trusted contracts carry that guarantee.”</li>
+</ul>
+<p><strong>1.2 — major.</strong> §1.11, bullet 4: “Running out of stack, of table space, or (unless banned) of heap is built into <strong>MIR’s own semantics</strong> as a nondeterministic abort at specific operations”. The same idea is implied in §1.5 (“Running out of room is already a behavior of the MIR program itself”) and in the §1.4 table (“heap — The allocator could not obtain memory”).</p>
+<ul>
+<li><em>Problem:</em> Only stack and table exhaustion are nondeterministic aborts at named operations. <code>runs_out</code> covers <code>reserve for_frame</code>, <code>reserve (for_scope _)</code>, <code>reserve for_tables</code>, <code>allocate_stack</code> and <code>find_thread_local</code>, and nothing else. <code>heap_overflow</code> is an ordinary <code>abort</code> statement that library code (the allocator, <code>Box::new</code>, a full <code>Arc</code> count) chooses to execute. The causes are also broader than “could not obtain memory”: an allocator may give up without asking Linux for anything, <code>Arc</code> aborts on a full count “as a full heap does”, and so on. The conclusion still holds (an aborting run meets every <code>ensures</code>), but the mechanism is different, and it is the mechanism the reader asked about.</li>
+<li><em>Evidence:</em> <code>logic/semantics/machine/src/Machine.antt:57-64</code> (<code>runs_out</code> lists only <code>stack_overflow</code> and <code>table_overflow</code>). <code>logic/semantics/language/src/Syntax.antt:259-264</code> (the five constructors). <code>logic/semantics/README.md:18</code> (“MIR has no … <code>Box</code>, allocator”), <code>:76</code>. <code>compiler/backend/refinement/DETAILS.md:9</code> (“MIR itself may abort for lack of heap though Linux has refused nothing”). <code>logic/guarantees/README.md:34</code> (“One whose allocator gives up without asking for memory”). <code>library/std/README.md:75,126</code>.</li>
+<li><em>Fix:</em> Split the mechanism in §1.5 and §1.11. Stack and tables: “the semantics lets each <code>reserve</code>, stack allocation or thread-local lookup abort nondeterministically.” Heap: “MIR has no allocator. The heap is library code that gets pages by system calls and, when it gives up, executes an explicit <code>abort heap_overflow</code>. Because Linux may refuse any mapping, and an allocator may give up anyway, that abort is a possible MIR behavior too. The backend theorem adds that the executable can’t invent a lack of memory beyond what MIR or Linux did.” Rewrite the table row as “heap — library code gave up on allocating (Linux refused memory, or the allocator or a counter is full)”.</li>
+</ul>
+<p><strong>1.3 — major.</strong> §1.8, the guarantee box: “It never aborts for lack of heap. If it finishes, its results satisfy the contract. And it finishes, on every fair run, <em>unless it runs out of stack or table space</em>, in which case it stops cleanly with <code>SIGTRAP</code>.” Also “Every system call it makes is one its contract permits, in the permitted order.”</p>
+<ul>
+<li><em>Problem:</em> The box overclaims in several ways.
+<ul>
+<li>(a) It omits <code>type_overflow</code>, which §1.4 and §1.8 (“Stack, types and tables”) list as unbannable.</li>
+<li>(b) At the executable level, <code>ends</code> is weaker than the logic’s termination claim. It drops <code>threads_return</code>, and any system call may hang unless the claim assumes it returns.</li>
+<li>(c) There are other ways to stop besides <code>SIGTRAP</code>. The process may be killed. Linux kills it with <code>SIGSEGV</code> at <code>execve</code> if <code>ulimit -v</code>/<code>-d</code> can’t fit its statics and tables. A large stack limit “lets Linux kill a runaway recursion for memory”.</li>
+<li>(d) A limit “says nothing of replies, counts or order”, so “in the permitted order” isn’t what a limit gives.</li>
+<li>(e) Most importantly, deadlock freedom and <code>#[total]</code> on <code>main</code> mean <code>main</code> “can’t read or write; its only output is its exit status”. So a “fully verified, <code>#[total]</code> program” can’t be the parser or server that §1.10 holds up as the use case. A function-level limit spec is also refused alongside the function’s own <code>#[total]</code>, so the combination must come from a crate default or from <code>Allows.antt</code>.</li>
+</ul>
+</li>
+<li><em>Evidence:</em> <code>logic/README.md:130,165,168-170</code>. <code>compiler/backend/refinement/DETAILS.md:48,105,113-117</code>. <code>compiler/backend/refinement/README.md:15-17</code> (“A call may also hang”). <code>docs/GUIDE.md:250</code>, <code>docs/REFERENCE.md:460</code> (total <code>main</code> can’t read or write). <code>compiler/proving/statements/README.md:66</code> (a limit is refused beside the function’s own <code>#[total]</code>).</li>
+<li><em>Fix:</em> Restate it as: “…It never panics, and the run that explains it never aborts for lack of heap. If it returns, its results satisfy the contract. Every fair run that isn’t killed ends, unless it runs out of stack or table space or needs a type too large to lay out (all silent <code>SIGTRAP</code>s), or waits on a system call that the contract doesn’t assume to return. It can also be killed, or refused at startup under a tight <code>ulimit -v</code>.” Then add: “Note that the docs prove deadlock freedom only for a <code>#[total]</code> <code>main</code>, which can do no IO. Real IO programs get the safety half of this box, not the termination half.”</li>
+</ul>
+<p><strong>1.4 — major.</strong> §1.3: “<strong>the empty behavior satisfies every safety property</strong>. A program that halts immediately never writes out of bounds…”</p>
+<ul>
+<li><em>Problem:</em> As stated this is false, and it conflates the empty <em>prefix</em> with a <em>completed</em> halting behavior. Safety properties are prefix-closed, so the empty prefix belongs to every non-empty one. But once termination is observable, which it is in Rattle (aborts are recorded outcomes, and “both runs end the same way”), “stopped without printing X” or “stopped by panicking” can be the bad thing. The chapter’s own <code>#[never_panics]</code> is a safety property that an immediately panicking program violates. The real reason aborts are harmless is that Rattle <em>chooses</em> to let contracts permit them (§1.4). The safety argument only explains why that choice costs nothing for properties about the trace so far.</li>
+<li><em>Evidence:</em> Alpern &amp; Schneider 1985 (safety = prefix-closed, limit-closed). <code>compiler/backend/refinement/README.md:7</code> (“both runs end the same way”). The chapter’s own §1.4 and §1.8.</li>
+<li><em>Fix:</em> “Every safety property is satisfied by a run that has done nothing <em>yet</em>. And a run that stops early does nothing more, so it satisfies every safety property that doesn’t treat stopping itself as bad. Whether a particular kind of stopping is bad is a choice the specification makes. Rattle’s contracts count panics as bad only when asked (<code>#[never_panics]</code>), and never count running out of stack as bad.”</li>
+</ul>
+<p><strong>1.5 — minor.</strong> §1.8: “For <code>main</code>, the limit on heap aborts carries all the way into the program’s theorem about the executable.”</p>
+<ul>
+<li><em>Problem:</em> The docs disagree with each other here. <code>logic/README.md:170</code> says the executable’s statement “repeats it for system calls and panics”, with no mention of the heap. <code>DETAILS.md:115</code> says the heap’s abort looks “like any overflow”, and that <code>Limit.antt</code> bounds those of the MIR run that <code>has_cause</code> gives. So the guarantee reaches the binary only as “the explaining MIR run had no heap abort”, not as an observable distinction, because every overflow is the same silent <code>SIGTRAP</code>.</li>
+<li><em>Evidence:</em> <code>logic/README.md:170</code>, <code>compiler/backend/refinement/DETAILS.md:111,115</code>.</li>
+<li><em>Fix:</em> “For <code>main</code>, the ban reaches the program’s theorem, and the executable’s theorem keeps it in the form ‘the MIR run that explains this process never aborted for lack of heap’. From outside, a heap abort and a stack overflow look the same.”</li>
+</ul>
+<p><strong>1.6 — minor.</strong> §1.5, blockquote: “Every fair run of the executable corresponds to a fair run of its MIR (unless the process is killed): the same system calls in the same order, ending the same way.”</p>
+<ul>
+<li><em>Problem:</em> It’s formatted as a quotation but is a paraphrase, and it drops the exception “apart from the runtime’s own for memory, threads, and waiting”. It also drops the useful clause “though an overflow counts as terminating”.</li>
+<li><em>Evidence:</em> <code>compiler/backend/refinement/README.md:7</code>.</li>
+<li><em>Fix:</em> Quote verbatim: “Every fair run of the executable corresponds to a fair run of its MIR, unless the process is killed. Each thread makes the same system calls (apart from the runtime’s own for memory, threads, and waiting), requests and replies come in the same order, and both runs end the same way.”</li>
+</ul>
+<p><strong>1.7 — minor.</strong> §1.5: “<code>reserve</code> (taken when a function’s frame is allocated on entry)”.</p>
+<ul>
+<li><em>Problem:</em> There is also <code>reserve (for_scope _)</code>, which reserves room for a scope, not just the frame on entry.</li>
+<li><em>Evidence:</em> <code>logic/semantics/machine/src/Machine.antt:59-60</code>.</li>
+<li><em>Fix:</em> “<code>reserve</code> (for a function’s frame on entry, or for a scope)”.</li>
+</ul>
+<p><strong>1.8 — minor.</strong> §1.4 table: the rows “stack”, “heap” and “tables” use informal names.</p>
+<ul>
+<li><em>Problem:</em> The actual constructors are <code>stack_overflow</code>, <code>heap_overflow</code> and <code>table_overflow</code>. <code>type_overflow</code> also covers “a term has no value” or a part that is too deep, not just layout.</li>
+<li><em>Evidence:</em> <code>logic/semantics/language/src/Syntax.antt:259-264</code>, <code>logic/semantics/README.md:78</code>.</li>
+<li><em>Fix:</em> Use the constructor names, and extend the <code>type_overflow</code> cause to “a type with no layout, or a term or method too deep to build”.</li>
+</ul>
+<p><strong>1.9 — minor.</strong> §1.9(3): “gives a test where a proved build needed ten times the stack of an unproved one.”</p>
+<ul>
+<li><em>Problem:</em> The source compares a proved <em>baseline</em> build to an unproved <em>dev</em> build (“over ten times”). A proved dev build took three times as much.</li>
+<li><em>Evidence:</em> <code>compiler/backend/README.md:62</code>.</li>
+<li><em>Fix:</em> “…in a test, a proved dev build used three times the stack of an unproved dev build, and a proved baseline build over ten times.”</li>
+</ul>
+<p><strong>1.10 — minor.</strong> §1.7, Linux: “malloc rarely fails … the memory that its runtime claims is lost to the heap … Rattle’s theorem excludes killed processes from its scope”.</p>
+<ul>
+<li><em>Problem:</em> (a) Rattle programs don’t use <code>malloc</code>. They use the <code>heap</code> crate over <code>mmap</code>. (b) What “ours claims” in DETAILS is the main stack, which claims the whole <code>ulimit -s</code>. (c) Killed processes aren’t excluded: a killed process keeps <code>always</code> and <code>main</code>’s limit, and only <code>ensures</code> says nothing about it.</li>
+<li><em>Evidence:</em> <code>compiler/backend/refinement/DETAILS.md:11,105,113</code>. <code>library/heap/README.md:24</code>.</li>
+<li><em>Fix:</em> “…under <code>ulimit -v</code> or strict overcommit, the room that the main stack claims is lost to the heap. A killed process still keeps its safety properties and <code>main</code>’s limit up to the kill. Only <code>ensures</code> says nothing about it.”</li>
+</ul>
+<p><strong>1.11 — minor.</strong> §1.7: “CompCert: assume it away, then fix it.”</p>
+<ul>
+<li><em>Problem:</em> Quantitative CompCert was a separate research fork (Yale), not a change to mainline CompCert, whose assembly semantics still doesn’t bound stack. “Then fix it” suggests CompCert itself now does.</li>
+<li><em>Evidence:</em> Carbonneaux et al., PLDI 2014. Unverified against the latest CompCert release notes.</li>
+<li><em>Fix:</em> “CompCert: assume it away; a research extension bounds it.”</li>
+</ul>
+<p><strong>1.12 — minor.</strong> §1.2: “Manna and Pnueli formalized it in 1974. Dijkstra’s weakest preconditions (1975) made it the default, with the ‘weakest liberal precondition’ for the partial version.”</p>
+<ul>
+<li><em>Problem:</em> Floyd’s 1967 paper already proved termination using well-founded sets, and Manna studied total correctness from 1969. Manna &amp; Pnueli 1974 gave an axiomatic treatment, not the first formalization. The term “weakest liberal precondition” comes from Dijkstra’s 1976 <em>A Discipline of Programming</em>, not the 1975 CACM paper.</li>
+<li><em>Evidence:</em> Floyd 1967 §“termination”. Dijkstra 1976. Unverified for the exact first appearance of “wlp”.</li>
+<li><em>Fix:</em> “Floyd’s paper already proved termination with well-founded orders. Manna and Pnueli (1974) gave total correctness an axiomatic system, and Dijkstra’s weakest preconditions (1975; ‘weakest liberal’ for the partial version in 1976) made it the default.”</li>
+</ul>
+<p><strong>1.13 — minor.</strong> §1.6: “the first machine-independent compiler correctness proof. (Rattle’s own <code>exprc</code> demo … is a deliberate echo of it.)”</p>
+<ul>
+<li><em>Problem:</em> Nothing in the repo says <code>exprc</code> echoes McCarthy–Painter. Its README calls it the Rattle counterpart of the Lean <code>x86-demo</code>. “Machine-independent” is also an odd qualifier: the usual claim is simply “the first compiler correctness proof”.</li>
+<li><em>Evidence:</em> <code>examples/exprc/README.md:3</code>. Repo-wide grep for “McCarthy” or “Painter”: no hits.</li>
+<li><em>Fix:</em> “(Rattle’s <code>exprc</code> example, a verified compiler for arithmetic expressions and the counterpart of the Lean <code>x86-demo</code>, happens to compile the same kind of language.)”</li>
+</ul>
+<p><strong>1.14 — minor.</strong> §1.2: “Rattle’s arithmetic modes (strict, saturating, wrapping) are a direct descendant.”</p>
+<ul>
+<li><em>Problem:</em> A lineage claim stated as fact, with no support in the repo. Rattle also has a fourth mode, <code>any_nan</code>.</li>
+<li><em>Evidence:</em> <code>logic/semantics/README.md:12</code>.</li>
+<li><em>Fix:</em> “Rattle’s integer modes (strict, wrapping, saturating) are the same three choices.” Mark it as an observation.</li>
+</ul>
+<p><strong>1.15 — minor.</strong> §1.8: “panics, system calls, spawns, waits, wakes, mapping and unmapping pages, and the heap’s abort”.</p>
+<ul>
+<li><em>Problem:</em> The list omits <em>remapping</em>.</li>
+<li><em>Evidence:</em> <code>compiler/proving/statements/README.md:68</code>.</li>
+<li><em>Fix:</em> Add “remapping”.</li>
+</ul>
+<p><strong>1.16 — minor.</strong> §1.1: “can crash on its first function call”.</p>
+<ul>
+<li><em>Problem:</em> The docs use “crash” for something else: hitting a guard page “counts as a crash”. “Abort” is the right word, and it’s the chapter’s own term.</li>
+<li><em>Evidence:</em> <code>compiler/backend/refinement/DETAILS.md:99</code>.</li>
+<li><em>Fix:</em> “can abort at its first function call”.</li>
+</ul>
+<hr>
+<h2 id="chapter-5-use-it-exactly-once-linear-types"><a class="header" href="#chapter-5-use-it-exactly-once-linear-types">Chapter 5. Use it exactly once: linear types</a></h2>
+<h3 id="overall-verdict-1"><a class="header" href="#overall-verdict-1">Overall verdict</a></h3>
+<p>The best-grounded chapter I have checked. Every Rattle rule it states traces to <code>docs/REFERENCE.md:415-432,493</code>, <code>docs/GUIDE.md:213-232</code>, <code>library/std/README.md:73</code> or <code>compiler/borrowck/README.md:3,8,20</code>. The quotes are verbatim. The observed compiler errors match the experiments’ compile and status notes exactly: three errors, the stated locations, six refused programs with the stated messages. The history is largely accurate (Girard 1987, Wadler 1990, Baker 1992, Strom–Yemini 1986, DeLine–Fähndrich 2001, Honda 1993, Caires–Pfenning 2010, Tov–Pucella 2011, Linear Haskell 2018, and RFC 1066 with the Leakpocalypse). The problems are selective reporting and overclaiming:</p>
+<ul>
+<li>It leaves out two of the experiment’s own headline caveats. A <code>panic!</code> with a live linear value compiles, so “exactly once” and “every exit” are false as stated. And in unproved builds, <code>finish</code> on a non-empty stack compiles and silently leaks about 700 MB.</li>
+<li>It says the lock-level tokens make wrong-order locking a type error, which the crate’s own API doesn’t support.</li>
+<li>Its summary says experiments confirmed refusals for all six patterns, but two patterns were never tried.</li>
+<li>The opening V8 bug is unsourced, and “rated critical” appears nowhere in the author’s materials.</li>
+</ul>
+<h3 id="findings-1"><a class="header" href="#findings-1">Findings</a></h3>
+<p><strong>5.1 — major.</strong> §5.1: “In December 2026 a memory-corruption bug was reported in the JSON parser of V8 … It was rated critical.”</p>
+<ul>
+<li><em>Problem:</em> No citation (CVE, Chromium issue or advisory) is given. The only source among the author’s materials is the experiment’s own notes, which doesn’t say “critical”. A web search found no matching advisory, only a 2014 Node/V8 deep-JSON stack-overflow DoS. The book’s lead example must be verifiable.</li>
+<li><em>Evidence:</em> the JSON decoder experiment’s notes and another of the author’s notes. Web search for “V8 JSON.parse vulnerability December 2026”: no match. Unverified.</li>
+<li><em>Fix:</em> Add the CVE or Chromium bug ID and drop “rated critical” unless the advisory says it. Otherwise, rephrase as “A December 2026 V8 <code>JSON.parse</code> vulnerability, as described in the author’s notes, …” and soften the details to what can be sourced.</li>
+</ul>
+<p><strong>5.2 — major.</strong> §5.4, Rule 4 (“The checker considers <em>every</em> control-flow path, so a linear value must be consumed on each one”). Also §5.6, Pattern 1 (“The type checker guarantees that every exit from the decoder calls one of these”), and the chapter’s title thesis “exactly once”.</p>
+<ul>
+<li><em>Problem:</em> The experiment found that a <code>panic!</code> with the linear stack still live is <strong>accepted</strong> (mutant m12). Finding 3 says the checker “does not treat <code>panic!</code> as a loss”. So panicking paths are exempt, and Rattle’s linearity is really “no implicit drop on any normal exit”. The chapter mentions only the narrower rule about a <code>_</code> pattern in a panicking match arm, which leaves readers with the opposite impression. This also undercuts §5.5’s “not very hard to add”. The reason Rattle can do it cheaply is that it has <strong>no unwinding</strong>: a panic kills the process with <code>SIGILL</code> and runs no destructors. In Rust, unwinding through a linear value is the central unresolved obstacle to linear types.</li>
+<li><em>Evidence:</em> the JSON decoder experiment’s compile notes: mutant table row m12, and finding 3. <code>docs/GUIDE.md:236</code> (“There is no unwinding”). <code>docs/REFERENCE.md:438</code>.</li>
+<li><em>Fix:</em> Add to Rule 4: “Panics are the exception. A panic ends the process without unwinding, so a linear value that is live at a <code>panic!</code> is simply abandoned, and the checker accepts it (the experiment confirmed this). Only <code>#[total]</code> or <code>#[never_panics]</code>, which need proofs, rule that path out.” In §5.5, add: “This is cheap in Rattle because nothing unwinds. In Rust, a panic unwinds and runs drop glue, and what to do with a linear value during unwinding is the main reason Rust has never adopted linear types.” Change “every exit” in Pattern 1 to “every exit except a panic”.</li>
+</ul>
+<p><strong>5.3 — major.</strong> §5.6, Pattern 1 (“The type rule and the contract work as a pair”), and §5.4, Rule 5 (“The <em>proof</em> shows that every caller only disposes of an empty ring”).</p>
+<ul>
+<li><em>Problem:</em> The chapter never mentions the experiment’s most important negative result. In an <code>--unproved</code> build, <code>requires</code> is never checked, so <code>unwind</code> replaced by <code>self.finish()</code> on a non-empty stack (mutant m5) compiles, passes all 281,036 self-checks, and leaks frames: max RSS was 704,856 KB against 10,956 KB for the good build. “The pair” only exists in a proved build. Readers who take §5.1’s “you don’t need to write a single contract to get this protection” as the whole story will over-trust unproved builds. A related omission: unproved plain-Rattle builds have no run-time bounds or overflow checks at all (finding 6).</li>
+<li><em>Evidence:</em> the JSON decoder experiment’s compile notes (m5 row and bench output, findings 2 and 6) and status notes (the proof closes it at both call sites).</li>
+<li><em>Fix:</em> After Pattern 1, add: “The experiment shows where the line falls. Replacing <code>unwind</code> with a bare <code>finish()</code> still type-checks, because the value <em>is</em> consumed, and in an unproved build nothing checks <code>finish</code>’s <code>requires</code>. That mutant passed the whole self-check while leaking about 700 MB over a million rejected inputs. Only the proof of the <code>requires</code> closes it, and with proofs on, it does.”</li>
+</ul>
+<p><strong>5.4 — major.</strong> §5.6, Pattern 3: “A program that takes locks in the wrong order fails as an ordinary type error … This is the capability idea from Vault’s keys.”</p>
+<ul>
+<li>
+<p><em>Problem:</em> The token API doesn’t enforce lock order in general.</p>
+<ul>
+<li><code>acquire_app</code> needs only <code>&amp;Level0</code>, and the root token stays alive throughout, so <code>acquire_app(&amp;l0)</code> <em>after</em> <code>acquire_hub(&amp;l1)</code> compiles. That acquires level 1 while holding level 2.</li>
+<li>Release order isn’t enforced either: <code>release_app(l1)</code> before <code>release_hub(l2)</code> compiles, because the <code>&amp;l1</code> borrow ended at the call.</li>
+<li>The tokens aren’t tied to any actual mutex.</li>
+<li>The skip-level helpers (<code>acquire_hub_root(&amp;Level0)</code>, <code>acquire_queue_app(&amp;Level1)</code>) show the API is about “holding <em>some</em> lower token”, not “currently at the highest level”.</li>
+<li>The single refused case (<code>bad_lock_order.rt</code>) passes a <code>&amp;Level2</code> where a <code>&amp;Level1</code> is expected. That shows only that specific misuse is caught.</li>
+</ul>
+<p>The toy also orders levels upward (1, then 2), while std’s <code>Mutex&lt;T, Leveled&gt;</code> takes locks “from the highest level to the lowest”, so “a stronger version” of the same thing is misleading. Vault’s keys are flow-sensitive held-key sets, which these tokens aren’t.</p>
+</li>
+<li>
+<p><em>Evidence:</em> the concurrency experiment’s source and its bad-lock-order program. <code>docs/GUIDE.md:250</code>, <code>docs/REFERENCE.md:460</code>.</p>
+</li>
+<li>
+<p><em>Fix:</em> “Passing the wrong capability is an ordinary type error (<code>expected &amp;Level1, found &amp;Level2</code>), and forgetting to release is a linearity error. But tokens like these don’t stop you from acquiring a lower level later while you still hold the root token, and they don’t enforce release order. For real ordering, Rattle’s <code>Mutex&lt;T, Leveled&gt;</code> has the program logic prove that locks are taken from the highest level to the lowest (Chapter 10).”</p>
+</li>
+</ul>
+<p><strong>5.5 — major.</strong> §5.9: “The main uses are obligations, exactly-once protocols, capability tokens, give-back-on-failure, kept promises and typestate. [The author’s experiments] confirmed the compiler rejects broken variants of each, even with proofs switched off.”</p>
+<ul>
+<li><em>Problem:</em> No experiment exercised Pattern 5 (std’s <code>Promise</code>) or Pattern 6 (typestate). The typestate code in §5.6 is hypothetical, and as written it contains a bug (finding 5.6). Give-back-on-failure is covered only indirectly, by mutant m3.</li>
+<li><em>Evidence:</em> the JSON decoder experiment’s mutant table. The concurrency experiment’s status notes (“Enforced by types”) list six programs, all reply/tx/lock. Neither experiment’s set of broken programs includes a promise or typestate program.</li>
+<li><em>Fix:</em> “The author’s experiments confirmed refusals for obligations, exactly-once tokens, capability tokens and give-back-on-failure, even with proofs switched off. The promise and typestate examples follow from the same rules but weren’t run.”</li>
+</ul>
+<p><strong>5.6 — minor.</strong> §5.6, Pattern 6: <code>struct Closed;            // droppable</code>.</p>
+<ul>
+<li><em>Problem:</em> By the chapter’s own Rule 1, a struct without <code>#[derive(Drop)]</code> (or <code>Copy</code>) is linear, so <code>Closed</code> as written can’t be dropped.</li>
+<li><em>Evidence:</em> <code>docs/REFERENCE.md:415-417</code>.</li>
+<li><em>Fix:</em> Write <code>#[derive(Drop)] struct Closed;</code>.</li>
+</ul>
+<p><strong>5.7 — minor.</strong> §5.1, code listings.</p>
+<ul>
+<li><em>Problem:</em> The <code>Stack</code> shown, with <code>limit</code> and <code>ghost bounded</code>, is the decoder source’s. The broken functions build <code>Stack { frames: Vec::new() }</code>, which matches a different, one-field <code>pub struct Stack</code> in the early-return broken program. As printed, BROKEN 1 wouldn’t compile against the <code>Stack</code> shown, for reasons unrelated to linearity. The chapter also omits that the first run was refused for a <em>visibility</em> error (“<code>Stack</code> is less visible than the item that shows it”), which masked the linearity errors until <code>Stack</code> was made <code>pub</code>. The quoted error message has a line break that the real one doesn’t.</li>
+<li><em>Evidence:</em> the decoder source, the early-return broken program, and the experiment’s compile notes (“First attempt”).</li>
+<li><em>Fix:</em> Show the broken file’s own <code>pub struct Stack { frames: Vec&lt;Frame&gt; }</code>, or say the listing is simplified. Add a sentence about the visibility error, which is itself a nice Rattle-versus-rustc difference. Print the message on one line.</li>
+</ul>
+<p><strong>5.8 — minor.</strong> §5.7: “Rattle’s <code>Vec</code> … Its <code>extend</code> takes only droppable items.”</p>
+<ul>
+<li><em>Problem:</em> <code>Vec</code>’s own <code>extend</code> hides <code>Extend</code>’s and takes elements. It’s the <code>Extend</code> <em>trait</em> that requires <code>Drop</code>.</li>
+<li><em>Evidence:</em> <code>library/std/README.md:156</code>.</li>
+<li><em>Fix:</em> “The <code>Extend</code> trait takes only droppable items, so linear items are pushed one at a time.”</li>
+</ul>
+<p><strong>5.9 — minor.</strong> §5.4, Rule 3: “Anything that <em>owns</em> a linear value is linear, unless it consumes that value itself in a custom way.”</p>
+<ul>
+<li><em>Problem:</em> A type with a linear field can never have <code>Drop</code>, custom or derived. It stays linear and can only offer a consuming method, such as <code>Ring::destroy_empty</code>. The “unless” suggests a way out that doesn’t exist.</li>
+<li><em>Evidence:</em> <code>docs/REFERENCE.md:432</code>, <code>tests/programs/linear/src/main.rt</code>.</li>
+<li><em>Fix:</em> “Anything that owns a linear value is linear. It can offer a method that takes itself apart, but it can’t become droppable.”</li>
+</ul>
+<p><strong>5.10 — minor.</strong> §5.1 says “These errors come from the type checker”, while §5.5 says “this lives in the borrow checker”.</p>
+<ul>
+<li><em>Problem:</em> The two sections disagree. The message is emitted by <code>compiler/borrowck/src/error.rt</code>.</li>
+<li><em>Evidence:</em> <code>grep</code> of the message: <code>compiler/borrowck/src/error.rt</code>, <code>compiler/borrowck/tests/lost.stderr</code>.</li>
+<li><em>Fix:</em> In §5.1, say “come from the front end’s move checker (part of the borrow checker), not from the verifier”.</li>
+</ul>
+<p><strong>5.11 — minor.</strong> §5.5: “If the checker had a bug and let a linear value leak, no theorem would become false, because the theorems never claimed that values aren’t leaked”.</p>
+<ul>
+<li><em>Problem:</em> The conclusion is supported (<code>borrowck/README.md:3</code>), but the reason given is incomplete. The deeper reason is that proofs are checked against MIR, which has no drops, independently of the borrow checker’s verdict.</li>
+<li><em>Evidence:</em> <code>logic/semantics/README.md:18</code>, <code>compiler/borrowck/README.md:3</code>.</li>
+<li><em>Fix:</em> Add “…and because the proofs are checked against the lowered MIR, whatever the borrow checker concluded.”</li>
+</ul>
+<p><strong>5.12 — minor.</strong> §5.3, Clean: “Uniqueness looks at the <em>past</em> … linearity constrains the <em>future</em>. They’re two views of the same idea.”</p>
+<ul>
+<li><em>Problem:</em> The past/future framing is right, but the standard modern account treats them as <em>duals</em>, not the same idea. A unique value may be duplicated, losing its uniqueness, and a linear one may be produced by sharing.</li>
+<li><em>Evidence:</em> Marshall, Vollmer &amp; Orchard, “Linearity and Uniqueness: An Entente Cordiale”, ESOP 2022.</li>
+<li><em>Fix:</em> “…They’re duals, and recent work treats them as complementary guarantees.”</li>
+</ul>
+<p><strong>5.13 — minor.</strong> §5.3, Move: “The Move language … 2019 onward … gives each type a set of <em>abilities</em>: <code>copy</code>, <code>drop</code>, <code>store</code> and <code>key</code>.”</p>
+<ul>
+<li><em>Problem:</em> The 2019 white paper used <code>resource</code> struct kinds. The four-ability system replaced them around 2020.</li>
+<li><em>Evidence:</em> Blackshear et al. 2019, Move language changelog. Partly unverified (exact release).</li>
+<li><em>Fix:</em> “Move (2019; its ‘abilities’ system since about 2020) …”</li>
+</ul>
+<p><strong>5.14 — minor.</strong> §5.2: “Rattle’s <code>Drop</code> and <code>Copy</code> traits play the role of Girard’s <code>!</code>.”</p>
+<ul>
+<li><em>Problem:</em> <code>!</code> restores weakening and contraction <em>together</em>. <code>Drop</code> alone restores only weakening, which is closer to an affine modality.</li>
+<li><em>Evidence:</em> Girard 1987.</li>
+<li><em>Fix:</em> “<code>Drop</code> and <code>Copy</code> split Girard’s <code>!</code> into its two halves: <code>Drop</code> restores weakening, and <code>Copy</code> contraction.”</li>
+</ul>
+<p><strong>5.15 — minor.</strong> §5.3: “Rust’s lifetimes and borrowing come straight out of this line.”</p>
+<ul>
+<li><em>Problem:</em> Overstated. Rust credits Cyclone’s regions as an influence, but its borrow checking has other roots as well.</li>
+<li><em>Evidence:</em> Unverified. Interpretation.</li>
+<li><em>Fix:</em> “Rust’s lifetimes owe a clear debt to Cyclone’s regions.”</li>
+</ul>
+<p><strong>5.16 — minor.</strong> §5.6, Pattern 4: “Rust has a few APIs in this style, such as <code>Vec::push_within_capacity</code>”.</p>
+<ul>
+<li><em>Problem:</em> That method is unstable (nightly only).</li>
+<li><em>Evidence:</em> Rust std docs: unstable feature <code>vec_push_within_capacity</code>.</li>
+<li><em>Fix:</em> Add “(unstable)”, or cite a stable example such as <code>Rc::try_unwrap</code> or <code>Arc::try_unwrap</code>, which return the value on failure.</li>
+</ul>
+<hr>
+<h2 id="cross-chapter-notes"><a class="header" href="#cross-chapter-notes">Cross-chapter notes</a></h2>
+<ul>
+<li>Chapter 1 finding 1.3(e) matters for Chapter 10: the outline promises deadlock freedom, and the docs restrict it to a <code>#[total]</code> <code>main</code> that can do no IO. Both chapters should state that limit.</li>
+<li>Chapter 5’s §5.7 (“a run that stops early consumes nothing and violates no type rule”) agrees with Chapter 1. Finding 5.2 (panics abandon linear values) is the same “stopping is permitted” lesson, and could cross-reference §1.4.</li>
+</ul>
+<h2 id="counts"><a class="header" href="#counts">Counts</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Chapter</th><th>Critical</th><th>Major</th><th>Minor</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>1</td><td>3</td><td>12</td></tr>
+<tr><td>5</td><td>0</td><td>5</td><td>11</td></tr>
+</tbody>
+</table>
+</div>
+<hr>
+<h2 id="resolution"><a class="header" href="#resolution">Resolution</a></h2>
+<p>Applied on 2026-12-19 by editing <code>chapters/ch01.md</code> and <code>chapters/ch05.md</code> in place. Every finding was checked against the cited sources before applying.</p>
+<h3 id="chapter-1"><a class="header" href="#chapter-1">Chapter 1</a></h3>
+<ul>
+<li><strong>1.1 (critical) — applied.</strong> §1.4 now lists strict overflow, a pointer leaving its block, and a data race as faults, and adds a paragraph that use after free and heap overruns aren’t MIR faults (“needn’t fault on the machine”, <code>logic/README.md</code>), ruled out by the logic’s ownership accounting and std’s contracts.</li>
+<li><strong>1.2 (major) — applied, expanded.</strong> §1.5 is rewritten with two subsections. <em>Stack and tables</em> quotes <code>runs_out</code> from <code>Machine.antt</code> (all five clauses) as the only nondeterministic abort points. <em>Heap</em> explains that MIR has no allocator, that the <code>heap</code> crate returns null when refused, and that callers such as <code>Box::new</code> reach <code>alloc::out_of_memory</code> → intrinsic <code>heap_overflow()</code> → <code>abort heap_overflow</code> (quoted from <code>library/alloc/src/alloc.rt</code>). It gives both routes there: Linux refused (the platform allows that reply) and the allocator giving up on its own (<code>guarantees/README.md</code>). A new subsection quotes <code>DETAILS.md</code> (“can’t invent a lack of memory…”, “MIR itself may abort for lack of heap though Linux has refused nothing”), and a table contrasts the two mechanisms. The §1.4 table row, the §1.1 preview, and the §1.11 summary (now two bullets) are updated to match. §1.8 notes that the heap ban works <em>because</em> the abort is an explicit statement that a proof can show unreachable.</li>
+<li><strong>1.3 (major) — applied.</strong> The §1.8 box is restated along the suggested lines: <code>type_overflow</code>; hanging system calls; kills; refusal at startup under <code>ulimit -v</code>; “its limit allows” instead of “in the permitted order”; MIR-run phrasing for the heap. Two cautions follow it: a limit says nothing of order, and deadlock freedom holds only for a <code>#[total]</code> <code>main</code>, which can’t read or write, so IO programs get only the safety half. It also notes that the heap ban must come from a crate default or a limit file, since a function limit is refused beside its own <code>#[total]</code>. One sub-point was not added: <code>threads_return</code> is dropped from the executable’s <code>ends</code>. That detail is too fine for this chapter, and the “fair run … ends” wording no longer claims it.</li>
+<li><strong>1.4 (major) — applied.</strong> §1.3 now separates “satisfied by a run that has done nothing <em>yet</em>” (prefix closure) from “satisfied by stopping, unless stopping is the bad thing”. It uses <code>#[never_panics]</code> as the counterexample and calls the permission of aborts a specification choice. The §1.1 list item and the summary bullet are adjusted.</li>
+<li><strong>1.5 (minor) — applied</strong> in §1.8, with the “MIR run that explains this process” wording and <code>has_cause</code>.</li>
+<li><strong>1.6 (minor) — applied.</strong> The verbatim quotation of <code>refinement/README.md</code> now replaces the paraphrase.</li>
+<li><strong>1.7 (minor) — applied</strong> (<code>reserve</code> for a frame or a scope; the code listing shows <code>for_scope</code>).</li>
+<li><strong>1.8 (minor) — applied.</strong> The table uses the constructor names, with the broader <code>type_overflow</code> cause, and cites <code>Syntax.antt</code>.</li>
+<li><strong>1.9 (minor) — applied</strong> (three times for proved vs unproved dev; over ten times for a proved baseline build).</li>
+<li><strong>1.10 (minor) — applied.</strong> No <code>malloc</code> (the <code>heap</code> crate over <code>mmap</code>). “What ours claims” is now the main stack. A killed process keeps <code>always</code> and <code>main</code>’s limit, and only <code>ensures</code> is silent.</li>
+<li><strong>1.11 (minor) — applied.</strong> The heading is now “assume it away; a research extension bounds it”, plus a sentence saying that Quantitative CompCert is separate from mainline.</li>
+<li><strong>1.12 (minor) — applied.</strong> Floyd’s well-founded termination proofs are mentioned; Manna–Pnueli are described as giving an axiomatic system; “weakest liberal” is attributed to the 1976 book (added to further reading).</li>
+<li><strong>1.13 (minor) — applied.</strong> The <code>exprc</code> “deliberate echo” claim is replaced with the README’s own description (the counterpart of the Lean <code>x86-demo</code>). “Machine-independent” is dropped.</li>
+<li><strong>1.14 (minor) — applied.</strong> The lineage is marked as my reading, and <code>any_nan</code> is mentioned.</li>
+<li><strong>1.15 (minor) — applied</strong> (remapping added).</li>
+<li><strong>1.16 (minor) — applied</strong> (“abort at its first function call”).</li>
+</ul>
+<h3 id="chapter-5"><a class="header" href="#chapter-5">Chapter 5</a></h3>
+<ul>
+<li><strong>5.1 (major) — applied differently.</strong> No advisory or bug ID exists anywhere in the author’s experiments or reports. The only source is the JSON decoder experiment’s notes. §5.1 now attributes the description to notes from an earlier experiment by the author, says that no advisory was found, and drops “rated critical”. A later mention in §5.4 now reads “the category the experiment’s notes describe”.</li>
+<li><strong>5.2 (major) — applied.</strong> Rule 4 is retitled “Every normal path counts”. It gains a “Panics are the exception” paragraph: there is no unwinding (<code>REFERENCE.md</code>), mutant m12 was accepted, and only a <code>#[total]</code>/<code>#[never_panics]</code> proof closes that path, which ties back to Chapter 1. It also notes the stricter match-arm quirk; its explanation is marked as a guess. §5.5 now explains that the move checker is cheap <em>because</em> nothing unwinds, and contrasts this with Rust’s unwinding problem (marked as my reading). Pattern 1 now says “every exit … except a panic”. The summary and §5.8 are updated.</li>
+<li><strong>5.3 (major) — applied.</strong> After Pattern 1, a new paragraph walks through the mutant table, with m5 in detail: accepted unproved, <code>requires</code> not checked, all 281,036 self-checks passed, 704,856 KB vs 10,956 KB max RSS, a leak and not corruption. It adds that the real Bazel build of the safety-only variant proved <code>finish</code>’s <code>requires</code> at both call sites and <code>#[total]</code> for the decoder (per the experiment’s status notes). Rule 5 and §5.8 state that unproved builds check no <code>requires</code>, and a new summary bullet says the same. §5.1’s “you don’t need a contract” now points ahead to these gaps. The reviewer’s side note about no run-time bounds or overflow checks is not repeated; it belongs to the chapter on proofs and unproved builds rather than to linearity.</li>
+<li><strong>5.4 (major) — applied.</strong> Pattern 3 now claims only that the wrong capability is a type error and a forgotten release is a linearity error. It spells out the gaps (late <code>acquire_app(&amp;l0)</code>, release order, no tie to a mutex, the skip-level helpers), contrasts this with Vault’s flow-sensitive held-key sets, and quotes GUIDE.md on <code>Mutex&lt;T, Leveled&gt;</code> (highest to lowest, noting the toy counts upward). “Stronger version”/“approximation” is removed.</li>
+<li><strong>5.5 (major) — applied.</strong> The summary now lists exactly which patterns were exercised. Give-back-on-failure is marked “through one mutant” (m3). Promise and typestate are marked as not run, and Pattern 6 says it is a sketch.</li>
+<li><strong>5.6 (minor) — applied</strong> (<code>#[derive(Drop)] struct Closed;</code>).</li>
+<li><strong>5.7 (minor) — applied.</strong> A note explains that the broken file declares its own one-field <code>pub struct Stack</code>. The visibility-error first attempt is described as a Rattle-vs-rustc difference. The error message is printed on one line, as in the experiment’s compile notes.</li>
+<li><strong>5.8 (minor) — applied</strong> (the <code>Extend</code> trait requires <code>Drop</code>; <code>Vec</code>’s own <code>extend</code> hides it).</li>
+<li><strong>5.9 (minor) — applied.</strong> The text now says the type can offer a take-apart method but can’t become droppable, and cites the observed m9 refusal.</li>
+<li><strong>5.10 (minor) — applied</strong> (“the front end’s move checker (part of the borrow checker)”).</li>
+<li><strong>5.11 (minor) — applied</strong> (proofs are checked against the lowered MIR, which has no drops).</li>
+<li><strong>5.12 (minor) — applied</strong> (duals; Marshall, Vollmer &amp; Orchard 2022, added to further reading).</li>
+<li><strong>5.13 (minor) — applied</strong> (<code>resource</code> kinds first, abilities since about 2020).</li>
+<li><strong>5.14 (minor) — applied</strong> (<code>Drop</code> = weakening, <code>Copy</code> = contraction, as two halves of <code>!</code>; <code>Drop</code>-only is affine).</li>
+<li><strong>5.15 (minor) — applied</strong> (“owe a clear debt to Cyclone’s regions”).</li>
+<li><strong>5.16 (minor) — applied.</strong> <code>Rc::try_unwrap</code>/<code>Arc::try_unwrap</code> are now cited as stable examples, and <code>push_within_capacity</code> is kept and marked unstable.</li>
+</ul>
+<h3 id="additional-correction-found-while-checking"><a class="header" href="#additional-correction-found-while-checking">Additional correction found while checking</a></h3>
+<ul>
+<li>The reviewer’s 5.3 note and the old Pattern 1 text both relied on the compile notes’ summary line “6 of 9 refused”. The mutant table in the same file lists eleven mutants: seven refused, four accepted (m10 and m7 as expected, m12, m5). The chapter now follows the table.</li>
+</ul>
+<h3 id="cross-chapter-notes-1"><a class="header" href="#cross-chapter-notes-1">Cross-chapter notes</a></h3>
+<ul>
+<li>The deadlock-freedom limit (a <code>#[total]</code> <code>main</code> can do no IO) is now stated in Chapter 1 §1.8, with a pointer to Chapter 10. Chapter 10’s author should state it too.</li>
+<li>Chapter 5’s panic exception now cross-references Chapter 1’s “stopping is a permitted outcome”.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../review.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../review/r-ch02-ch12.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../review.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../review/r-ch02-ch12.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

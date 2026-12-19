@@ -1,0 +1,649 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>B. Reading a Rattle contract - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-b-reading-a-rattle-contract"><a class="header" href="#appendix-b-reading-a-rattle-contract">Appendix B. Reading a Rattle contract</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>A contract is the only part of a verified program you have to read. So it pays to read it the way the logic does, not the way it looks.</p>
+</blockquote>
+<p>This appendix is a reference card. B.1 to B.6 cover notation, the clauses, marks and limits, and B.7 the names of goals. B.8 reads four real contracts from the repository line by line. B.9 lists the reading traps the docs warn about. Chapter 8 explains where goals come from, and Appendix A explains why you, not the compiler, are trusted to read contracts correctly.</p>
+<p>The docs warn that the surface is provisional. <code>rattle/docs/REFERENCE.md</code> says “The syntax in this section is still changing”, and several forms in <code>rattle/compiler/proving/statements/README.md</code> are marked “This form is provisional.” Paths below are relative to the <code>rattle/</code> folder of <a href="https://github.com/anthropics/rattle">Rattle’s repository</a>.</p>
+<h2 id="b1-where-a-contract-lives"><a class="header" href="#b1-where-a-contract-lives">B.1 Where a contract lives</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Place</th><th>What it holds</th><th>Who must read it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/*.rt</code>, after a signature</td><td>Clauses and marks</td><td>You</td></tr>
+<tr><td><code>specs/</code></td><td>AnTT definitions that clauses cite, under <code>specs.</code></td><td>You</td></tr>
+<tr><td><code>lemmas/</code></td><td>Proofs other crates may import; specs may import them too</td><td>You, “as you would <code>specs/</code>” (<code>docs/THREAT_MODEL_DETAILS.md</code>)</td></tr>
+<tr><td><code>specs/Allows.antt</code></td><td>A crate-wide table, by module path, of what functions may do (B.5)</td><td>You</td></tr>
+<tr><td><code>specs/Impls.antt</code></td><td>What a hand-written impl such as <code>Ord</code> computes (the ghost members it owes). “A function goes in <code>specs/</code>, and a law in <code>proofs/</code>”: its laws are proved in <code>proofs/Impls.antt</code></td><td>You</td></tr>
+<tr><td><code>proofs/</code></td><td>Answers to goals</td><td>Nobody; AnTT checks them</td></tr>
+<tr><td><code>proofs/Invariants.antt</code></td><td>Loop invariants, measures, sizes, ghost arguments, descriptions of statics</td><td>Nobody, except descriptions of statics when you rely on a library theorem (Appendix A)</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>docs/GUIDE.md</code>: “To learn what a crate promises, you only need to read its contracts, its <code>specs/</code>, the definitions that they import, and its Bazel file.”</p>
+<h2 id="b2-notation"><a class="header" href="#b2-notation">B.2 Notation</a></h2>
+<p>A clause’s braces hold an AnTT proposition, which never runs. It sees mathematical values: “a <code>u8</code> is a natural number and a <code>Vec</code> is a list” (<code>docs/REFERENCE.md</code>).</p>
+<h3 id="logic"><a class="header" href="#logic">Logic</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Written</th><th>Reads as</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>a ≡ b</code></td><td><code>a</code> equals <code>b</code></td><td>A path type in AnTT (Chapter 13)</td></tr>
+<tr><td><code>A × B</code></td><td>A and B</td><td>Also a pair type</td></tr>
+<tr><td><code>A ⊎ B</code></td><td>A or B</td><td>A sum type; a proof says which side</td></tr>
+<tr><td><code>A → B</code></td><td>A implies B</td><td>Also a function type</td></tr>
+<tr><td><code>¬ A</code></td><td>not A</td><td></td></tr>
+<tr><td><code>⊤</code>, <code>⊥</code></td><td>true, false</td><td><code>panics_only_if { ⊥ }</code> means “never panics”</td></tr>
+<tr><td><code>(x : A) → B</code></td><td>for every <code>x</code> of type <code>A</code>, B</td><td>Used for universal claims</td></tr>
+<tr><td><code>(x : A) × B</code></td><td>some <code>x</code> of type <code>A</code> with B</td><td>A dependent pair. <code>cat</code>’s specs use <code>(waiting : List ℕ) × …</code> as “there is a <code>waiting</code> such that”</td></tr>
+<tr><td><code>λ x. e</code></td><td>a function, like <code>|x| e</code></td><td></td></tr>
+<tr><td><code>f x y</code></td><td><code>f(x, y)</code></td><td>No parentheses for application</td></tr>
+<tr><td><code>elim e [ p ↦ a | q ↦ b ]</code></td><td><code>match e { p =&gt; a, q =&gt; b }</code></td><td></td></tr>
+<tr><td><code>Lift P</code></td><td><code>P</code> at a higher universe level</td><td>Needed for small conditions inside a <code>spec</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="numbers-and-lists"><a class="header" href="#numbers-and-lists">Numbers and lists</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Written</th><th>Means</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ℕ</code></td><td>Natural numbers, <code>Prim.Native.Nat</code>’s</td><td>Every unsigned integer type is seen as <code>ℕ</code>. A <code>usize</code>’s bound is <code>address_space target</code></td></tr>
+<tr><td><code>ℤ</code></td><td>Signed integers, <code>RattleIntegers.Integer</code>’s</td><td>“not <code>std.Int</code>’s”</td></tr>
+<tr><td><code>pos n</code>, <code>negsuc n</code></td><td><code>n</code> and <code>-(n+1)</code></td><td>Write -5 as <code>pos 0 -ℤ pos 5</code></td></tr>
+<tr><td><code>&lt;ℤ</code>, <code>+ℤ</code>, <code>-ℤ</code></td><td>Signed operators</td><td>As in <code>x &lt;ℤ pos 100</code></td></tr>
+<tr><td><code>a - b</code> on <code>ℕ</code></td><td>Truncated subtraction</td><td>“<code>-</code> stops at 0”</td></tr>
+<tr><td><code>a / 0</code></td><td><code>0</code></td><td>“a division by 0 gives 0”</td></tr>
+<tr><td><code>a ^ b</code></td><td>Power, not xor</td><td></td></tr>
+<tr><td><code>[ a, b ]</code>, <code>x ∷ xs</code>, <code>xs ++ ys</code></td><td>List literal, cons, append</td><td></td></tr>
+<tr><td><code>length</code>, <code>take n</code>, <code>drop n</code></td><td>As in Haskell</td><td>From the prelude</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="names-a-clause-sees"><a class="header" href="#names-a-clause-sees">Names a clause sees</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Name</th><th>What it is</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>A parameter’s name</td><td>The argument’s value</td><td><code>docs/GUIDE.md</code></td></tr>
+<tr><td><code>result</code></td><td>The return value. In <code>main</code>, the exit status as a number</td><td><code>compiler/proving/statements/README.md</code> (“<code>main</code>”)</td></tr>
+<tr><td><code>x.now</code></td><td>What a <code>&amp;</code> points to</td><td><code>library/core/README.md</code></td></tr>
+<tr><td><code>x.old</code>, <code>x.new</code></td><td>What a <code>&amp;mut</code> points to at the call, and “its value when the borrow ends”</td><td><code>docs/REFERENCE.md</code></td></tr>
+<tr><td><code>io.old</code>, <code>io.new</code>, <code>io.log</code></td><td>The caller’s system calls so far, before and after; <code>main</code>’s <code>ensures io</code> sees every call as <code>io.log</code>. Outside <code>main</code>, “of a <code>File</code>’s calls, those have only the ones that name a path under a claim”: its <code>openat</code>, and those of <code>rename</code>, <code>remove</code> and <code>metadata_of</code>. Loop invariants and <code>prove!</code> see <code>io.old</code> and <code>io.now</code></td><td><code>library/core/README.md</code>; <code>compiler/proving/derivation/README.md</code></td></tr>
+<tr><td><code>after.x</code></td><td>A closure’s capture after the call</td><td><code>statements/README.md</code> (“Closures”)</td></tr>
+<tr><td><code>specs.NAME</code></td><td>The crate’s own <code>specs/</code> library</td><td><code>docs/GUIDE.md</code></td></tr>
+<tr><td><code>types.NAME</code>, <code>types.mod-NAME</code></td><td>Generated AnTT definitions for constants and types</td><td><code>docs/GUIDE.md</code>; <code>THREAT_MODEL_DETAILS.md</code></td></tr>
+<tr><td>Prelude names (<code>length</code>, <code>max</code>, <code>⊤</code>, …)</td><td><code>logic/generated/src/Prelude.antt</code>, in scope unless a parameter, field, ghost member or variable of that name hides it</td><td><code>statements/README.md</code> (“The prelude”)</td></tr>
+<tr><td><code>this-call</code></td><td>The call itself; <code>this-call.inputs</code> in <code>main</code> only, <code>this-call.lock_limit</code> for lock ordering</td><td><code>statements/README.md</code>; <code>library/core/README.md</code></td></tr>
+<tr><td><code>T-Trait.member</code></td><td>A bound’s member, as <code>T-Ord.cmp</code>, <code>A-Allocator.allocate-allows</code>, <code>F-FnMut.pre</code></td><td><code>statements/README.md</code></td></tr>
+<tr><td><code>x-model</code>, <code>x-mir</code>, <code>T-name</code>, <code>result-model</code></td><td>A value as the logic and as MIR see it, and a type’s name; for starred clauses</td><td><code>library/core/README.md</code></td></tr>
+<tr><td><code>bounds-end</code>, <code>bounds-panic</code></td><td>Every bound’s method ends; some may panic</td><td><code>statements/README.md</code></td></tr>
+<tr><td><code>«data»</code></td><td>A parameter whose name is an AnTT keyword</td><td><code>docs/REFERENCE.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>ghost { from Rattle.CRATE.specs use larger };</code> in a <code>.rt</code> file imports a name for clauses. An AnTT operator’s name has a <code>◌</code> per operand, as in <code>◌≡◌</code>.</p>
+<h2 id="b3-clauses"><a class="header" href="#b3-clauses">B.3 Clauses</a></h2>
+<p>Clauses follow the signature and any <code>where</code>, in any order. This table combines <code>docs/GUIDE.md</code>, <code>docs/REFERENCE.md</code> (“Each clause”) and <code>library/core/README.md</code> (“Reading a contract”).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Clause</th><th>Means</th><th>Notes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>requires { P }</code></td><td>Each verified caller proves <code>P</code></td><td>“Nothing checks it at run time”</td></tr>
+<tr><td><code>ensures { Q }</code></td><td><code>Q</code> holds if the function returns</td><td>Says nothing about a run that aborts or never returns (Chapter 1)</td></tr>
+<tr><td><code>ensures sum { … }</code></td><td>A named clause</td><td>Goal <code>returns-clause-sum</code>; a caller sees <code>.ensures.sum</code>. An unnamed one is <code>.ensures.value</code></td></tr>
+<tr><td><code>ghost limit: { ℕ }</code></td><td>A parameter only clauses see</td><td>Given in the caller’s <code>Invariants.antt</code>, as <code>below-ghosts = record { limit = 5 }</code></td></tr>
+<tr><td><code>total_if { T }</code></td><td>It ends if <code>T</code> holds</td><td>A total caller gets the goal <code>-ends</code></td></tr>
+<tr><td><code>panics_only_if { K }</code></td><td>If it panics, <code>K</code> held</td><td><code>⊥</code> means never</td></tr>
+<tr><td><code>canceled { … }</code></td><td>On an <code>async fn</code>: holds if the future is dropped before it’s ready</td><td></td></tr>
+<tr><td><code>requires io { … }</code></td><td>About the caller’s own system calls so far</td><td></td></tr>
+<tr><td><code>always io { … }</code></td><td>Holds of <code>io.log</code> after each call that the function makes, “or that is made on a file that it opens”</td><td>“says nothing of a <code>File</code> that the function is handed”</td></tr>
+<tr><td><code>ensures io { … }</code></td><td>About those calls, once it returns</td><td>Alone, it “allows any IO” outside <code>main</code>; pair it with <code>always io</code></td></tr>
+<tr><td><code>requires* { A }</code>, <code>ensures* { B }</code></td><td>Ownership taken and given back, in separation logic</td><td>Needs a proof by hand (<code>docs/BY_HAND.md</code>)</td></tr>
+<tr><td><code>spec { λ run. … }</code></td><td>The whole contract as one predicate on the run</td><td>The other clauses are “sugar for one”</td></tr>
+<tr><td><code>spec rows</code></td><td>Hand-written triples, where the types don’t say what is owned</td><td>Not a spec, despite the name</td></tr>
+<tr><td><code>spec defaults { … }</code></td><td>A proof that <code>total_if</code> and <code>panics_only_if</code> give what <code>#[total]</code> would</td><td>A lemma, not a claim</td></tr>
+<tr><td><code>prove! { P }</code> (in a body)</td><td>A fact for later goals, as <code>known.prove</code></td><td>“never runs and isn’t part of the function’s contract”</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="b4-marks"><a class="header" href="#b4-marks">B.4 Marks</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Mark</th><th>Means</th></tr>
+</thead>
+<tbody>
+<tr><td>none</td><td>“No undefined behavior and does no IO of its own. It may panic, or never return.”</td></tr>
+<tr><td><code>#[never_panics]</code></td><td>It doesn’t panic</td></tr>
+<tr><td><code>#[total]</code></td><td>It doesn’t panic, and it ends, if no thread is starved. “A system call may block, so total code does no IO, except through a foreign function whose axiom says that it returns”</td></tr>
+<tr><td><code>#[unconfined]</code></td><td>It may exit and do any IO. “Such a <code>main</code> can promise nothing, but may have a <code>limited_to</code>”</td></tr>
+<tr><td><code>#[partial]</code></td><td>Cancels a crate’s <code>#![total]</code></td></tr>
+<tr><td><code>#![total]</code>, <code>#![never_panics]</code></td><td>Crate defaults. A function’s <code>total_if</code> or <code>panics_only_if</code> replaces the default</td></tr>
+<tr><td><code>#![total(derives)]</code></td><td><code>#![total]</code> except for bodies an author or a macro wrote</td></tr>
+</tbody>
+</table>
+</div>
+<p>On a generic function, a mark “assumes the same of its bounds’ methods”, including ones it never calls. If it calls none, the reference says to write <code>total_if { ⊤ }</code> and <code>panics_only_if { ⊥ }</code> instead, “so that its callers needn’t show anything of them.” B.8 shows this in <code>Vec::set_len</code>.</p>
+<h3 id="what-the-marks-desugar-to"><a class="header" href="#what-the-marks-desugar-to">What the marks desugar to</a></h3>
+<p>From <code>statements/README.md</code> (“The spec that each word means”):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Written</th><th>The spec</th></tr>
+</thead>
+<tbody>
+<tr><td>Nothing</td><td><code>partial any_effects ⊤ run ⊤</code></td></tr>
+<tr><td><code>requires { P }</code>, <code>ensures { Q }</code></td><td><code>partial any_effects P run Q</code></td></tr>
+<tr><td>With <code>panics_only_if { K }</code></td><td><code>partial (panics_only_if K) P run Q</code></td></tr>
+<tr><td>With <code>total_if { T }</code></td><td><code>total_if T (panics_only_if K) P run Q</code></td></tr>
+<tr><td><code>#[never_panics]</code></td><td><code>K</code> is “some method of a bound may panic”, so <code>⊥</code> with no bounds</td></tr>
+<tr><td><code>#[total]</code></td><td>That, and <code>T</code> is “every method of its bounds ends”, so <code>⊤</code> with no bounds</td></tr>
+<tr><td><code>ghost x: { X }</code></td><td><code>(x : X) → …</code> around the whole spec</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>partial allows pre run post</code> reads: from <code>pre</code>, the function is safe, does only what <code>allows</code> says, and returns only with <code>post</code>. <code>total</code> adds that it ends.</p>
+<h2 id="b5-limits-and-allowances"><a class="header" href="#b5-limits-and-allowances">B.5 Limits and allowances</a></h2>
+<p>A triple’s first argument says what the call may do. It covers “its callees and the threads that it starts” (<code>statements/README.md</code>, “What a call may do”).</p>
+<h3 id="in-one-function-limited_to"><a class="header" href="#in-one-function-limited_to">In one function: <code>limited_to</code></a></h3>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/statements/README.md</code></div>
+
+<pre><code class="language-rust">fn len(&amp;self) -&gt; usize
+    ensures { result ≡ length self.now }
+    spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }</code></pre>
+<p><code>this-clauses</code> is what the other clauses and the crate’s mark say, and “a limit only adds to them”. The inner <code>λ</code> binds the call, then each parameter. The words come from <code>logic/generated/src/Prelude/Allowed.antt</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Word</th><th>Allows</th></tr>
+</thead>
+<tbody>
+<tr><td><code>no_effects</code></td><td>Nothing</td></tr>
+<tr><td><code>any_effects</code></td><td>Anything</td></tr>
+<tr><td><code>panics</code></td><td>A panic (a user abort)</td></tr>
+<tr><td><code>system_calls</code></td><td>Any system call. “An exit is a system call, and mapping pages or waiting isn’t”</td></tr>
+<tr><td><code>call_named "openat"</code></td><td>That row of Linux’s call table</td></tr>
+<tr><td><code>spawns</code>, <code>futexes</code></td><td>Starting threads; waits and wakes</td></tr>
+<tr><td><code>maps_pages</code>, <code>unmaps_pages</code></td><td>Mapping and unmapping. “A remap counts only as mapping”</td></tr>
+<tr><td><code>runs_out_of_heap</code></td><td>The heap’s abort</td></tr>
+<tr><td><code>all_but E</code></td><td>Everything except <code>E</code></td></tr>
+<tr><td><code>only_if C E</code></td><td><code>E</code>, and only when <code>C</code></td></tr>
+<tr><td><code>panics_only_if K</code></td><td>Everything else, and a panic only if <code>K</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Each call in a limited function gets the goal <code>-allowed</code>. Two cautions from the docs: “No limit bans a write to memory, or an atomic” (<code>statements/README.md</code>), and “a ban on <code>write</code> leaves <code>writev</code> and <code>pwrite64</code>… so list the calls that are allowed” (<code>THREAT_MODEL_DETAILS.md</code>).</p>
+<h3 id="for-many-functions-specsallowsantt"><a class="header" href="#for-many-functions-specsallowsantt">For many functions: <code>specs/Allows.antt</code></a></h3>
+<p>“A crate’s <code>specs/Allows.antt</code> limits many functions at once.” Its entries are module paths.</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/statements/README.md</code></div>
+
+<pre><code class="language-antt">abbrev pub allowances {𝓁} : List (String × Allowance {𝓁})
+allowances = [
+  ("", no_more),
+  ("cell", unrestricted),
+]
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Allowance</th><th>Adds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>no_more</code></td><td>Nothing</td></tr>
+<tr><td><code>heap_aborts</code></td><td>The heap’s abort</td></tr>
+<tr><td><code>fallible_allocations</code></td><td>Mapping, remapping and unmapping pages, waits and wakes</td></tr>
+<tr><td><code>allocations</code></td><td>Both</td></tr>
+<tr><td><code>calls_named [ "openat", "close" ]</code></td><td><code>allocations</code>, and those calls</td></tr>
+<tr><td><code>unrestricted</code>, or no entry</td><td>Anything</td></tr>
+</tbody>
+</table>
+</div>
+<p>The longest matching path wins. The table “passes over <code>main</code>”, <code>async</code> and foreign functions, and functions with IO contracts or their own <code>spec</code>, among others. So “give <code>main</code> a <code>limited_to</code>” (<code>THREAT_MODEL_DETAILS.md</code>). A call that might do more than the caller’s allowance gets the goal <code>-effects</code>.</p>
+<h2 id="b6-contracts-on-types"><a class="header" href="#b6-contracts-on-types">B.6 Contracts on types</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Construct</th><th>Means</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ghost even: { n % 2 ≡ 0 }</code> in a struct</td><td>An invariant. Code that builds or changes the value proves it; code that has one assumes it</td><td><code>docs/GUIDE.md</code></td></tr>
+<tr><td><code>impl Model for T { ghost Value = { ℕ }; ghost T = { λ n. n }; }</code></td><td>What clauses see of a <code>T</code>, and how to compute it from the fields</td><td><code>docs/GUIDE.md</code></td></tr>
+<tr><td><code>impl Owns</code></td><td>For types that own raw memory: <code>Value</code>, <code>decode</code>, <code>definition</code></td><td><code>library/core/README.md</code></td></tr>
+<tr><td><code>ghost facts = { … }</code></td><td>What holds of every value, proved once by the type’s crate</td><td><code>statements/README.md</code> (“A type’s facts”)</td></tr>
+<tr><td><code>#[keyed_by(Ord)]</code></td><td>Lets an invariant cite a bound’s members, as <code>T-Ord.cmp</code></td><td><code>statements/README.md</code> (“Invariants”)</td></tr>
+<tr><td><code>ghost value: { Self → ℕ };</code> in a trait</td><td>A ghost member each impl defines</td><td><code>docs/REFERENCE.md</code></td></tr>
+<tr><td><code>Seen&lt;T&gt;</code>, <code>Slot&lt;T&gt;</code></td><td>A zero-size snapshot; room for a <code>T</code> that clauses see as an <code>Option T</code></td><td><code>docs/REFERENCE.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="b7-goal-names"><a class="header" href="#b7-goal-names">B.7 Goal names</a></h2>
+<p>A function <code>f</code>’s goals are fields of a record type <code>needs.f-needs</code>, and an answer is a value of it (Chapter 8). The names are stable under unrelated edits: “editing other statements renames a goal only if it changes the goal’s arm or its loop’s first exit, or adds or removes an earlier step of the same name” (<code>compiler/proving/derivation/README.md</code>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Goal</th><th>Asks</th><th>Arises from</th></tr>
+</thead>
+<tbody>
+<tr><td><code>returns</code>, <code>returns-clause-NAME</code></td><td>The first unnamed <code>ensures</code>, or a named one</td><td>A return</td></tr>
+<tr><td><code>returns-in-Last-clause-found</code></td><td>The same, on the return in arm <code>Last</code></td><td>A return inside a <code>match</code></td></tr>
+<tr><td><code>overflow_add-sum</code>, <code>overflow_div</code></td><td>No overflow; named for the variable assigned</td><td><code>+</code>, <code>-</code>, <code>*</code>, signed <code>/</code></td></tr>
+<tr><td><code>nonzero_div-q</code></td><td>A nonzero divisor</td><td><code>/</code>, <code>%</code></td></tr>
+<tr><td><code>cast-small</code></td><td>The value fits</td><td><code>as</code></td></tr>
+<tr><td><code>not_nan_add-x</code></td><td>No NaN</td><td>Float arithmetic</td></tr>
+<tr><td><code>in_bounds-a</code></td><td>The index is in bounds</td><td><code>a[i]</code></td></tr>
+<tr><td><code>CALL-requires</code></td><td>The callee’s precondition. <code>CALL</code> is the call’s step name: the callee, then the variable that a <code>let</code> binds to its result, if any. So <code>write_number-requires</code> for a bare call, but <code>near_vacancy-home-requires</code> for <code>let (home, lane) = near_vacancy(…)</code>. “A call takes its variable’s name from a <code>let</code>, but not from an <code>if let</code>.” An arm or a count can follow, as in <code>read_written-start-in-Apply-requires</code> and <code>copy_shallow-children_at-2-requires</code></td><td>A call whose <code>requires</code> isn’t trivial</td></tr>
+<tr><td><code>-ends</code></td><td>The callee’s <code>total_if</code></td><td>A total caller</td></tr>
+<tr><td><code>-allowed</code>, <code>-effects</code></td><td>The callee does no more than allowed</td><td>A limit or an <code>Allows.antt</code> entry</td></tr>
+<tr><td><code>loop-x-init</code>, <code>loop-x-preserved</code></td><td>The invariant holds on entry, and each turn keeps it</td><td>A loop with an invariant</td></tr>
+<tr><td><code>loop-x-smaller</code>, <code>loop-x-finite</code>, <code>loop-x-bounded</code></td><td>The measure drops; a <code>for</code>’s iterator starts finite; the measure starts within its bound</td><td>A loop in a total function, or under a lock with a level. A <code>for</code> with no given measure still has <code>-smaller</code>, which the default tactic answers</td></tr>
+<tr><td><code>f-size</code> (given), <code>X-size-settled</code></td><td>A recursive function’s measure</td><td>Total recursion</td></tr>
+<tr><td><code>invariant_of-x</code>, <code>invariants_of-NAME</code></td><td>A type’s invariant before a changed value is used whole; a static’s</td><td>Ghost fields</td></tr>
+<tr><td><code>prove</code></td><td>The fact in a <code>prove!</code></td><td><code>prove!</code></td></tr>
+<tr><td><code>NAME-threads</code></td><td>A type with <code>impl Owns</code> is really <code>Send</code>/<code>Sync</code></td><td><code>Send</code>, <code>Sync</code></td></tr>
+<tr><td><code>X-is_parametric</code></td><td>An invariant that mentions <code>T</code>’s values doesn’t depend on <code>T</code>’s model</td><td>Generic invariants</td></tr>
+</tbody>
+</table>
+</div>
+<p>Answers are found by name: <code>pub f {𝓁} : f-needs {𝓁}</code> answers all goals, <code>pub f-GOAL {𝓁} : f-GOAL-goal {𝓁}</code> one goal, and <code>pub f-by_hand : goals.f</code> the whole contract by hand. The function <code>m::f</code> is <code>m-f</code>. In an answer, <code>known</code> (a binder the author names; the docs use <code>known</code> by convention) holds the facts on the way to the goal:</p>
+<ul>
+<li><code>known.if-x-y.is</code> for a test, inside each arm, and <code>known.if-x-y.branch</code> once the arms join.</li>
+<li><code>known.CALL.ensures.value</code> for a call. <code>CALL</code> is the callee, followed by <code>-VAR</code> if a <code>let</code> binds its result, as in <code>known.push.ensures</code> and <code>known.len-start.ensures</code>. The bare-callee form is the more common one in the repository. A named clause replaces <code>value</code> with its name. With IO clauses the fields are <code>ensures.plain</code> and <code>ensures.io</code>, and after an <code>await</code> they are <code>ensures.lower</code>.</li>
+<li><code>known.prove</code> for a <code>prove!</code>.</li>
+</ul>
+<h2 id="b8-four-contracts-read-slowly"><a class="header" href="#b8-four-contracts-read-slowly">B.8 Four contracts, read slowly</a></h2>
+<h3 id="vecpush-a-limit-beside-a-plain-clause"><a class="header" href="#vecpush-a-limit-beside-a-plain-clause"><code>Vec::push</code>: a limit beside a plain clause</a></h3>
+<p>From <code>library/alloc/src/vec.rt</code>. The crate <code>alloc</code> has <code>#![total]</code>, and the impl has <code>A: Allocator</code>.</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/alloc/src/vec.rt</code></div>
+
+<pre><code class="language-rust">pub fn push(&amp;mut self, value: T)
+    ensures { self.new ≡ self.old ++ [ value ] }
+    spec {
+        λ run. limited_to
+            (λ this-call _ _.
+                specs.vec.allocating_or_aborting (A-Allocator.allocate-allows this-call) (A-Allocator.deallocate-allows this-call)
+                    (A-Allocator.allocate_zeroed-allows this-call) (A-Allocator.reallocate-allows this-call))
+            this-clauses run
+    }</code></pre>
+<p>Line by line:</p>
+<ol>
+<li><code>self.new ≡ self.old ++ [ value ]</code>. When the borrow of <code>self</code> ends, the vector is the old list with <code>value</code> appended. This holds <em>if push returns</em>.</li>
+<li>The crate’s <code>#![total]</code> applies, because a <code>limited_to</code> spec “only adds”. With the bound <code>A: Allocator</code>, my reading of the desugaring in B.4 is that push ends if the allocator’s methods end, and panics only if one of them may. A comment in <code>library/alloc/specs/Vec.antt</code> supports this: “At a panic, these two are just what <code>#[total]</code> gives a function whose only bound is the allocator.”</li>
+<li><code>limited_to (λ this-call _ _. …)</code> binds the call, then <code>self</code> and <code>value</code>, which the limit ignores.</li>
+<li><code>allocating_or_aborting</code>, in <code>library/alloc/specs/Vec.antt</code>, is <code>by_allocator operation ⊎ runs_out_of_heap operation</code>. So push does only what one of the allocator’s four methods may do, or aborts for lack of heap.</li>
+</ol>
+<p>What it doesn’t say: push may abort for lack of heap, and then the <code>ensures</code> is vacuous, as Chapter 1 explains. Nothing here rules out a stack overflow, which no contract can.</p>
+<h3 id="vecset_len-replacing-a-mark"><a class="header" href="#vecset_len-replacing-a-mark"><code>Vec::set_len</code>: replacing a mark</a></h3>
+<p>From <code>library/alloc/src/vec/raw_parts.rt</code>.</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/library/alloc/src/vec/raw_parts.rt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">/// A proof can only shorten a vector this way, which leaks the rest, since nothing lends it the spare room.
+pub unsafe fn set_len(&amp;mut self, len: usize)
+    requires { len ≤ length self.old }
+    ensures { self.new ≡ take len self.old }
+    total_if { ⊤ }
+    panics_only_if { ⊥ }
+    spec defaults { record { ends = λ _. tt; panics = λ cause. absurd cause } }</code></pre>
+<ol>
+<li><code>requires { len ≤ length self.old }</code>. A proved caller can only shorten. Rust’s <code>set_len</code> can also lengthen into initialized spare capacity; this contract doesn’t allow that.</li>
+<li><code>ensures { self.new ≡ take len self.old }</code>. The new list is a prefix of the old one. The doc comment says the rest leaks; linearity doesn’t promise drops (Chapter 5).</li>
+<li><code>total_if { ⊤ }</code> and <code>panics_only_if { ⊥ }</code>. Under <code>#![total]</code> alone, ending would depend on <code>A</code>’s methods. <code>set_len</code> calls none, so it states unconditional answers.</li>
+<li><code>spec defaults</code>. A proof that those two clauses give everything <code>#[total]</code> would, so “a caller that needs no more proves nothing.” <code>ends = λ _. tt</code> proves ending trivially; <code>panics = λ cause. absurd cause</code> refutes a panic from <code>⊥</code>.</li>
+</ol>
+<p>It’s <code>unsafe</code>, but its clauses are plain: no <code>requires*</code>. The doc comment gives the reason: nothing lends <code>set_len</code> the spare room, so a proof can only shorten. No ownership of raw memory changes hands, and the clauses can stay plain.</p>
+<h3 id="cat-io-clauses"><a class="header" href="#cat-io-clauses"><code>cat</code>: IO clauses</a></h3>
+<p>From <code>tests/programs/cat/src/main.rt</code>, a crate with <code>#![never_panics]</code>. The specs are in <code>tests/programs/cat/specs/Lib.antt</code>.</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/tests/programs/cat/src/main.rt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">fn write_all(mut bytes: &amp;[u8]) -&gt; Result&lt;(), Errno&gt;
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4096) }
+    always io { specs.Own specs.Copying io.log }
+    ensures io { elim result [ Ok _ ↦ specs.Behind io.new [] | Err _ ↦ specs.HasFailed io.new ] }
+
+#[never_panics]
+fn main() -&gt; u8
+    always io { specs.Own specs.Copying io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }</code></pre>
+<p>The vocabulary first:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Spec</th><th>Says of a list of calls</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Lags calls waiting</code></td><td>Every call is a read of fd 0 or a write to fd 1, and bytes written ++ <code>waiting</code> ≡ bytes read</td></tr>
+<tr><td><code>Copying calls</code></td><td>Some <code>waiting</code> of at most 4,096 bytes lags</td></tr>
+<tr><td><code>Behind calls waiting</code></td><td><code>Lags</code>, and no call has failed</td></tr>
+<tr><td><code>HasFailed calls</code></td><td>The last call was a read or write that returned an error</td></tr>
+<tr><td><code>IsDone calls</code></td><td>The last call was a read of fd 0 that returned 0, and nothing is waiting</td></tr>
+<tr><td><code>Exits status calls</code></td><td>Status 0 and <code>IsDone</code>, or status 1 and <code>HasFailed</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Then the reading:</p>
+<ol>
+<li><code>write_all</code>’s <code>requires io</code>. Before the call, the output trails the input by exactly <code>bytes</code>, every call has succeeded, and <code>bytes</code> fits in one buffer.</li>
+<li><code>always io { specs.Own specs.Copying io.log }</code>. After each call it makes, or that is made on a file it opens, the log is still a copy at most one buffer behind. <code>Own</code> is std’s form “for a function that opens no file”.</li>
+<li><code>ensures io</code>. On <code>Ok</code>, it has caught up. On <code>Err</code>, the last call failed.</li>
+<li><code>main</code>. After each completed call, the bytes written to fd 1 are a prefix of the bytes read from fd 0, at most 4,096 behind. If it exits, status 0 means the input ended and was all copied, and status 1 means a read or write failed.</li>
+</ol>
+<p>What it doesn’t say: <code>main</code> isn’t total. The module comment says “The input may never end”, and any system call may block. The claim is about calls, not about what reaches disk. <code>main</code>’s <code>always io</code> “says nothing of” a call “that never returns” (<code>THREAT_MODEL_DETAILS.md</code>).</p>
+<h3 id="frugal-banning-the-heaps-abort"><a class="header" href="#frugal-banning-the-heaps-abort"><code>frugal</code>: banning the heap’s abort</a></h3>
+<p>From <code>tests/programs/allowing/frugal/src/main.rt</code>. Its comment: “This program’s verdict says that it never aborts for lack of heap, so it can’t meet its <code>ensures</code> that way.”</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/tests/programs/allowing/frugal/src/main.rt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">fn half(number: u8) -&gt; u8
+    ensures { result ≡ number / 2 }
+    spec { λ run. limited_to (λ _ _. no_effects) this-clauses run }
+
+fn main() -&gt; u8
+    ensures { result ≡ 42 }
+    spec { λ run. limited_to (λ _. all_but runs_out_of_heap) this-clauses run }</code></pre>
+<ol>
+<li><code>half</code> does nothing observable: no panics, calls, allocation or heap abort.</li>
+<li><code>main</code>’s limit binds only the call (<code>λ _.</code>), since <code>main</code> has no parameters. It allows everything except the heap’s abort.</li>
+<li><code>result ≡ 42</code> is the exit status.</li>
+</ol>
+<p>The program’s own <code>proofs/Guarantee.antt</code> states what the verdict claims, and proves it by <code>refl</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/tests/programs/allowing/frugal/proofs/Guarantee.antt</code></div>
+
+<pre><code class="language-antt">its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. apart_from_reports (record {
+  always = NoIo;
+  ensures = λ status _. status ≡ 42;
+  may_panic = true;
+  total = none;
+  detaches = true;
+  limit = some (all_but {0} (runs_out_of_heap {0}));
+})
+its_claim = refl
+</code></pre>
+<p>This is Appendix A’s top recommendation in practice. It shows details the source leaves implicit: <code>may_panic = true</code>, <code>total = none</code> (the claim says nothing about termination) and <code>always = NoIo</code>. My reading is that the first comes from the crate having no <code>#![never_panics]</code> and the last from <code>main</code> not being <code>#[unconfined]</code>; the file itself doesn’t explain them.</p>
+<p>What it doesn’t say: the program can still overflow its stack, and “there is no way to state or prove a program’s stack requirements” (<code>THREAT_MODEL_DETAILS.md</code>). The limit closes one of Chapter 1’s escape routes for satisfying an <code>ensures</code> vacuously, not all of them.</p>
+<h2 id="b9-reading-traps"><a class="header" href="#b9-reading-traps">B.9 Reading traps</a></h2>
+<p><code>THREAT_MODEL_DETAILS.md</code> (“Contracts that mislead” and the lists after it) gives cases that compile with no warning. The most common:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Looks like</th><th>Actually</th><th>Write instead</th></tr>
+</thead>
+<tbody>
+<tr><td><code>result ≡ Some LIMIT</code> in a pattern</td><td><code>LIMIT</code> binds a new variable and matches any <code>Some</code></td><td><code>result ≡ Some types.LIMIT</code></td></tr>
+<tr><td><code>Some 1u8</code>, <code>Some -1</code>, <code>Some 'a'</code> in a pattern</td><td>Each binds a variable</td><td>No suffix, sign or quotes in a pattern</td></tr>
+<tr><td><code>x∷[]</code>, <code>n+1</code> with no spaces</td><td>One variable name</td><td>Put spaces around operators</td></tr>
+<tr><td><code>--</code> anywhere in a clause</td><td>“A clause is AnTT: <code>--</code> starts a comment”</td><td>Avoid <code>--</code> in clauses</td></tr>
+<tr><td><code>a - b</code>, <code>a / b</code></td><td>Truncated subtraction; division by 0 is 0</td><td>Add the side condition</td></tr>
+<tr><td><code>requires { x.new … }</code></td><td>Can make a contract empty</td><td>Use <code>.old</code> in preconditions</td></tr>
+<tr><td><code>result ≡ a</code> for cells</td><td>Clauses see nothing inside a <code>Cell</code>, <code>Mutex</code> or atomic, so any two are equal</td><td>Don’t rely on equality of cells</td></tr>
+<tr><td><code>ensures io { … }</code> alone</td><td>Outside <code>main</code>, allows any IO</td><td>Add <code>always io</code></td></tr>
+<tr><td><code>#[total]</code> on generic code</td><td>Holds only if the bounds’ methods are total</td><td>Check the bounds’ marks</td></tr>
+<tr><td><code>types.LIMIT</code></td><td>Whatever the code defines now; editing the constant changes the claim</td><td>Read the constant too</td></tr>
+<tr><td><code>(s : types.S) → s.a &lt; 256</code></td><td>False: “A <code>u8</code> field may be any number” in a clause</td><td>State ranges explicitly</td></tr>
+<tr><td>An <code>Allows.antt</code> entry naming <code>main</code></td><td>Doesn’t limit <code>main</code></td><td><code>limited_to</code> on <code>main</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The docs’ advice when the author isn’t trusted: “No command prints what a clause resolves to … so if you don’t trust its author, state what you need yourself” (<code>THREAT_MODEL_DETAILS.md</code>). For a program, that’s the <code>refl</code> check in B.8.</p>
+<h2 id="b10-summary"><a class="header" href="#b10-summary">B.10 Summary</a></h2>
+<ul>
+<li>Clauses are AnTT propositions over mathematical values: <code>ℕ</code>, <code>ℤ</code>, lists, models.</li>
+<li><code>.now</code>, <code>.old</code> and <code>.new</code> describe references; <code>io.old</code>, <code>io.new</code> and <code>io.log</code> describe system calls.</li>
+<li>Most clauses desugar to one <code>spec</code>, a triple <code>partial</code> or <code>total_if</code> of allows, pre, run and post, and marks fill in its defaults. <code>spec rows</code>, <code>canceled</code>, <code>spec defaults</code> and <code>#[unconfined]</code> are the exceptions.</li>
+<li>Limits (<code>limited_to</code>, <code>Allows.antt</code>) say what a call may <em>do</em>. They are the only way to rule out the heap’s abort. Nothing rules out a stack overflow.</li>
+<li>Goals have stable, readable names, and a proof is a record of answers.</li>
+<li>Read contracts as the logic does. When in doubt, state the claim yourself and prove it equal by <code>refl</code>.</li>
+</ul>
+<h2 id="further-reading-for-appendix-b"><a class="header" href="#further-reading-for-appendix-b">Further reading for Appendix B</a></h2>
+<ul>
+<li>Rattle: <code>rattle/docs/GUIDE.md</code>; <code>rattle/docs/REFERENCE.md</code> (“Contracts”, “Imports”, “Each clause”, “Invariants and models”); <code>rattle/compiler/proving/statements/README.md</code>; <code>rattle/library/core/README.md</code> (“Reading a contract”); <code>rattle/compiler/proving/derivation/README.md</code> (“Goals”, “Answers”, “What a goal knows”); <code>rattle/logic/generated/src/Prelude/Allowed.antt</code>; <code>rattle/docs/THREAT_MODEL_DETAILS.md</code> (“Contracts that mislead”).</li>
+<li>Examples: <code>rattle/library/alloc/src/vec.rt</code>; <code>rattle/library/alloc/src/vec/raw_parts.rt</code>; <code>rattle/library/alloc/specs/Vec.antt</code>; <code>rattle/tests/programs/cat/src/main.rt</code> and <code>specs/Lib.antt</code>; <code>rattle/tests/programs/allowing/frugal/src/main.rt</code> and <code>proofs/Guarantee.antt</code>.</li>
+<li>Background: C. A. R. Hoare, “An axiomatic basis for computer programming” (1969); Bertrand Meyer’s Design by Contract in Eiffel; the JML and ACSL specification languages, which use <code>\old</code> much as Rattle uses <code>.old</code>.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="appA.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="review.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="appA.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="review.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

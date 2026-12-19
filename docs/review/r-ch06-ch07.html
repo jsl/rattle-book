@@ -1,0 +1,459 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Review: Chapters 6 and 7 - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="adversarial-review-chapters-6-and-7"><a class="header" href="#adversarial-review-chapters-6-and-7">Adversarial review: Chapters 6 and 7</a></h1>
+<p>Reviewer’s method: I grepped every quotation in both chapters against Rattle’s repository, github.com/anthropics/rattle (paths below are relative to its <code>rattle/</code> directory unless noted), read the cited test programs and specs in full (<code>tests/programs/orders/**</code>, <code>tests/programs/owner/pointer/src/lib.rt</code>, <code>compiler/borrowck/tests/loans.rt</code> + <code>.stderr</code>, <code>compiler/borrowck/specs/Loans.antt</code>, <code>compiler/borrowck/src/solution.rt</code>, <code>logic/typing/src/Loans.antt</code>, <code>logic/typing/src/Rules/Escapes.antt</code>, <code>compiler/backend/abi/tables/README.md</code>, the derivation and checker READMEs), and ran the Rust examples through the locally installed <strong>stable rustc 1.98.1 (2026-09-01)</strong>. Web checks: Go’s instantiation-cycle check, .NET polymorphic recursion, Sørensen &amp; Glück 1995, the Aeneas papers, Oxide’s author list.</p>
+<p>Overall the two chapters are accurate. Almost every Rattle quotation is character-for-character correct, and the specific test claims hold up: <code>orders/app</code> really does <code>ensure { result ≡ 19 }</code> and the arithmetic is right, and <code>loans.stderr</code> has an error at 43:12 and none for lines 34–39. The problems are a handful of overclaims and misglosses, listed below.</p>
+<hr>
+<h2 id="chapter-6-generics-without-copies"><a class="header" href="#chapter-6-generics-without-copies">Chapter 6: Generics without copies</a></h2>
+<h3 id="verdict"><a class="header" href="#verdict">Verdict</a></h3>
+<p>This is a solid chapter. All 40-odd quotations from Rattle docs and sources check out verbatim (the details are under “Verified”), and the <code>orders</code> walk-through is correct in every step. One finding is serious. §6.7 says <code>table_overflow</code> can happen “nowhere else” than at function entry, <code>with_witness</code> and generic <code>dyn</code> methods. The very README bullet the chapter quotes goes on to say that a backend may report a full table cache as a stack overflow “on any entry or before <code>main</code>”, and the tables README says copies behind a <code>dyn</code> build tables before <code>main</code>. That is exactly the “where can memory run out” question the reader asked, so it needs fixing. The <code>loose.rt</code> reading is wrong, though it is hedged. The specializer section slightly overstates “can’t cost correctness”. The history checks out: Go does reject polymorphic recursion with “instantiation cycle”, .NET allows it, and the Sørensen &amp; Glück citation is real. The comparison-table hedge in §6.4 can be mostly removed.</p>
+<h3 id="findings"><a class="header" href="#findings">Findings</a></h3>
+<p><strong>6-1. Major. §6.7 “When tables are built”: “So a generic function may abort with <code>table_overflow</code> on entry, or where it opens a <code>dyn</code> or calls a <code>dyn</code>’s generic method, and nowhere else.” The same section also says “so that the theorem can say exactly where the <code>table_overflow</code> abort may occur.”</strong></p>
+<ul>
+<li>Problem: this overclaims. The quoted README bullet continues: “No theorem says that other code can’t meet a full cache: a backend may count that as a stack overflow, on any entry or before <code>main</code>.” The tables README adds that “The copies behind a <code>dyn</code> or a pointer build their tables before <code>main</code>, even if they never run … With a small table space, that can overflow at the start”, and that “Nothing is proved of when there is room.” So running out of table space can end the run at <em>any</em> function entry, including in non-generic code, or before <code>main</code>. It is reported as <code>stack_overflow</code> there, not <code>table_overflow</code>. The chapter’s own claims file (#39) flags this caveat, but the text leaves it out. It is also the most relevant point for the reader’s question about where memory can run out while the theorem still holds.</li>
+<li>Evidence: <code>logic/semantics/README.md:77</code>; <code>compiler/backend/abi/tables/README.md</code> “Limits” (bullets 1 and 9).</li>
+<li>Fix: after “and nowhere else”, add: “…as far as the <em><code>table_overflow</code> label</em> goes. The same README adds that ‘No theorem says that other code can’t meet a full cache: a backend may count that as a stack overflow, on any entry or before <code>main</code>’, and the tables README notes that copies behind a <code>dyn</code> build their tables before <code>main</code>. Running out of table space can therefore end any run, at any call, as a <code>stack_overflow</code>. That’s harmless to the theorem, which already allows a stack overflow at every entry (Chapter 1).” Soften “exactly where” to “where a <em>generic</em> operation may report <code>table_overflow</code>.”</li>
+</ul>
+<p><strong>6-2. Minor (bordering major). §6.10: “<code>compiler/traits/src/check/loose.rt</code> … My reading is that this stops a type from having a lawful <code>Ord</code> and an unrelated <code>PartialOrd</code> that generic code might mix up.”</strong></p>
+<ul>
+<li>Problem: the reading is wrong. “Lawful” and “loose” are two forms of the <em>same</em> comparison trait, not <code>Ord</code> versus <code>PartialOrd</code>. <code>check_not_lawful</code> is documented as “Code with only the lawful bound takes the fallback, and would pass over a loose impl.” The test <code>tests/programs/orders/errors/loose.rt</code> shows a dialect (<code>std::cmp::PartialEq</code>, loose) impl for a type that also derives the native lawful <code>PartialEq</code>. The compiler refuses it with “this impl applies to some of the same types as <code>core::lang::rust::traits::impl-LoosePartialEq-for-T</code>”. <code>library/core/README.md:201</code> speaks of “<code>PartialEq</code>, <code>PartialOrd</code>, <code>Ord</code> and their loose forms”.</li>
+<li>Evidence: <code>compiler/traits/src/check/loose.rt:4,20</code>; <code>tests/programs/orders/errors/loose.rt:8–18</code> and <code>loose.stderr:1–5</code>.</li>
+<li>Fix: “Each comparison trait has a lawful form, whose impls prove their laws, and a <em>loose</em> form used by the Rust-compatible dialect (<code>std::cmp</code>), which proves nothing. <code>check/loose.rt</code> refuses a handwritten loose impl for a type that also has the lawful one, unless both are derived, so that code asking for either gets the same comparison. The test <code>orders/errors/loose.rt</code> shows the refused case.”</li>
+</ul>
+<p><strong>6-3. Minor. §6.6: “The heuristics can cost speed but not correctness.”</strong></p>
+<ul>
+<li>Problem: this is true of the <em>theorem</em>, but the specializer README also says “<strong>A build may fail, abort or not end.</strong> The verdict fails if the specialized program misses a limit.” A greedy policy can therefore cost you the verdict, which is not the same as costing speed. Also, “Fuel” is about copy budgets, but the README also notes that a look ahead “takes about a second and 900 MiB” in a bad case.</li>
+<li>Evidence: <code>compiler/backend/passes/quick-specialize/README.md:51</code> and the Fuel section.</li>
+<li>Fix: “The heuristics can cost speed, or a build (the verdict fails if the specialized program misses a limit), but never a false theorem.”</li>
+</ul>
+<p><strong>6-4. Minor. §6.7 “Tables”: the tables README “big ideas” bullet is quoted as “Nobody blocks, and a race wastes no room. Any thread can finish what another began.”, followed by “(<code>RELATED_WORK.md</code> cites Herlihy’s 1991 paper on wait-free synchronization here.)” The next paragraph says the runtime is “proved, and compiled to x86.”</strong></p>
+<ul>
+<li>Problem: the quotation is cut off before “though it first pauses briefly. There are no system calls.” Together with the Herlihy aside and “proved”, the paragraph suggests a proved wait-free runtime. The same README’s Limits section says: “Nothing is proved of progress … only tests show that it ends sooner, and that nobody blocks”, and “Nothing is proved of when there is room.” This upgrades “tested” to “proved”.</li>
+<li>Evidence: <code>compiler/backend/abi/tables/README.md:12</code> and “Limits”, bullets 1–2.</li>
+<li>Fix: quote the bullet through “pauses briefly”, and add: “Its proof covers what the tables contain, not progress or room: the README says that only tests show it ends and that nobody blocks.”</li>
+</ul>
+<p><strong>6-5. Minor. §6.9 “What is refused”: “and ‘A name for a bound whose operation is built in, such as <code>u8: PartialEq</code>.’”</strong></p>
+<ul>
+<li>Problem: the source sentence goes on with “or <code>E: From&lt;E&gt;</code>.” The chapter cuts it off and puts a period inside the quotation marks, with no ellipsis.</li>
+<li>Evidence: <code>tests/programs/orders/README.md</code>, refused list, bullet 4.</li>
+<li>Fix: end the quotation with “<code>u8: PartialEq</code> or <code>E: From&lt;E&gt;</code>.” or put “…” before the closing quote.</li>
+</ul>
+<p><strong>6-6. Minor. §6.5: the <code>sorted/src/lib.rt</code> listing is introduced as “Here is a generic sorted pair from the repository’s tests”.</strong></p>
+<ul>
+<li>Problem: the listing leaves out <code>Point</code>, the default <code>impl Key for Point</code> (key 0), the <code>/// The impl is part of its type.</code> doc comment and <code>gap</code>, and gives no elision marker. §6.9 later relies on both the default impl and <code>gap</code>, which the reader has not been shown.</li>
+<li>Evidence: <code>tests/programs/orders/sorted/src/lib.rt</code> (full file).</li>
+<li>Fix: add <code>// …</code> where code is left out, or include the default impl (4 lines) and <code>gap</code>’s signature, since §6.9’s arithmetic uses both.</li>
+</ul>
+<p><strong>6-7. Minor. §6.8: “Two trait impls teach the compiler the coercion”, after which only <code>FromSized</code> is shown.</strong></p>
+<ul>
+<li>Problem: the second impl in the file is <code>DerefUnsized</code>, which supports dereferencing to <code>RefDyn</code>, not the coercion. Only <code>FromSized</code> (together with the <code>#[dyn_form(OwnerDyn)]</code> attribute) is about coercion.</li>
+<li>Evidence: <code>tests/programs/owner/pointer/src/lib.rt:14–54</code>.</li>
+<li>Fix: “<code>#[dyn_form(OwnerDyn)]</code> names the <code>dyn</code> form; a <code>FromSized</code> impl teaches the compiler the coercion, and a <code>DerefUnsized</code> impl lets <code>&amp;OwnerDyn</code> lend a <code>RefDyn</code>.”</li>
+</ul>
+<p><strong>6-8. Minor. §6.7 “When a type has no layout”: “My reading: a function fills its slots as it starts, and needs every local’s layout for that.”</strong></p>
+<ul>
+<li>Problem: the tables README says “A function fills its slots on its <strong>first call</strong>.” The same README describes the entry failure as “runs out of room as it starts if one of its variables has a type with no layout”, which is wording for running out of table space. Meanwhile <code>logic/guarantees/README.md</code> and the semantics README tie no-layout to <code>type_overflow</code>. Which abort kind the entry failure carries isn’t settled by the docs, and “as it starts” applies to the first call.</li>
+<li>Evidence: <code>compiler/backend/abi/tables/README.md:10</code> and Limits bullet 6; <code>logic/semantics/README.md:60,78</code>.</li>
+<li>Fix: “…a function fills its slots on its first call (tables README), and needs every local’s layout for that.” Do not state which abort kind the entry failure gets, beyond what the guarantees README says.</li>
+</ul>
+<p><strong>6-9. Minor. §6.4 table and the note under it: “(The Go and .NET entries for polymorphic recursion are my best understanding … see the claims file.)”</strong></p>
+<ul>
+<li>Problem: this is no longer a problem, and the hedge can mostly go. Go’s type checker (<code>types2/mono.go</code>) rejects any positive-weight instantiation cycle with the error “instantiation cycle:”, so polymorphic recursion is refused because Go statically instantiates. Kennedy &amp; Syme list polymorphic recursion among the CLR design’s features, and the JIT handles it on demand. The one caveat is .NET Native AOT, which cannot instantiate unboundedly ahead of time. I couldn’t verify its exact behaviour.</li>
+<li>Evidence: Go source <code>src/go/types/mono.go</code> (https://go.googlesource.com/go/+/refs/heads/master/src/go/types/mono.go); golang/go issue #65366; Kennedy &amp; Syme, PLDI 2001 (https://www.microsoft.com/en-us/research/publication/design-and-implementation-of-generics-for-the-net-common-language-runtime/).</li>
+<li>Fix: replace the note with “(Go’s type checker reports an ‘instantiation cycle’; .NET’s JIT instantiates on demand, though ahead-of-time compilation with Native AOT can’t.)”</li>
+</ul>
+<p><strong>6-10. Minor. §6.6 “Polymorphic recursion”: “It is a standard stopping rule in supercompilation and partial evaluation (Turchin’s supercompiler, and later Sørensen, Glück and Leuschel)”.</strong></p>
+<ul>
+<li>Problem: Turchin’s supercompiler used his own termination criterion (the “Turchin relation” on call stacks), not homeomorphic embedding. Homeomorphic embedding came into supercompilation with Sørensen &amp; Glück (ILPS 1995) and was popularised for online termination by Leuschel (1998). Its use in termination proofs goes back to Dershowitz’s term-rewriting work (simplification orderings, 1980s). The Sørensen &amp; Glück citation itself is correct: ILPS 1995, MIT Press, pp. 465–479.</li>
+<li>Evidence: https://researchr.org/publication/SorensenG95; https://bibtex.github.io/ILPS-1995-SorensenG.html.</li>
+<li>Fix: “…a standard stopping rule in term rewriting (Dershowitz) and, since Sørensen and Glück (1995) and Leuschel (1998), in supercompilation and partial evaluation.”</li>
+</ul>
+<p><strong>6-11. Minor. §6.4 Rust: “A <code>dyn</code> method may not itself be generic (the trait must be ‘dyn compatible’ …)”.</strong></p>
+<ul>
+<li>Problem: this is imprecise. A trait with a generic method can still be dyn-compatible if that method has <code>where Self: Sized</code>. The method is then simply not callable through <code>dyn</code>.</li>
+<li>Fix: “…a generic method can’t be called through a <code>dyn</code> (it must be excluded with <code>where Self: Sized</code>, or the trait isn’t ‘dyn compatible’)…”</li>
+</ul>
+<p><strong>6-12. Minor (unmarked interpretation). §6.9: “Its design combines the last three answers.”</strong></p>
+<ul>
+<li>Problem: this is the author’s synthesis, but it reads as a statement about Rattle. <code>RELATED_WORK.md</code> cites three of the works, without claiming to combine three approaches.</li>
+<li>Fix: “In my reading, its design combines…”</li>
+</ul>
+<p><strong>6-13. Minor. §6.1: “One of the costs is a fifth kind of abort, <code>type_overflow</code>, which Chapter 1 listed”.</strong></p>
+<ul>
+<li>Problem: Chapter 1’s table lists <code>type_overflow</code> fourth and <code>table_overflow</code> fifth, and <em>both</em> come from generics. “A fifth kind” reads as if <code>type_overflow</code> were the fifth and the only one from generics.</li>
+<li>Fix: “Two of the five kinds of abort that Chapter 1 listed, <code>type_overflow</code> and <code>table_overflow</code>, are costs of this design, and this chapter explains them.”</li>
+</ul>
+<h3 id="verified-no-action-needed"><a class="header" href="#verified-no-action-needed">Verified (no action needed)</a></h3>
+<ul>
+<li>All GUIDE, REFERENCE, semantics, statements, guarantees, optimize, quick-specialize, tables, traits, core and orders README quotations, plus the source-comment quotations (<code>embedding.rt</code>, <code>lib.rt</code>, <code>orphans.rt</code>, <code>named.rt</code>, <code>unmixed.rt</code>, <code>Syntax.antt</code> <code>GenericArg</code>/<code>with_witness</code>/<code>AbortKind</code>). One exception: the case of “a goal lists what it uses” (the source capitalises “A”), which is harmless.</li>
+<li><code>builds_tables f = ltb 0 (f.generics.parameter_count + length f.generics.terms)</code>: <code>logic/semantics/denotation/src/Tables.antt:23–24</code>.</li>
+<li><code>orders/app</code> returns 19 by <code>ensures</code>. across ByX gives a gap of 9−2 = 7. <code>Reversed&lt;ByY&gt;</code> gives keys a = 254 and b = 252, so the low element is b, with y = 3. The default key is 0, so the low element is a, with x = 9. <code>app/proofs/</code> exists (<code>Guarantee.antt</code>, <code>Lib.antt</code>). The program was not built.</li>
+<li><code>OwnerDyn</code> fields, the <code>FromSized</code> impl (verbatim) and <code>Drop</code> using <code>size_of_hidden</code>/<code>align_of_hidden</code>.</li>
+<li>REFERENCE.md:448 gives the default depth 128 and “about 85 calls”. That matches 256/3.</li>
+<li>Rust’s monomorphization recursion limit was confirmed with rustc 1.98.1: “reached the recursion limit while instantiating <code>f::&lt;Vec&lt;Vec&lt;…&gt;&gt;&gt;</code>”.</li>
+<li>Swift VWT/PWT, Strachey, Girard, Reynolds, Milner, Wadler–Blott, Kaes, Jones, MacQueen, Kennedy–Syme, GJ, Mitchell–Plotkin, Mycroft, Henglein/KTU, Bird–Meertens, Hinze–Paterson, the coherence citations and RFC 1023/2451 are all consistent with my knowledge. The specific titles and venues listed in the claims file look right.</li>
+</ul>
+<hr>
+<h2 id="chapter-7-the-untrusted-borrow-checker"><a class="header" href="#chapter-7-the-untrusted-borrow-checker">Chapter 7: The untrusted borrow checker</a></h2>
+<h3 id="verdict-1"><a class="header" href="#verdict-1">Verdict</a></h3>
+<p>This is also a strong chapter. Every README, spec and threat-model quotation I checked is verbatim. The <code>loans.rt</code> and <code>loans.stderr</code> claims are correct: line 34’s <code>returned_on_one_path</code> has no expected error, and <code>bad_returned_on_both</code> expects “this is assigned while it is borrowed” at 43:12. The <code>Loans.antt</code> listing is exact. I ran the Rust side on stable rustc 1.98.1 (September 2026). It rejects <code>returned_on_one_path</code> (E0506) and <code>get_default</code> (E0499) and accepts <code>v.push(v.len())</code>, which confirms that NLL, not Polonius, is still what stable Rust uses. The hedge in §7.3 can therefore be made firm. The main problems are small misglosses of Rattle: the direction of the <code>Reaches</code> atom is reversed, the wrong rustc error is named, and “four inductive definitions” should be three. There are also some loose citations (Aeneas, Oxide, LCF). The “untrusted” argument is presented faithfully, including the closure exception and the unproved-build caveat. No fabricated quotations were found.</p>
+<h3 id="findings-1"><a class="header" href="#findings-1">Findings</a></h3>
+<p><strong>7-1. Major. §7.4 “Origins in the answer”: “<code>Reaches</code> (something the caller’s lifetimes outlive)”.</strong></p>
+<ul>
+<li>Problem: the direction is reversed. The doc comment says: “In a generic function, an origin that <strong>outlives</strong> one of the caller’s lifetimes but equals none has this in place of <code>Call</code>. It may end with anything that all such lifetimes end with.” The origin outlives a caller lifetime, not the other way round. The gloss of <code>Call</code> also leaves out “and the type parameters outlive it”.</li>
+<li>Evidence: <code>compiler/borrowck/src/solution.rt:44–54</code>.</li>
+<li>Fix: “<code>Call</code> (lasts for the call, and the type parameters outlive it), <code>Reaches</code> (in a generic function, for an origin that outlives one of the caller’s lifetimes without equalling any), <code>Parameter</code> (one of the caller’s lifetimes), and <code>Local</code> (one loan’s own lifetime).”</li>
+</ul>
+<p><strong>7-2. Minor. §7.1: “So the write conflicts with the loan, and rustc reports a second mutable borrow.”</strong></p>
+<ul>
+<li>Problem: rustc reports an <em>assignment to a borrowed place</em>, not a second mutable borrow. Stable rustc 1.98.1 gives <code>error[E0506]: cannot assign to </code>p.a<code>because it is borrowed … returning this value requires that</code>p.a<code>is borrowed for</code>’1``. (The <code>get_default</code> comment in §7.3 is correct: that one is E0499.)</li>
+<li>Evidence: I ran rustc 1.98.1 (48a229cea 2026-09-01) with <code>--edition 2021</code> on the chapter’s exact function.</li>
+<li>Fix: “…and rustc reports E0506, ‘cannot assign to <code>p.a</code> because it is borrowed’.” Optionally add that this was checked with rustc 1.98.1.</li>
+</ul>
+<p><strong>7-3. Minor. §7.3: “As far as I know, NLL was still the default in stable Rust when this was written.”</strong></p>
+<ul>
+<li>Problem: this can be stated firmly. Stable rustc 1.98.1 (2026-09-01) rejects both <code>returned_on_one_path</code> and problem case #3, and <code>-Zpolonius</code> is nightly-only (“the option <code>Z</code> is only accepted on the nightly compiler”). Separately, the chapter describes Polonius as the <code>datafrog</code> engine. The current in-rustc effort (the “polonius alpha” location-sensitive analysis behind <code>-Zpolonius=next</code>) is a reimplementation inside rustc, not the Datalog engine. That is my own knowledge and unverified for late 2026.</li>
+<li>Fix: “As of Rust 1.98 (September 2026), stable Rust still uses NLL: both examples above are rejected, and Polonius is available only on nightly.”</li>
+</ul>
+<p><strong>7-4. Minor. §7.4: “That’s the whole idea, in four inductive definitions and one line.”</strong></p>
+<ul>
+<li>Problem: <code>Loans.antt</code> has one record (<code>Facts</code>) and three inductive types (<code>IsHeldBy</code>, <code>IsAlive</code>, <code>IsOut</code>), plus the <code>IsRespected</code> abbreviation.</li>
+<li>Evidence: <code>compiler/borrowck/specs/Loans.antt</code>.</li>
+<li>Fix: “…in three inductive definitions and one line.”</li>
+</ul>
+<p><strong>7-5. Minor. Further reading: “S. Ho, A. Fromherz and J. Protzenko, work on Aeneas and a symbolic semantics for sound borrow checking (ICFP 2022 and later)”, and §7.5 “a published soundness proof for its borrow-checking approach”.</strong></p>
+<ul>
+<li>Problem: the 2022 Aeneas paper is by Ho and Protzenko only. Fromherz joined for the 2024 paper. The body-text claim is correct: the 2024 paper proves LLBC’s symbolic semantics sound with respect to a low-level, CompCert-style model, so it really is a soundness proof for a borrow checker.</li>
+<li>Evidence: https://arxiv.org/abs/2404.02680; https://icfp24.sigplan.org/details/icfp-2024-papers/17/Sound-Borrow-Checking-for-Rust-via-Symbolic-Semantics; https://www.microsoft.com/en-us/research/publication/aeneas-rust-verification-by-functional-translation/</li>
+<li>Fix: “S. Ho and J. Protzenko, ‘Aeneas: Rust Verification by Functional Translation,’ ICFP 2022; S. Ho, A. Fromherz and J. Protzenko, ‘Sound Borrow-Checking for Rust via Symbolic Semantics,’ ICFP 2024.”</li>
+</ul>
+<p><strong>7-6. Minor. Further reading: “A. Weiss, O. Gierczak, D. Patterson and A. Ahmed, ‘Oxide: The Essence of Rust,’ 2019”.</strong></p>
+<ul>
+<li>Problem: arXiv 1903.00982 v1 (March 2019) lists Weiss, Patterson, <strong>Nicholas D. Matsakis</strong> and Ahmed. Gierczak appears in later revisions (v4, October 2021). The author list given pairs with the wrong year.</li>
+<li>Evidence: https://arxiv.org/abs/1903.00982</li>
+<li>Fix: “A. Weiss, D. Patterson, N. D. Matsakis and A. Ahmed, ‘Oxide: The Essence of Rust,’ arXiv:1903.00982, 2019 (revised 2021 with O. Gierczak).” Before printing, check the author list on the version you cite.</li>
+</ul>
+<p><strong>7-7. Minor. §7.5: “Robin Milner’s LCF (Stanford LCF, 1972, then Edinburgh LCF later in the 1970s) made ‘theorem’ an abstract type in ML”.</strong></p>
+<ul>
+<li>Problem: as written, this credits the abstract <code>thm</code> type to Stanford LCF. ML and the abstract theorem type were introduced in <em>Edinburgh</em> LCF. Stanford LCF stored proofs and had no ML.</li>
+<li>Fix: “Stanford LCF (1972) was an interactive checker; Edinburgh LCF (late 1970s) introduced ML and made ‘theorem’ an abstract type whose only constructors were the inference rules.”</li>
+</ul>
+<p><strong>7-8. Minor (unmarked interpretation / overreach). §7.5, last line: “But a production borrow checker whose answers are re-checked by a proved checker is, as far as I know, unusual. Rattle is one.”</strong></p>
+<ul>
+<li>Problem: “production” is the author’s characterization and isn’t supported by the docs. Rattle is a research or experimental compiler, and its own <code>THREAT_MODEL</code> limits what it claims.</li>
+<li>Fix: “…a borrow checker for a full Rust-like language whose every answer is re-checked by a proved checker is, as far as I know, unusual. Rattle has one.”</li>
+</ul>
+<p><strong>7-9. Minor. §7.10: “Splitting borrow checking into untrusted inference and trusted checking is what Tofte and Talpin did in 1994: inference produced annotations, and a type system with a soundness proof accepted them.”</strong></p>
+<ul>
+<li>Problem: this overstates the analogy. Tofte–Talpin proved region inference sound once, as a translation. The ML Kit did not re-check each program’s annotations with an independent checker. The analogy holds at the level of “inference vs a sound type system”, not “untrusted producer plus a per-run checker”, and the chapter goes on to say that Rattle differs in exactly this respect.</li>
+<li>Fix: “…is foreshadowed by Tofte and Talpin (1994), where inference produced annotations for a type system with a soundness proof, though the ML Kit trusted its inference rather than re-checking each result.”</li>
+</ul>
+<p><strong>7-10. Minor. §7.9 “Two-phase borrows”: “Rattle keeps that (the test <code>two_phases</code> passes)”.</strong></p>
+<ul>
+<li>Problem: nobody ran it. The claim is that <code>loans.stderr</code> expects no error for line 24. Say so, to match the honesty of §7.1.</li>
+<li>Evidence: <code>compiler/borrowck/tests/loans.rt:24,26</code>; <code>loans.stderr:58</code> (error only at line 26).</li>
+<li>Fix: “(the test file expects no error for <code>two_phases</code>, and one for <code>bad_write_while_reserved</code>).”</li>
+</ul>
+<p><strong>7-11. Minor. §7.9 lenient list: “In my reading, a panic doesn’t run destructors on its way out”.</strong></p>
+<ul>
+<li>Problem: this isn’t merely a reading. The guide’s section “Panics abort” (<code>docs/GUIDE.md:234</code>) and REFERENCE “A panic aborts” (<code>docs/REFERENCE.md:436</code>) state it.</li>
+<li>Fix: “Panics abort in Rattle (<code>GUIDE.md</code>, ‘Panics abort’), so the checker never considers unwinding edges…”</li>
+</ul>
+<h3 id="verified-no-action-needed-1"><a class="header" href="#verified-no-action-needed-1">Verified (no action needed)</a></h3>
+<ul>
+<li><code>loans.rt:34–45</code> matches the chapter, apart from the omitted <code>#[derive(Clone, Copy)]</code> and the added comment. <code>loans.stderr:85–90</code> has “this is assigned while it is borrowed” at 43:12 with the borrow at 42:13, and there is no error for lines 34–39.</li>
+<li>Every borrowck README quotation (opening, big ideas 1, 3, 4 and 7, the corner cases including 2,048, guards, dead arms, pinning, <code>for&lt;'a&gt;</code>, two-phase, “Nothing unwinds”, Ids, Ill-formed input). The <code>is_brief</code> doc comment, including “Most loans are like that.” (<code>src/loans.rt:85–86</code>).</li>
+<li><code>specs/Loans.antt</code> is reproduced exactly (<code>Facts</code>, <code>foreseen</code>, <code>IsRespected</code>). <code>specs/Allows.antt</code> header: “What each function may do beyond its bounds’ methods. The longest path that it is in decides.”</li>
+<li>Derivation README: opening, the chooser comment, “no rule” list incl. “Returning a loan on only one path…”, “Everything else … tested, and not proved”, false-goal examples, “a bug in the compiler”. Checker README: opening, “The state is the lemmas’ own”, “The steps give the code”, “Values are apart from ownership”, “A type is a number”, “flags are never combined”.</li>
+<li><code>logic/typing/README.md</code> bullets 1, 2, 3 and 5; <code>logic/typing/src/Loans.antt</code> (<code>Marks</code> fields; <code>node … (left right behind)</code>); <code>Rules/Escapes.antt</code> header; <code>solution.rt</code> <code>given</code> doc comment, “An origin ends with the first of its atoms.”</li>
+<li><code>logic/README.md:37,38,233</code> (ghost names, delayed sharing, “end lifetimes only in stack order”, “<code>typing</code> supersedes”).</li>
+<li><code>THREAT_MODEL.md:17,22,29</code>; <code>THREAT_MODEL_DETAILS.md:232</code> (closure exception), <code>:350–355</code> (unproved-build section).</li>
+<li>Top-level <code>README.md:96</code>: “our borrow checker follows Polonius” and Pinned Places. <code>RELATED_WORK.md:129,164</code>.</li>
+<li>External: RFC 2094 problem case #3; Polonius blog April 2018, <code>datafrog</code>, location-insensitive pre-pass; Tofte–Talpin; Cyclone PLDI 2002 authors; McConnell–Mehlhorn–Näher–Schweitzer, <em>Computer Science Review</em> 5(2), 2011, and its witness examples; Blum–Kannan; Necula–Lee; TAL; Boutin TACS 1997; RustBelt; RustHornBelt PLDI 2022; #25860. All are consistent with my knowledge, and I found no contradiction.</li>
+</ul>
+<hr>
+<h2 id="cross-chapter-notes"><a class="header" href="#cross-chapter-notes">Cross-chapter notes</a></h2>
+<ul>
+<li><strong>Chapter 1, §1.x (line 110): “Nothing else is on the list.”</strong> This is about <code>runs_out</code>, and it is literally true of MIR’s <code>runs_out</code>. But Chapter 1, like 6-1, should carry the README’s caveat that a full table cache may surface as <code>stack_overflow</code> at any entry or before <code>main</code>. Otherwise the reader’s question (“where can memory run out but the theorem still hold?”) gets an answer that is too narrow.</li>
+<li>Chapter 7’s “the rule Chapter 11 finds in the backend: ‘the heuristics may be clever…’” is quoted from <code>outline.md</code>, not from a Rattle doc. Make sure Chapter 11 actually contains that sentence, or drop the quotation marks.</li>
+<li>Chapter 5’s statement that a linear leak falsifies no theorem (ch05:238) agrees with Chapter 7’s table row. No contradiction.</li>
+</ul>
+<h2 id="counts"><a class="header" href="#counts">Counts</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Chapter</th><th>Critical</th><th>Major</th><th>Minor</th></tr>
+</thead>
+<tbody>
+<tr><td>6</td><td>0</td><td>1</td><td>12</td></tr>
+<tr><td>7</td><td>0</td><td>1</td><td>10</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="resolution-chapter-7"><a class="header" href="#resolution-chapter-7">Resolution (Chapter 7)</a></h2>
+<ul>
+<li><strong>7-1 (Major), <code>Reaches</code> direction:</strong> Applied. The gloss now reads “in a generic function, for an origin that outlives one of the caller’s lifetimes without equalling any”, and <code>Call</code> gains “and the type parameters outlive it”, per <code>solution.rt:44–54</code>.</li>
+<li><strong>7-2, rustc wording:</strong> Applied. §7.1 now cites E0506 “cannot assign to <code>p.a</code> because it is borrowed”, attributed to the reviewer’s rustc 1.98.1 run.</li>
+<li><strong>7-3, Polonius status:</strong> Applied. Stated firmly: as of Rust 1.98 (September 2026), stable Rust uses NLL, rejects both examples, and has Polonius only on nightly. Also notes that later work moved to a reimplementation inside rustc.</li>
+<li><strong>7-4, “four inductive definitions”:</strong> Applied, as “one record of facts, three inductive definitions and one line.”</li>
+<li><strong>7-5, Aeneas citations:</strong> Applied in Further reading (Ho &amp; Protzenko ICFP 2022; Ho, Fromherz &amp; Protzenko ICFP 2024). The §7.5 body now names the 2024 paper and what it proves.</li>
+<li><strong>7-6, Oxide authors:</strong> Applied, as Weiss, Patterson, N. D. Matsakis, Ahmed, arXiv:1903.00982, 2019, revised 2021 with Gierczak.</li>
+<li><strong>7-7, LCF sentence:</strong> Applied. Stanford LCF is now an interactive checker; Edinburgh LCF introduced ML and the abstract theorem type.</li>
+<li><strong>7-8, “production”:</strong> Applied, as “a borrow checker for a full Rust-like language whose every answer is re-checked by a proved checker … Rattle has one.”</li>
+<li><strong>7-9, Tofte–Talpin analogy:</strong> Applied. Now “foreshadowed”, and states that the ML Kit trusted its inference and didn’t re-check each result.</li>
+<li><strong>7-10, <code>two_phases</code> “passes”:</strong> Applied. It now says the test file expects no error for <code>two_phases</code> and one for <code>bad_write_while_reserved</code>.</li>
+<li><strong>7-11, panics:</strong> Applied. Now sourced to <code>docs/GUIDE.md</code> “Panics abort” and no longer marked as a reading. Added to Further reading.</li>
+<li><strong>Cross-chapter note, Chapter 11 quote:</strong> Applied differently. <code>ch11.md</code> doesn’t contain “the heuristics may be clever…”. I replaced it with a pointer to Chapter 11 and the verified sentence “No choice can make code wrong.” from <code>compiler/backend/passes/quick-specialize/README.md:29</code>, which Chapter 11 also quotes.</li>
+</ul>
+<h2 id="resolution-chapter-6"><a class="header" href="#resolution-chapter-6">Resolution (Chapter 6)</a></h2>
+<ul>
+<li><strong>6-1 (major): applied.</strong> “Exactly where” is gone; §6.7 now says MIR fixes where a <em>generic</em> operation may report <code>table_overflow</code>. After the list of places there is a new paragraph. It quotes “No theorem says that other code can’t meet a full cache…” from the semantics README, and the tables README on copies behind a <code>dyn</code> building tables before <code>main</code>. It says a full cache can end any run, at any entry or before <code>main</code>, as a stack overflow, which the theorem already allows (Ch. 1 §1.5). The summary bullet is updated to match.</li>
+<li><strong>6-2: applied.</strong> I checked <code>check/loose.rt</code> (lines 4 and 20), <code>orders/errors/loose.rt</code> and <code>.stderr</code>, and <code>library/core/README.md:201</code>. §6.10 now explains lawful and loose as the native and dialect forms of the same comparison trait, and cites the refused test. I left out “unless both are derived” because I didn’t verify it.</li>
+<li><strong>6-3: applied.</strong> The sentence now says the heuristics can cost speed or a build, quoting the specializer README, but can’t make the theorem false.</li>
+<li><strong>6-4: applied.</strong> The bullet is quoted through “pauses briefly”. “Proved” is gone from the runtime sentence, which now says the proof covers what the tables contain and not progress or room, quoting the README’s Limits.</li>
+<li><strong>6-5: applied.</strong> The quote now ends with “or <code>E: From&lt;E&gt;</code>.”</li>
+<li><strong>6-6: applied.</strong> The listing now includes the default <code>impl Key for Point</code> (key 0). The intro says <code>Point</code> and <code>gap</code> are left out, and a <code>// …</code> comment marks where <code>gap</code> was removed.</li>
+<li><strong>6-7: applied.</strong> The text now says the attribute names the <code>dyn</code> form, <code>FromSized</code> teaches the coercion, and <code>DerefUnsized</code> (not shown) lends a <code>RefDyn</code>.</li>
+<li><strong>6-8: applied.</strong> The text now says “on its first call”, and that the docs don’t settle which abort kind the entry failure reports.</li>
+<li><strong>6-9: applied.</strong> The hedge note is replaced with the confirmed Go and .NET behaviour, plus the Native AOT caveat, marked as unchecked.</li>
+<li><strong>6-10: applied.</strong> Turchin is removed. The text now credits Dershowitz (term rewriting) and Sørensen &amp; Glück 1995 / Leuschel 1998 (supercompilation), and Leuschel 1998 is added to further reading.</li>
+<li><strong>6-11: applied.</strong> The Rust sentence now mentions <code>where Self: Sized</code>.</li>
+<li><strong>6-12: applied.</strong> The sentence is now marked “In my reading”.</li>
+<li><strong>6-13: applied.</strong> §6.1 now names both <code>type_overflow</code> and <code>table_overflow</code> as costs of this design.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../review/r-ch03-ch04.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../review/r-ch08-ch09.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../review/r-ch03-ch04.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../review/r-ch08-ch09.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

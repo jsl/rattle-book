@@ -1,0 +1,820 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>From code to goals - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-8-from-code-to-goals"><a class="header" href="#chapter-8-from-code-to-goals">Chapter 8. From code to goals</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>A verifier’s real product is not a yes or a no. It’s the list of questions it asks you, and how well it tells you what it already knows when it asks.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> each verified function’s contract, by a proof term that AnTT’s kernel checks, including the terms tactics write.</li>
+<li><strong>Argued:</strong> the goal generator and the tactics need no trust: a wrong goal can only make the proof fail to check.</li>
+<li><strong>Argued:</strong> a twin in <code>specs/</code> needs no trust, since a disagreement with the code makes a contract fail to prove.</li>
+<li><strong>Tested:</strong> AnTT’s tactics only lightly (“hours of attack”); that affects what is easy to prove, not what is true.</li>
+<li><strong>Trusted:</strong> AnTT’s kernel, elaborator and cache, the front end, the logic’s definitions and theorem statements, the standard library’s contracts, and the build; also that your contracts say enough, since a weak <code>ensures</code> still verifies.</li>
+</ul>
+</div>
+
+<h2 id="81-what-this-chapter-is-about"><a class="header" href="#81-what-this-chapter-is-about">8.1 What this chapter is about</a></h2>
+<p>Every program verifier, from the first ones in the late 1960s to Rattle, does the same basic job. It reads a program with its specifications and turns them into a set of logical formulas. If every formula is true, the program meets its specifications. These formulas are called <strong>verification conditions</strong>, or VCs. Rattle calls them <strong>goals</strong>.</p>
+<p>Verifiers differ in three ways, and this chapter is organized around them:</p>
+<ol>
+<li><strong>How the formulas are produced.</strong> What happens at an assignment, a branch, a loop and a call? This is the theory of verification-condition generation, which goes from Floyd and Hoare through Dijkstra.</li>
+<li><strong>Who proves them, and who must be trusted.</strong> Most modern verifiers send their formulas to an automatic solver and trust its answer. Rattle has the compiler write an explicit proof term, which a small kernel checks.</li>
+<li><strong>What the human sees.</strong> In some tools the formulas stay hidden, and a failure shows up as a red underline. In Rattle every goal has a name and a typed record of known facts, and a proof is a value of a record type. As the guide puts it, “proving a function is like filling in a struct.”<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup></li>
+</ol>
+<p>Two ideas get special attention. The first is the <strong>mutable reference</strong>: how do you state the postcondition of a function that hands out a <code>&amp;mut</code>, when the final value is decided <em>after</em> it returns? The research answer is <em>prophecy</em>. Rattle uses a variant built on <em>ghost names</em>. The second is <strong>modularity</strong>: a Rattle proof sees each callee’s contract, never its body, which leads to the “twin” functions you write in the specification language.</p>
+<p>This chapter assumes Chapter 1’s vocabulary (partial and total correctness, faults versus aborts) and leans on Chapter 7 for how the borrow checker’s answer becomes a derivation. Separation logic proper is Chapter 9, and measures and termination are Chapter 10.</p>
+<h2 id="82-floyd-and-hoare-assertions-on-the-arrows"><a class="header" href="#82-floyd-and-hoare-assertions-on-the-arrows">8.2 Floyd and Hoare: assertions on the arrows</a></h2>
+<p>Turing’s short 1949 paper “Checking a Large Routine” already argued for assertions that can be checked one at a time. The modern method starts with <strong>Robert Floyd’s</strong> “Assigning Meanings to Programs” (1967). Floyd attached a logical assertion to each arrow of a flowchart. To check the program, you check each box locally: if the assertion on the incoming arrow holds and the box runs, the assertion on the outgoing arrow holds. Every loop in the flowchart must pass through at least one annotated arrow, so a finite number of local checks covers all of the infinitely many paths. That annotation is a <strong>loop invariant</strong>. Floyd also showed how to prove termination, by mapping states into a well-founded set so that each trip around a loop goes down (Chapter 10).</p>
+<p><strong>Tony Hoare</strong> (1969) recast Floyd’s method as axioms and inference rules over program <em>text</em>, with the triple <code>{P} C {Q}</code>: one rule per construct, plus a <em>rule of consequence</em> for strengthening preconditions and weakening postconditions. The <code>while</code> rule is Floyd’s loop invariant in another form:</p>
+<pre><code>      {I ∧ b} body {I}
+  ─────────────────────────
+  {I} while b do body {I ∧ ¬b}
+</code></pre>
+<p>Two points from this early work matter for the rest of the chapter.</p>
+<p>First, <strong>the creative work is in the annotations, not in the rules.</strong> The rules are mechanical once you know <code>I</code>. Finding <code>I</code> can’t be automated in general, so every verifier since asks the human, or a heuristic, for it. Rattle is no exception: “A tactic doesn’t find a loop’s invariant.”<sup class="footnote-reference" id="fr-n2-1"><a href="#footnote-n2">2</a></sup></p>
+<p>Second, <strong>procedures need contracts.</strong> Hoare’s 1971 paper on procedures gave rules for calls that use the procedure’s own pre- and postcondition, not its body. That is the root of <em>modular</em> verification, where each function is proved once against its callees’ specifications. Section 8.11 comes back to how strictly Rattle enforces this.</p>
+<h2 id="83-dijkstra-computing-the-formula-backward"><a class="header" href="#83-dijkstra-computing-the-formula-backward">8.3 Dijkstra: computing the formula backward</a></h2>
+<p>Hoare’s rules tell you how to <em>check</em> a proof. They don’t tell you how to <em>find</em> the intermediate assertions between statements. <strong>Edsger Dijkstra’s</strong> weakest preconditions (1975, and the 1976 book <em>A Discipline of Programming</em>) solved that for straight-line code. For a statement <code>S</code> and a postcondition <code>Q</code>, <code>wp(S, Q)</code> is the weakest condition on the starting state that guarantees <code>S</code> terminates in a state satisfying <code>Q</code>. Dijkstra also defined the <em>weakest liberal precondition</em>, <code>wlp</code>, which drops the termination requirement. It matches partial correctness.</p>
+<p>The rules compute the formula backward from the postcondition:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Statement</th><th>Weakest precondition</th></tr>
+</thead>
+<tbody>
+<tr><td><code>x := e</code></td><td><code>Q[e/x]</code>: substitute <code>e</code> for <code>x</code> in <code>Q</code></td></tr>
+<tr><td><code>S1; S2</code></td><td><code>wp(S1, wp(S2, Q))</code></td></tr>
+<tr><td><code>if b then S1 else S2</code></td><td><code>(b → wp(S1, Q)) ∧ (¬b → wp(S2, Q))</code></td></tr>
+<tr><td><code>assert P</code></td><td><code>P ∧ Q</code></td></tr>
+<tr><td><code>assume P</code></td><td><code>P → Q</code></td></tr>
+<tr><td><code>call f</code> (modular)</td><td><code>pre_f ∧ ∀r. post_f(r) → Q[r/result]</code></td></tr>
+<tr><td><code>while b inv I do S</code></td><td><code>I</code>, plus separate checks that <code>I ∧ b</code> gives <code>wp(S, I)</code> and <code>I ∧ ¬b</code> gives <code>Q</code>. This is the rule for <code>wlp</code>; <code>wp</code> also needs a variant that decreases on each iteration (Chapter 10)</td></tr>
+</tbody>
+</table>
+</div>
+<p>To verify <code>requires P ensures Q</code>, you compute <code>wp(body, Q)</code> and ask a prover whether <code>P → wp(body, Q)</code> holds. A program that walks the code and emits that formula is a <strong>verification condition generator</strong>. At loops and calls, a human-written invariant or contract replaces computation.</p>
+<p>Two engineering problems followed. <strong>Formula size:</strong> the <code>if</code> rule copies <code>Q</code> into both branches, so <code>n</code> sequential <code>if</code>s give <code>2ⁿ</code> copies. Flanagan and Saxe (POPL 2001), and Barnett and Leino (2005) for unstructured programs, fixed this by first converting to a <em>passive</em> form, close to SSA, so the VC names intermediate values instead of copying formulas. <strong>Deciding the formula:</strong> early verifiers, such as the one in James King’s 1969 Carnegie Mellon thesis, came with their own provers. Separately, Nelson and Oppen’s method for combining decision procedures (1979) is commonly described as an ancestor of today’s <strong>SMT solvers</strong>.</p>
+<h2 id="84-the-smt-lineage"><a class="header" href="#84-the-smt-lineage">8.4 The SMT lineage</a></h2>
+<p>The next forty years of program verification grew mostly out of that pairing: a VC generator in front, an automatic prover behind.</p>
+<p><strong>ESC/Java.</strong> Extended static checking, developed at DEC’s (later Compaq’s) Systems Research Center in the 1990s, aimed lower than full correctness. ESC/Java (Flanagan, Leino, Lillibridge, Nelson, Saxe and Stata, PLDI 2002) used light annotations to catch null dereferences, index errors and violated preconditions, with the Simplify prover behind it. It was deliberately neither sound nor complete: by default it unrolled loops a small fixed number of times instead of asking for invariants, trading guarantees for usability.</p>
+<p><strong>Boogie.</strong> Microsoft Research then factored out the middle layer. Boogie (Barnett, Chang, DeLine, Jacobs and Leino, 2005) is an <em>intermediate verification language</em> with <code>assert</code>, <code>assume</code>, contracts and loop invariants. Front ends translate into it, and it sends VCs to the Z3 SMT solver (de Moura and Bjørner, 2008). Spec#, VCC (for concurrent C, used on the Hyper-V hypervisor) and Dafny were built this way.</p>
+<p><strong>Dafny.</strong> Rustan Leino’s Dafny (2010) was designed for verification from the start. It has methods (imperative, opaque to callers) and functions (mathematical, usable in specifications, transparent by default). When automation fails, the user adds <code>assert</code>s, lemmas or invariants. The user never sees a VC directly.</p>
+<p><strong>Why3.</strong> Jean-Christophe Filliâtre’s Why tool and its successor Why3 (Bobot, Filliâtre, Marché and Paskevich, from about 2011) have their own language, WhyML, and send each VC to whichever prover can handle it: several SMT solvers, or Coq and Isabelle for the hardest. Why3’s <em>proof sessions</em> remember which prover proved which goal, and try to match goals across edits.</p>
+<p><strong>The Rust verifiers.</strong> Rust’s type system gave this lineage a big gift (Section 8.5), and three verifiers use it:</p>
+<ul>
+<li><strong>Prusti</strong> (Astrauskas, Müller, Poli and Summers, OOPSLA 2019) translates Rust into Viper, ETH Zurich’s permission-based infrastructure, which uses Z3. Rust’s types generate the permission bookkeeping, so users write mostly functional specs.</li>
+<li><strong>Creusot</strong> (Denis, Jourdan and Marché, 2022) translates Rust into WhyML for Why3, using the RustHorn encoding of mutable references (below).</li>
+<li><strong>Verus</strong> (Lattuada and others, OOPSLA 2023; a systems paper followed at SOSP 2024) adds <code>spec</code>, <code>proof</code> and <code>exec</code> modes to Rust, with <em>linear ghost types</em>, and sends VCs to Z3, aiming for fast, predictable queries.</li>
+</ul>
+<p>Here is how they compare, with Rattle for reference. The cells are simplified.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>System</th><th>Source of VCs</th><th>Who decides them</th><th>What the user writes when automation fails</th></tr>
+</thead>
+<tbody>
+<tr><td>ESC/Java</td><td>Java with light annotations</td><td>Simplify, by design neither sound nor complete</td><td>More annotations</td></tr>
+<tr><td>Dafny</td><td>Dafny, via Boogie</td><td>Z3</td><td><code>assert</code>s, lemmas, invariants, triggers</td></tr>
+<tr><td>Why3</td><td>WhyML</td><td>Many SMT solvers, or Coq/Isabelle</td><td>Assertions, lemmas, or an interactive proof</td></tr>
+<tr><td>Prusti</td><td>Rust, via Viper</td><td>Z3</td><td>Specs, <code>pure</code> functions, assertions</td></tr>
+<tr><td>Creusot</td><td>Rust, via WhyML</td><td>Why3’s solvers</td><td>Specs, <code>logic</code> functions, ghost code</td></tr>
+<tr><td>Verus</td><td>Rust with modes</td><td>Z3</td><td><code>proof</code> blocks, lemmas, <code>assert ... by</code></td></tr>
+<tr><td>Rattle</td><td>MIR, via a derivation</td><td>A proof term, checked by AnTT’s kernel</td><td>AnTT terms that fill in named record fields</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="85-what-rusts-types-buy-and-the-mut-problem"><a class="header" href="#85-what-rusts-types-buy-and-the-mut-problem">8.5 What Rust’s types buy, and the <code>&amp;mut</code> problem</a></h2>
+<p>The classic difficulty for VCs over the heap is <strong>aliasing</strong>: if <code>p</code> and <code>q</code> might point to the same place, then after <code>*p = 1</code> you know nothing about <code>*q</code>, and the verifier must carry <em>frame conditions</em> about what each call didn’t change. Separation logic (Chapter 9) was invented largely to tame this.</p>
+<p>Rust’s types rule most aliasing out. A <code>&amp;mut T</code> is the only way to reach its target while it lives, and, except through interior mutability (<code>Cell</code>, atomics, locks), nobody mutates the target of a <code>&amp;T</code>. So a verifier can treat many values as plain mathematical values. That is the main insight behind Prusti, Creusot and Verus: the borrow checker has done the hard aliasing reasoning, and the remaining VCs can be first-order and functional.</p>
+<p>That still leaves one hard case: <strong>a mutable borrow whose end is in the future.</strong> Consider a Rust function that returns a mutable reference into its argument:</p>
+<div class="snippet-tag">Rust, not Rattle: shown for comparison, not compiled here</div>
+
+<pre><code class="language-rust">fn last_mut(list: &amp;mut List) -&gt; &amp;mut u8 { ... }</code></pre>
+<p>What should its postcondition say about <code>*list</code>? That depends on what the caller later writes through the result, which hasn’t happened when <code>last_mut</code> returns. The postcondition has to mention a value from the future.</p>
+<h3 id="prophecy-variables"><a class="header" href="#prophecy-variables">Prophecy variables</a></h3>
+<p>A variable that holds a future value comes from <strong>Martín Abadi and Leslie Lamport</strong>’s “The Existence of Refinement Mappings” (1991). Proving that one state machine implements another sometimes needs, at an early step, a choice made only later. They showed that adding <em>history variables</em> and <em>prophecy variables</em> makes refinement proofs complete under certain conditions.</p>
+<p><strong>RustHorn</strong> (Matsushita, Tsukada and Kobayashi, ESOP 2020) applied this to Rust. A mutable reference becomes a <em>pair</em> of its current value and its <em>final</em> value, the value it will hold when the borrow ends. The lender’s value after borrowing is the prophesied final value. When the borrow ends, the final value is set equal to the current one. Programs with <code>&amp;mut</code> become constrained Horn clauses with no pointers, which automatic solvers handle well.</p>
+<p><strong>Creusot</strong> puts the same idea in its specification language. For a mutable reference <code>x</code>, <code>*x</code> is the current value and <code>^x</code> is the final value. A spec for <code>last_mut</code> can say that <code>^list</code> equals <code>list</code> with its last element replaced by <code>^result</code>.</p>
+<p><strong>RustHornBelt</strong> (Matsushita, Denis, Jourdan and Dreyer, PLDI 2022) showed this is sound, with a model in Iris (Chapter 9) built on Jung and others’ prophecy variables for separation logic (“The Future is Ours,” POPL 2020). It covers libraries that use unsafe code internally.</p>
+<p><strong>Prusti</strong> took a different route, <em>pledges</em>: a function returning a <code>&amp;mut</code> states what will hold when the returned borrow expires.</p>
+<h2 id="86-rattles-ghost-names"><a class="header" href="#86-rattles-ghost-names">8.6 Rattle’s ghost names</a></h2>
+<p>Rattle’s surface notation looks like RustHorn’s. A clause sees a <code>&amp;</code> as <code>x.now</code>. For a <code>&amp;mut</code>, <code>x.old</code> is the value at the call and <code>x.new</code> is the value when the borrow ends.<sup class="footnote-reference" id="fr-n3-1"><a href="#footnote-n3">3</a></sup> Here is the same list function, from the derivation crate’s README, which is also a test with a full proof:<sup class="footnote-reference" id="fr-n4-1"><a href="#footnote-n4">4</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/proof-terms/tests/examples/lists/src/lib.rt</code></div>
+
+<pre><code class="language-rust">pub enum List {
+    Last(u8),
+    Cons(u8, Box&lt;List&gt;),
+}
+
+#[total]
+pub fn last_mut(mut list: &amp;mut List) -&gt; &amp;mut u8
+    ensures found { result.old ≡ specs.last list.old }
+    ensures updates { list.new ≡ specs.set_last list.old result.new }
+{
+    loop {
+        match list {
+            List::Last(item) =&gt; return item,
+            List::Cons(_, rest) =&gt; list = rest,
+        }
+    }
+}</code></pre>
+<p>The <code>updates</code> clause is exactly the RustHorn-style spec: the list’s final value is the old list with its last element set to <em>whatever the caller leaves in the result</em>.</p>
+<p>The underlying logic is different, though, and the docs say so in three places:</p>
+<blockquote>
+<p>A lent place’s value is whatever its reference ends with. When a <code>&amp;mut</code> is discarded or its lifetime ends, its last value is its current one. So a returned <code>&amp;mut</code> needs only a plain <code>ensures</code>. These facts work like observations of prophecies, but are built on ghost names.<sup class="footnote-reference" id="fr-n5-1"><a href="#footnote-n5">5</a></sup></p>
+</blockquote>
+<blockquote>
+<p>A <code>&amp;mut</code> has a ghost name that tracks its value. Its lender learns the last value, with no prophecy.<sup class="footnote-reference" id="fr-n6-1"><a href="#footnote-n6">6</a></sup></p>
+</blockquote>
+<blockquote>
+<p>A lent place has the value that it will come back with. A value is a function of the last values of ghost names, and a fact is an observation about them (<code>Values</code>). Giving up a <code>&amp;mut</code> adds the fact that its last value is its current one. Ownership never depends on a last value, so there are no prophecies.<sup class="footnote-reference" id="fr-n7-1"><a href="#footnote-n7">7</a></sup></p>
+</blockquote>
+<p>Rattle’s guide to proofs by hand, which shows the logic underneath the generated proofs, gives the representation: “A <code>&amp;mut</code>’s model is <code>mut γ now</code>, where <code>γ</code> is a number that names it. A clause’s <code>.old</code> is <code>now</code>, and its <code>.new</code> is <code>π γ</code>.”<sup class="footnote-reference" id="fr-n8-1"><a href="#footnote-n8">8</a></sup> Its table of assertions includes <code>observed λ π. P</code>, “A fact about the last values <code>π</code> of <code>&amp;mut</code>s. A plain clause is one.”<sup class="footnote-reference" id="fr-n9-1"><a href="#footnote-n9">9</a></sup></p>
+<p>So in Rattle:</p>
+<ul>
+<li>Each mutable borrow gets a <strong>ghost name</strong> <code>γ</code>, a number.</li>
+<li>There is a single function <code>π</code> from ghost names to their <strong>last values</strong>. Values in the logic may be expressions over <code>π</code>. The lender’s value after lending is written in terms of <code>π γ</code>.</li>
+<li>A fact that mentions last values is an <strong>observation</strong>: a statement that holds of <code>π</code>. Clauses are observations.</li>
+<li>When a borrow ends, the logic adds the observation <code>π γ = current value</code>. In generated goals this appears as an entry named <code>end-p</code> for the borrowed variable <code>p</code>.</li>
+</ul>
+<p>Rattle’s related-work notes credit both sources: RustHornBelt for “observations of a reference’s last value,” and RefinedRust (Gäher and others, PLDI 2024) for “ghost names for <code>&amp;mut</code>.”<sup class="footnote-reference" id="fr-n10-1"><a href="#footnote-n10">10</a></sup></p>
+<p><em>In my reading,</em> the difference from RustHornBelt is where the future value lives. In RustHornBelt, prophecies are resources in the separation logic, and ownership assertions may depend on them. In Rattle, <strong>ownership assertions never mention last values</strong>; last values appear only in the <em>values</em> the logic computes with and in observations about them. That keeps the ownership half of the proof, which the checker settles by computation (Chapter 7), apart from the value half, which becomes the author’s goals.<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup></p>
+<p>The rule has visible consequences. A total recursive function’s size “mustn’t depend on a <code>&amp;mut</code>’s last value,” and a loop measure over a value that may hold a <code>&amp;mut</code> gets a goal, <code>loop-i-settled</code>, asking that “the measure not depend on that reference’s last value.”<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup> <em>My interpretation,</em> which the docs don’t state: a measure that read a value fixed only when the borrow ends could “decrease” by appealing to its own future, which is circular.</p>
+<p>You can watch an observation being used in the smallest example in the repository, one of the tests for <code>prove!</code>:<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt</code></div>
+
+<pre><code class="language-rust">fn through_borrows() {
+    let mut pair = (0u8, 0u8);
+    let first = &amp;mut pair.0;
+    *first = 1;
+    prove! { pair ≡ (1, 0) };
+}</code></pre>
+<p>Its proof is one line:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt</code></div>
+
+<pre><code class="language-antt">through_borrows = record { prove = λ known i. (known.end-first i, 0) }
+</code></pre>
+<p>After <code>*first = 1</code>, the borrow <code>first</code> is dead. The pair’s first component was “whatever <code>first</code> ends with,” and <code>known.end-first</code> is the observation that fixes that last value at 1.<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup> (The <code>i</code> is there because AnTT is a cubical type theory, where an equation is a path indexed by an interval variable; Chapter 13.)</p>
+<h2 id="87-proof-terms-instead-of-a-solvers-yes"><a class="header" href="#87-proof-terms-instead-of-a-solvers-yes">8.7 Proof terms instead of a solver’s yes</a></h2>
+<p>Now for the second axis: who decides the goals, and who must be trusted.</p>
+<p>In the SMT lineage, the trusted base includes the VC generator and the solver. They are mature and bugs are rare, but they are large programs whose correctness is assumed. There’s also a usability cost Dafny and Verus users know: quantified queries depend on heuristics such as triggers, so proofs can be <em>unstable</em>, and an unrelated change can make one time out.</p>
+<p>The other tradition comes from LCF and the de Bruijn criterion (Chapter 14): every proof reduces to a term that a small kernel checks. Proof-carrying code (Necula, 1997) applied this to programs. VST proofs are written in Coq, and RefinedC and RefinedRust generate theirs inside Coq. Either way, Coq’s kernel checks everything.</p>
+<p>Rattle belongs to the second tradition, with a twist: the proof is generated by the <em>compiler</em>, not inside the proof assistant. Its threat model says:<sup class="footnote-reference" id="fr-n15-1"><a href="#footnote-n15">15</a></sup></p>
+<blockquote>
+<p>The borrow checker and proof generator are not trusted, since AnTT checks their output.</p>
+</blockquote>
+<p>And the proof-terms crate’s README begins:<sup class="footnote-reference" id="fr-n16-1"><a href="#footnote-n16">16</a></sup></p>
+<blockquote>
+<p>This crate turns a function’s derivation into its goals, and a proof of the function from their answers. AnTT checks that proof, so nothing here is trusted.</p>
+</blockquote>
+<p>Tactics follow the same rule: AnTT’s kernel “checks every term that the elaborator and the tactics write.”<sup class="footnote-reference" id="fr-n17-1"><a href="#footnote-n17">17</a></sup> A tactic isn’t trusted to be right, only to be useful.</p>
+<p>The trusted base is still not small: AnTT’s kernel, elaborator and cache, the front end that lowers source to MIR, the logic’s definitions and theorem statements, the standard library’s contracts, the machine model, the driver and the build, among others.<sup class="footnote-reference" id="fr-n18-1"><a href="#footnote-n18">18</a></sup> (A fault in a tactic “cannot get an ill-typed term past a sound kernel… but it can change which statement is proved,” says AnTT’s overview; Chapter 14.)<sup class="footnote-reference" id="fr-n19-1"><a href="#footnote-n19">19</a></sup> The narrower point is that <strong>the VC generator, which most verifiers trust, is outside Rattle’s trusted base.</strong> A wrong goal can at most make the final proof fail to check, a compiler bug rather than a false theorem. The guide admits that “for some valid functions it generates a proof that doesn’t check.”<sup class="footnote-reference" id="fr-n20-1"><a href="#footnote-n20">20</a></sup></p>
+<p>How does the generated proof avoid the formula-size problem of Section 8.3? The proof-terms README lists the ideas, which are close to the passive-form and SSA techniques:<sup class="footnote-reference" id="fr-n21-1"><a href="#footnote-n21">21</a></sup></p>
+<blockquote>
+<p><strong>No lemma grows with the function.</strong> The proof is cut at each join, at each loop’s head, and after a few statements.</p>
+</blockquote>
+<blockquote>
+<p><strong>A join needs no invariant.</strong> It gives a new name to each place that differs, and a sum of what each way learned.</p>
+</blockquote>
+<p>A “sum of what each way learned” is a disjoint union, the type-theory form of a disjunction, with one case per incoming path. In the goals, that’s the <code>branch</code> field of a join’s entry. That’s why the guide’s <code>max</code> proof begins with <code>elim known.if-x-y.branch</code>: it splits on which way the <code>if</code> went. <em>My interpretation:</em> fresh names at joins play the role of SSA’s φ-nodes, and the sum plays the role of the path condition. The result is the same as Flanagan and Saxe’s: the size of the goals grows with the program, not exponentially.</p>
+<h2 id="88-goals-as-a-record-type"><a class="header" href="#88-goals-as-a-record-type">8.8 Goals as a record type</a></h2>
+<p>This is the most distinctive thing about Rattle’s interface. Consider <code>max</code> from the guide:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/docs/GUIDE.md</code></div>
+
+<pre><code class="language-rust">#[total]
+pub fn max(x: u8, y: u8) -&gt; u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x &lt; y { y } else { x }
+}</code></pre>
+<p>and its proof, from <code>tests/programs/separate/a/proofs/Lib.antt</code>:<sup class="footnote-reference" id="fr-n22-1"><a href="#footnote-n22">22</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/docs/GUIDE.md</code></div>
+
+<pre><code class="language-antt">pub max {𝓁} : needs.max-needs {𝓁}
+max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }
+</code></pre>
+<p>The guide explains: “The compiler generates a record type, <code>needs.max-needs</code>, with one field for each of <code>max</code>’s goals. A proof is a value of this type, so proving a function is like filling in a struct.”<sup class="footnote-reference" id="fr-n23-1"><a href="#footnote-n23">23</a></sup></p>
+<p>So in Rattle, the generated “VC” isn’t one big formula. It’s a <strong>record type</strong>, and each field is a <strong>function type</strong>: from a record of what is known at that point, to the goal’s proposition. Three record types are involved for each function <code>f</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Record</th><th>Who writes it</th><th>What it holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>f-given</code></td><td>The author, in <code>proofs/Invariants.antt</code></td><td>Each loop’s invariant and measure, and calls’ ghost arguments. A recursion’s size and a hand-proved block’s clauses are separate entries in the same file</td></tr>
+<tr><td><code>f-needs</code></td><td>The compiler</td><td>One field per goal. Each field’s type is <code>known → proposition</code></td></tr>
+<tr><td><code>needs.f-at-GOAL</code></td><td>The compiler</td><td>The type of <code>known</code> at one goal: one entry per step on the way there</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <code>known</code> record is the most informative part. The derivation README’s section “What a goal knows” says that “A goal takes a record with an entry for each step on the way to it,” and gives a table.<sup class="footnote-reference" id="fr-n24-1"><a href="#footnote-n24">24</a></sup> Here is a shortened version:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>Entry’s name</th><th>Its fields</th></tr>
+</thead>
+<tbody>
+<tr><td>The start</td><td><code>args</code>, <code>requires</code></td><td>Each argument or clause</td></tr>
+<tr><td>A call</td><td>The callee, then the variable it sets: <code>lock-head</code></td><td><code>result</code>, <code>ensures</code></td></tr>
+<tr><td>An operator</td><td>The variable it sets: <code>sum</code></td><td><code>result</code>, <code>is</code></td></tr>
+<tr><td>A <code>&amp;mut</code> borrow</td><td><code>borrow-p</code>, and later <code>end-p</code> for its last value</td><td><code>new</code></td></tr>
+<tr><td>A test</td><td><code>if-done</code>, <code>loop-i-test</code></td><td><code>is</code></td></tr>
+<tr><td>A match arm</td><td><code>in-Some</code></td><td>The variant’s fields, <code>is</code></td></tr>
+<tr><td>A join</td><td><code>if-done</code></td><td>Each changed place, <code>branch</code></td></tr>
+<tr><td>A loop</td><td>Its label, or <code>loop-i</code></td><td>Each changed place, <code>invariant</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Goals are named the same way. An integer operator has a goal named after the variable it sets, such as <code>overflow_add-sum</code>. An index has <code>in_bounds-a</code>. A return has <code>returns</code>, or <code>returns-clause-NAME</code> for a named clause, with the match arm added when needed, as in <code>returns-in-Last-clause-found</code>. A loop has <code>loop-i-init</code>, <code>loop-i-preserved</code> and, for a loop that must end, <code>loop-i-smaller</code>.</p>
+<p>Why source names instead of numbers? Proofs are files that must survive edits. “[E]diting other statements renames a goal only if it changes the goal’s arm or its loop’s first exit, or adds or removes an earlier step of the same name,” though “Writing <code>i &lt; n</code> as <code>n &gt; i</code> does rename <code>loop-i</code>.”<sup class="footnote-reference" id="fr-n25-1"><a href="#footnote-n25">25</a></sup> Why3’s proof sessions address the same concern by matching goals across edits.</p>
+<h3 id="the-list-proof-field-by-field"><a class="header" href="#the-list-proof-field-by-field">The list proof, field by field</a></h3>
+<p>The full proof of <code>last_mut</code> shows all of this at once. Its <code>Invariants.antt</code> gives the loop an invariant with two parts, matching the two clauses, and a measure:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/proof-terms/tests/examples/lists/proofs/Invariants.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub last_mut {𝓁} : last_mut-given {𝓁, _}
+last_mut = record {
+  loop-list = λ now. record {
+    found : last now.list.old ≡ last now.args.list.old;
+    updates : (item : ℕ)
+        → now.list.new ≡ set_last now.list.old item
+        → now.args.list.new ≡ set_last now.args.list.old item;
+  };
+  loop-list-measure = λ now. count now.list;
+}
+</code></pre>
+<p>The <code>updates</code> invariant is a statement about <em>last values</em>: if the current reference <code>list</code> ends with its last element set to <code>item</code>, then the <em>original</em> argument ends the same way. It’s a fact relating two ghost names’ futures, and it’s preserved around the loop.</p>
+<p>The proof in <code>proofs/Lib.antt</code> has one field per goal. The comments in the derivation README’s copy of this function name all five: <code>loop-list-init</code>, <code>returns-in-Last-clause-found</code>, <code>returns-in-Last-clause-updates</code>, <code>loop-list-preserved</code> and <code>loop-list-smaller</code>. For example:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/proof-terms/tests/examples/lists/proofs/Lib.antt</code></div>
+
+<pre><code class="language-antt">  returns-in-Last-clause-updates = λ known.
+      let item = known.borrow-item.new in
+      known.loop-list.invariant.updates item
+        (known.end-list ∙ ap (λ list. set_last list item) (sym known.in-Last.is));
+</code></pre>
+<p>Read it as a chain of equalities (<code>∙</code> is path composition, <code>ap</code> applies a function to both sides, <code>sym</code> flips an equation). <code>known.borrow-item.new</code> is the last value of the returned reference. <code>known.end-list</code> is the observation that <code>list</code>’s last value is what it now holds, which is <code>Last</code> with that item, by <code>known.in-Last.is</code>. Then the loop invariant’s <code>updates</code> field carries that back to the original argument. Every name in the proof is a step in the source.</p>
+<h3 id="what-the-compiler-prints"><a class="header" href="#what-the-compiler-prints">What the compiler prints</a></h3>
+<p>When a goal is open, the build prints it with the facts that are available. Here is a heavily trimmed excerpt of real compiler output, from the incremental <code>.dev</code> build of a verified JSON decoder, the author’s experiment that Chapter 5 introduced.<sup class="footnote-reference" id="fr-n26-1"><a href="#footnote-n26">26</a></sup> Note that <code>.dev</code> “gives no verdict”; only a full build does.<sup class="footnote-reference" id="fr-n27-1"><a href="#footnote-n27">27</a></sup></p>
+<pre><code class="language-text">error: `decode_with` has goals that its tactic doesn't prove
+    --&gt; json/src/lib.rt:1054:1
+    given scan : decode_with-scan → Type κ
+    given scan-measure : decode_with-scan-measure → ℕ
+      len-len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ ... }; ... }
+      if-len-max_input : { is : len-len.result ≤ fields_of-limits.max_input; }
+      scan : { stack : Stack-Value; expect : Expect-Value; pos : ℕ; invariant : ... }
+      skip_ws-pos : { result : ℕ; ensures : ... }
+      if-pos-len : { is : len-len.result ≤ skip_ws-pos.result; }
+      fail : { result : ...; ensures : ... }
+    goal returns-then-pos-len-clause-rejected, line 1069 : ⟦(e : types.Error) → result ≡ Err e → Rejects limits input.now⟧ ...
+      -- no longer known: if-pos-len, fail
+</code></pre>
+<p>Every line is a field you could cite: <code>known.len-len.ensures.value</code>, <code>known.if-pos-len.is</code>. The printout lists the invariant slots still to fill (<code>given scan</code>) and each open goal with its line. The <code>-- no longer known</code> lines show the record changing between paths. The experiment’s status notes report that these <code>Accepts</code>/<code>Rejects</code> goals were still open:<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup> they need a parser-correctness invariant nobody finished. The printout says exactly what’s missing but can’t supply the insight.</p>
+<p>In Dafny or Verus, a failure says an assertion “might not hold,” sometimes with a counterexample, and the context is implicit. Rattle’s context is explicit and named, like a Lean or Coq goal view, generated for a whole function at once.</p>
+<h2 id="89-answering-goals-tactics-prove-and-proofs-by-hand"><a class="header" href="#89-answering-goals-tactics-prove-and-proofs-by-hand">8.9 Answering goals: tactics, <code>prove!</code> and proofs by hand</a></h2>
+<p>A goal can be answered in four ways, which the derivation README lists in order of priority under “Answers”:<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What you write</th><th>What it answers</th></tr>
+</thead>
+<tbody>
+<tr><td><code>pub f-by_hand : goals.f</code></td><td>All of <code>f</code>’s contract, replacing the generated proof (Chapter 9’s separation logic)</td></tr>
+<tr><td><code>pub f {𝓁} : f-needs {𝓁}</code></td><td>All of <code>f</code>’s goals, as one record</td></tr>
+<tr><td><code>pub f-GOAL {𝓁} : f-GOAL-goal {𝓁}</code></td><td>One goal</td></tr>
+<tr><td><code>pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic</code> in <code>proofs/Lib.antt</code></td><td>Each goal that it can</td></tr>
+</tbody>
+</table>
+</div>
+<p>The last line is how most goals get closed. The README explains: “<code>default_tactic</code> is a <code>ruleset</code>. The tactic calls <code>grind_qf</code>, and then <code>grind</code> with that set.”<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> These are AnTT tactics, documented in AnTT’s tactics primer:</p>
+<ul>
+<li><strong><code>grind_qf</code></strong> asks, in the primer’s words, “does it follow from the facts alone?” It “decides equations, constructors, cases and linear arithmetic on the native ℕ together,” and “looks for no instance of a lemma (<code>qf</code>: quantifier-free).”<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup></li>
+<li><strong><code>grind</code></strong> adds lemma instantiation from a list, case splits and some search. It “does no induction, and knows of a recursive function only what computes and what the lemmas say.”<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup></li>
+</ul>
+<p>When they fail, they often say why. For <code>grind</code> and <code>grind_qf</code>, the primer says “The goal does not follow” comes “with values at which the hypotheses hold and the goal fails, which the call has checked.”<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup> That is a checked counterexample, much like an SMT model. <code>omega</code>, the linear-arithmetic tactic, also prints values, but it has no such guarantee: where an atom “names a variable that is an atom too, it says that the values may be no real counterexample.”<sup class="footnote-reference" id="fr-n34-1"><a href="#footnote-n34">34</a></sup> Another capture from the JSON experiment has exactly this case:<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup> “All of that holds, and the goal fails, at <code>after</code> = 1, …” and then, further on, “These values may be no real counterexample: <code>omega</code> takes <code>length (take (after - known.args.pos) …</code> …”. That’s why the skill file for writing Rattle says: “Real values mean a bug or a weak invariant, and impossible ones mean that a fact is missing.”<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup></p>
+<p>Three design choices stand out next to the SMT tools.</p>
+<p><strong>Automation is opt-in.</strong> “No tactic runs unless <code>proofs/</code> asks for one.”<sup class="footnote-reference" id="fr-n37-1"><a href="#footnote-n37">37</a></sup> A crate picks its tactic’s lemma set, as in <code>pub ruleset default_tactic = (auto, my_lemma)</code>.</p>
+<p><strong>Tactics don’t do induction or find invariants.</strong> Inductive lemmas are written by hand, usually a few lines of recursion, and added to the rule set. That’s the same split as in Dafny or Verus: the user supplies induction and invariants, and automation handles the first-order glue.</p>
+<p><strong>A tactic failure means only that the tactic failed.</strong> A handwritten term can always replace it for that one field. If <code>grind</code> stops at its own limit, “that says nothing of the goal.”<sup class="footnote-reference" id="fr-n38-1"><a href="#footnote-n38">38</a></sup> In an SMT tool, a timeout leaves you only assertions and hints.</p>
+<h3 id="prove"><a class="header" href="#prove"><code>prove!</code></a></h3>
+<p>Dafny’s <code>assert</code> does two things: it adds an obligation, and later code may assume the asserted fact. Rattle’s <code>prove!</code> is the same idea. From the language reference:<sup class="footnote-reference" id="fr-n39-1"><a href="#footnote-n39">39</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/docs/GUIDE.md</code></div>
+
+<pre><code class="language-rust">let (left, right) = (a / 2, b / 2);
+prove! { left + right &lt; 256 };
+left + right</code></pre>
+<blockquote>
+<p>That adds the goal <code>prove</code>, and later goals get its fact as <code>known.prove</code>. It is never run, and it is no part of the contract.</p>
+</blockquote>
+<p>The test crate’s proof of this <code>average</code> function shows the effect. The overflow goal for <code>left + right</code> is answered by the claim itself:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/proving/proof-terms/tests/examples/claims/proofs/Lib.antt</code></div>
+
+<pre><code class="language-antt">average = record { prove = λ known. omega; overflow_add-result = λ known. known.prove }
+</code></pre>
+<p>A claim becomes an entry in every later record, so it works like a lemma in the middle of the function.</p>
+<p>Code with raw pointers, and some safe code with no derivation rule, is proved by hand in separation logic, either as a whole function (<code>f-by_hand</code>) or as a labeled block whose contract goes in <code>Invariants.antt</code>. That’s Chapter 9’s material; the guide to proofs by hand advises: “Label the unsafe code, and the compiler proves the rest, with its loops and branches.”<sup class="footnote-reference" id="fr-n40-1"><a href="#footnote-n40">40</a></sup></p>
+<h2 id="810-invariants-and-measures-live-in-their-own-file"><a class="header" href="#810-invariants-and-measures-live-in-their-own-file">8.10 Invariants and measures live in their own file</a></h2>
+<p>In most verifiers, loop invariants sit next to the loop: Dafny’s and Verus’s <code>invariant</code> clauses, Creusot’s <code>#[invariant(...)]</code>. Rattle puts them in <code>proofs/Invariants.antt</code>, as records keyed by function and loop name, like <code>last_mut</code>’s above. An invariant is a function from <code>now</code>, a record of the loop head’s variables, to a proposition. It “sees <code>this-call</code>, <code>args</code> and each variable in scope that isn’t moved”; a variable the loop changes also has <code>x-initial</code>, its value on entry; and in <code>for x in items</code>, “the iterator is <code>x-iterator</code>.”<sup class="footnote-reference" id="fr-n41-1"><a href="#footnote-n41">41</a></sup></p>
+<p>Measures go in the same record. A <code>#[total]</code> function needs one for every loop except a <code>for</code>, which “ends by how many items it has left”<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup> (and in any function, a loop under a lock with a level needs one too), and a total recursive function gives <code>f-size</code>. The statements library adds: “No contract names a measure. The link ranks each function above its callees.”<sup class="footnote-reference" id="fr-n43-1"><a href="#footnote-n43">43</a></sup> Termination is proved locally, with measures callers never see (Chapter 10).</p>
+<p>Why a separate file? The guide: “To learn what a crate promises, you only need to read its contracts, its <code>specs/</code>, the definitions that they import, and its Bazel file.”<sup class="footnote-reference" id="fr-n44-1"><a href="#footnote-n44">44</a></sup> Invariants are proof artifacts, not promises; a wrong one can only make a proof fail. <em>In my reading,</em> they’re also AnTT terms whose types (<code>f-given</code>) the compiler generates, so they belong where AnTT sees those types. The cost is that the invariant isn’t next to the loop.</p>
+<h2 id="811-contracts-see-contracts"><a class="header" href="#811-contracts-see-contracts">8.11 Contracts see contracts</a></h2>
+<p>“A proof sees its callees’ contracts and never their bodies.”<sup class="footnote-reference" id="fr-n45-1"><a href="#footnote-n45">45</a></sup> The guide to proofs by hand says the same for handwritten proofs: “A call sees only its callee’s contract.”<sup class="footnote-reference" id="fr-n46-1"><a href="#footnote-n46">46</a></sup> This is Hoare’s procedure rule from 1971, applied without exceptions.</p>
+<p>Many verifiers make exceptions. Dafny’s functions are transparent by default: the verifier can unfold their definitions, with fuel to bound unfolding. Verus’s <code>spec fn</code>s are visible to the solver, and <code>open</code>/<code>closed</code> controls visibility across modules. Rattle’s executable functions are always opaque to their callers. The proof of <code>max</code>’s caller learns <code>result ≡ specs.larger x y</code> and nothing else.</p>
+<p>That has three consequences.</p>
+<p><strong>Strong <code>ensures</code> are a necessity.</strong> If a caller needs a fact, the callee’s contract must state it. The skill file’s workflow says: for a goal that isn’t true from the printed facts, “strengthen an invariant or a callee’s <code>ensures</code>, since a caller never sees a body.”<sup class="footnote-reference" id="fr-n47-1"><a href="#footnote-n47">47</a></sup></p>
+<p><strong>Edits are local.</strong> The statements library says: “A goal lists what it uses. It names its own MIR and contract, and only the contracts and types that its body mentions. So an edit elsewhere leaves its proof alone.”<sup class="footnote-reference" id="fr-n48-1"><a href="#footnote-n48">48</a></sup> Changing a callee’s body doesn’t invalidate its callers’ proofs unless the contract changes. That’s the property that makes verification scale, and the reason Chapter 1 argued that stack bounds shouldn’t go in contracts.</p>
+<p><strong>Specifications can’t call code.</strong> “Clauses can’t call Rattle functions,” says the guide, “so this is where you define the vocabulary for your contracts”:<sup class="footnote-reference" id="fr-n49-1"><a href="#footnote-n49">49</a></sup> the crate’s <code>specs/</code> folder, in AnTT. This leads to <em>twins</em>.</p>
+<h3 id="twins"><a class="header" href="#twins">Twins</a></h3>
+<p>The verified expression compiler in <code>examples/exprc</code> is the clearest case. Its interpreter is ordinary Rattle code, and its contract refers to an AnTT function of the same shape:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/examples/exprc/src/expr.rt</code></div>
+
+<pre><code class="language-rust">pub fn eval(&amp;self) -&gt; u64
+    ensures { word result ≡ twin.eval self.now }</code></pre>
+<div class="snippet-tag">Checked: quoted from <code>rattle/examples/exprc/specs/Twins.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub eval : Expr → U64
+eval (Const n) = bits n
+eval (Un op e) = UnOp-eval op (eval e)
+eval (Bin op left right) = BinOp-eval op (eval left) (eval right)
+</code></pre>
+<p>The README admits the cost (“We admit that this duplication is a little ugly”) and explains why the twin is safe:<sup class="footnote-reference" id="fr-n50-1"><a href="#footnote-n50">50</a></sup></p>
+<blockquote>
+<p>Importantly, the twins do not need to be trusted. The contract of <code>interpret</code> states that it returns <code>twin.interpret</code>, and the contract of <code>compile</code> states that the file prints <code>twin.interpret</code>. If the twin disagreed with the interpreter on any expression, the first contract would fail to prove, so the Rattle code remains the source of truth.</p>
+</blockquote>
+<p><em>My interpretation:</em> the top-level claim, “the compiled file prints what <code>twin.interpret</code> returns,” still means something only if <code>twin.interpret</code> is the meaning you want. What the agreement proof buys is that you may read whichever of the two is clearer, and a bug in one can’t hide behind the other.</p>
+<p>Other systems reduce the duplication. Dafny’s <code>function by method</code> pairs a mathematical definition with an efficient implementation, proved equal. Verus programmers pair a <code>spec fn</code> with an <code>exec fn</code> that <code>ensures result == spec_f(x)</code>: the twin pattern within one language. Prusti’s <code>#[pure]</code> and Creusot’s <code>#[logic]</code> functions can appear in specs, and Liquid Haskell’s <em>refinement reflection</em> (Vazou and others, POPL 2018) lifts a function’s definition into the logic. Today Rattle always needs a twin: the exprc README says contracts “cannot yet call Rattle functions directly.”<sup class="footnote-reference" id="fr-n51-1"><a href="#footnote-n51">51</a></sup> <em>In my reading,</em> the benefit is a hard boundary: no clause depends on how the compiler lowers a Rattle function.</p>
+<p>The exprc README shows <code>interpret</code>’s goal record, with one entry per call holding that callee’s contract, and its proof, a rewrite by each contract in turn:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/examples/exprc/proofs/Compile.antt</code></div>
+
+<pre><code class="language-antt">pub interpret-returns : needs.interpret-returns-goal
+interpret-returns it =
+    let value = back it.eval.result it.eval.range in
+    rw (it.push.ensures.value, it.to_string-text.ensures.value, it.cast_signed.ensures.value,
+      sym it.eval.ensures.value, value)
+</code></pre>
+<p>This is what modular verification looks like in Rattle: the function body is gone, and what’s left is a chain of contracts. The README notes that <code>eval</code>’s own obligation is “discharged by a default tactic.”<sup class="footnote-reference" id="fr-n52-1"><a href="#footnote-n52">52</a></sup></p>
+<h2 id="812-costs-and-limits"><a class="header" href="#812-costs-and-limits">8.12 Costs and limits</a></h2>
+<p>The Rattle documentation lists its limits, so here they are briefly.</p>
+<ul>
+<li><strong>Not every safe function gets a proof.</strong> The proof-terms README’s long “What is unsupported” section is mostly about bounds, closures, <code>dyn</code> and lifetimes in generic code; the fallback is a proof by hand. “Very large functions and crates can also exceed AnTT’s step limit.”<sup class="footnote-reference" id="fr-n53-1"><a href="#footnote-n53">53</a></sup></li>
+<li><strong>Some goals are false although the code is right.</strong> The derivation README lists such causes. Many involve a <code>&amp;mut</code> ending where its last value isn’t visible, such as inside a recursive type or “a model that forgets it.”<sup class="footnote-reference" id="fr-n54-1"><a href="#footnote-n54">54</a></sup> Observations exist only where the derivation sees the borrow end.</li>
+<li><strong>Goal names are an interface, and they move</strong> under the rules in Section 8.8.</li>
+<li><strong>Tactics are new.</strong> AnTT’s overview says they “are newer still, with hours of attack behind them, and don’t find all that earlier versions did.”<sup class="footnote-reference" id="fr-n55-1"><a href="#footnote-n55">55</a></sup> That affects what’s easy to prove, not what’s true.</li>
+<li><strong>Weak contracts still verify.</strong> No VC generator can tell you that your <code>ensures</code> says too little. The skill file’s advice is to “break the body on purpose and check that the build refuses it.”<sup class="footnote-reference" id="fr-n56-1"><a href="#footnote-n56">56</a></sup> Chapter 15 is about this.</li>
+</ul>
+<h2 id="813-summary"><a class="header" href="#813-summary">8.13 Summary</a></h2>
+<ul>
+<li>Verifiers turn code and specs into <strong>verification conditions</strong>. Floyd (1967) and Hoare (1969) gave the method; Dijkstra’s <strong>weakest preconditions</strong> (1975) compute it. Loops need invariants and calls need contracts; the rest is mechanical.</li>
+<li>The <strong>SMT lineage</strong> (ESC/Java, Boogie, Dafny, Why3, and the Rust verifiers Prusti, Creusot and Verus) pairs a VC generator with an automatic solver. Both are trusted, and the user sees assertions and failures, not the formulas.</li>
+<li>Rust’s ownership removes most aliasing from VCs. The hard case left is a <strong><code>&amp;mut</code> whose final value is in the future</strong>. RustHorn represents it as a pair with a <strong>prophecy</strong> of the final value, an idea from Abadi and Lamport (1991). RustHornBelt proves this sound in Iris. Creusot writes the final value <code>^x</code>.</li>
+<li>Rattle writes <code>x.old</code> and <code>x.new</code>, but builds them on <strong>ghost names</strong>: a <code>&amp;mut</code> is <code>mut γ now</code>, its last value is <code>π γ</code>, facts about <code>π</code> are <strong>observations</strong>, and ending a borrow adds the observation <code>end-p</code>. “Ownership never depends on a last value, so there are no prophecies.” Measures and sizes mustn’t read last values.</li>
+<li>Rattle’s VC generator is <strong>untrusted</strong>. The compiler writes a proof term, cut at joins and loop heads to stay small, and AnTT’s kernel checks it, including what the tactics write.</li>
+<li>Goals are a <strong>record type</strong>, <code>f-needs</code>, with a field per goal. Each field takes a record of <strong>named facts</strong>, one per source step. A proof is a value of that record type. Names come from source and are designed to survive edits.</li>
+<li>Goals are answered by an opt-in <strong>default tactic</strong> (<code>grind_qf</code>, then <code>grind</code> with a rule set), by per-goal or whole-function terms, or by hand. <code>prove!</code> states a fact once for later goals. Invariants and measures live in <strong><code>proofs/Invariants.antt</code></strong>.</li>
+<li><strong>A proof sees its callees’ contracts, never their bodies.</strong> Specifications can’t call Rattle code, so functions needed in specs get AnTT <strong>twins</strong>, whose agreement with the code is itself proved.</li>
+</ul>
+<h2 id="814-exercises"><a class="header" href="#814-exercises">8.14 Exercises</a></h2>
+<p><strong>1. Compute a precondition.</strong> Using the table in §8.3, compute <code>wp(S, Q)</code> for <code>S</code> = <code>if x &lt; y then r := y else r := x</code> and <code>Q</code> = <code>r ≥ x ∧ r ≥ y</code>. Then find the part of Rattle’s proof of <code>max</code> in §8.8 that plays the role of your formula’s two branches.</p>
+<p><em>Hint:</em> look at what <code>elim</code> splits on.</p>
+<p><strong>2. Weaken a contract.</strong> Suppose <code>last_mut</code> in §8.6 kept only its <code>found</code> clause. Say which of the five goals named in §8.8 would disappear, which field of the invariant in <code>Invariants.antt</code> would no longer be needed, and what a caller that writes through the returned reference could no longer prove about its list.</p>
+<p><strong>3. Read a proof.</strong> Open <code>rattle/compiler/proving/proof-terms/tests/examples/lists/proofs/Lib.antt</code> and <code>Invariants.antt</code>. The goal <code>loop-list-init</code> is answered with <code>updates = λ _ is_set. is_set</code>. Explain why that is enough on entry to the loop, in terms of <code>now.list</code> and <code>now.args.list</code>.</p>
+<p><em>Hint:</em> before the first turn, which reference is <code>list</code>?</p>
+<p><strong>4. Read the claims tests.</strong> Open <code>rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt</code> and its <code>proofs/Lib.antt</code>. For <code>average</code>, explain why the goal <code>overflow_add-result</code> is answered by <code>known.prove</code>, and say what that field would need instead if the <code>prove!</code> line were deleted. For <code>below</code>, list the facts <code>omega</code> needs to answer <code>prove</code>, and the entries of <code>known</code> (§8.8’s table) that you expect to supply them.</p>
+<p><strong>5. Find the surviving mutant.</strong> Take <code>max</code> from §8.8, and imagine its contract weakened to <code>ensures { result ≥ x }</code>. Write a different body that this weaker contract accepts but the original refuses. Then explain why the skill file’s advice, “break the body on purpose and check that the build refuses it”, would have caught the weak contract, and why no verification-condition generator could.</p>
+<h2 id="further-reading-for-chapter-8"><a class="header" href="#further-reading-for-chapter-8">Further reading for Chapter 8</a></h2>
+<ul>
+<li>A. M. Turing, “Checking a Large Routine,” Report of a Conference on High Speed Automatic Calculating Machines, Cambridge, 1949.</li>
+<li>R. W. Floyd, “Assigning Meanings to Programs,” <em>Mathematical Aspects of Computer Science</em>, Proc. Symposia in Applied Mathematics 19, AMS, 1967.</li>
+<li>C. A. R. Hoare, “An Axiomatic Basis for Computer Programming,” <em>CACM</em> 12(10), 1969; and “Procedures and Parameters: An Axiomatic Approach,” 1971.</li>
+<li>E. W. Dijkstra, “Guarded Commands, Nondeterminacy and Formal Derivation of Programs,” <em>CACM</em> 18(8), 1975; <em>A Discipline of Programming</em>, Prentice-Hall, 1976.</li>
+<li>J. C. King, <em>A Program Verifier</em>, PhD thesis, Carnegie Mellon University, 1969.</li>
+<li>G. Nelson and D. C. Oppen, “Simplification by Cooperating Decision Procedures,” <em>TOPLAS</em>, 1979.</li>
+<li>C. Flanagan, K. R. M. Leino, M. Lillibridge, G. Nelson, J. B. Saxe and R. Stata, “Extended Static Checking for Java,” PLDI 2002.</li>
+<li>C. Flanagan and J. B. Saxe, “Avoiding Exponential Explosion: Generating Compact Verification Conditions,” POPL 2001. M. Barnett and K. R. M. Leino, “Weakest-Precondition of Unstructured Programs,” PASTE 2005.</li>
+<li>M. Barnett, B.-Y. E. Chang, R. DeLine, B. Jacobs and K. R. M. Leino, “Boogie: A Modular Reusable Verifier for Object-Oriented Programs,” FMCO 2005.</li>
+<li>L. de Moura and N. Bjørner, “Z3: An Efficient SMT Solver,” TACAS 2008.</li>
+<li>K. R. M. Leino, “Dafny: An Automatic Program Verifier for Functional Correctness,” LPAR 2010.</li>
+<li>J.-C. Filliâtre and A. Paskevich, “Why3: Where Programs Meet Provers,” ESOP 2013.</li>
+<li>V. Astrauskas, P. Müller, F. Poli and A. J. Summers, “Leveraging Rust Types for Modular Specification and Verification,” OOPSLA 2019. (Prusti.)</li>
+<li>X. Denis, J.-H. Jourdan and C. Marché, “Creusot: A Foundry for the Deductive Verification of Rust Programs,” ICFEM 2022.</li>
+<li>A. Lattuada et al., “Verus: Verifying Rust Programs using Linear Ghost Types,” OOPSLA 2023.</li>
+<li>M. Abadi and L. Lamport, “The Existence of Refinement Mappings,” <em>Theoretical Computer Science</em> 82(2), 1991.</li>
+<li>Y. Matsushita, T. Tsukada and N. Kobayashi, “RustHorn: CHC-based Verification for Rust Programs,” ESOP 2020.</li>
+<li>R. Jung et al., “The Future is Ours: Prophecy Variables in Separation Logic,” POPL 2020.</li>
+<li>Y. Matsushita, X. Denis, J.-H. Jourdan and D. Dreyer, “RustHornBelt: A Semantic Foundation for Functional Verification of Rust Programs with Unsafe Code,” PLDI 2022.</li>
+<li>L. Gäher et al., “RefinedRust: A Type System for High-Assurance Verification of Rust Programs,” PLDI 2024.</li>
+<li>G. C. Necula, “Proof-Carrying Code,” POPL 1997.</li>
+<li>N. Vazou et al., “Refinement Reflection: Complete Verification with SMT,” POPL 2018.</li>
+<li>Rattle sources (paths relative to Rattle’s repository, github.com/anthropics/rattle): <code>rattle/docs/GUIDE.md</code> (Contracts, Proofs), <code>rattle/docs/REFERENCE.md</code> (Proofs, A loop, <code>prove!</code>), <code>rattle/docs/BY_HAND.md</code> (Writing through a <code>&amp;mut</code>, Calling a function), <code>rattle/docs/THREAT_MODEL.md</code>, <code>rattle/compiler/proving/derivation/README.md</code> (Big ideas, Goals, Answers, What a goal knows, When you prove by hand), <code>rattle/compiler/proving/proof-terms/README.md</code> (What it writes, Big ideas, What is unsupported), <code>rattle/logic/README.md</code>, <code>rattle/logic/typing/README.md</code>, <code>rattle/logic/checker/README.md</code>, <code>rattle/logic/statements/README.md</code>, <code>rattle/RELATED_WORK.md</code>, <code>rattle/compiler/proving/proof-terms/tests/examples/lists/</code> and <code>.../claims/</code>, <code>rattle/tests/programs/separate/a/proofs/Lib.antt</code>, <code>rattle/examples/exprc/README.md</code>, <code>skills/rattle/SKILL.md</code>, and <code>antt/docs/overview.md</code> and <code>antt/docs/primer-tactics.md</code>.</li>
+<li>The author’s verified JSON decoder experiment (unpublished): captured <code>.dev</code> trial output from the real compiler, and the experiment’s status notes.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-n1">
+<p><code>rattle/docs/GUIDE.md:160</code>. <a href="#fr-n1-1">↩</a></p>
+</li>
+<li id="footnote-n2">
+<p><code>rattle/compiler/proving/derivation/README.md:76</code>. <a href="#fr-n2-1">↩</a></p>
+</li>
+<li id="footnote-n3">
+<p><code>rattle/docs/GUIDE.md:99</code>. <a href="#fr-n3-1">↩</a></p>
+</li>
+<li id="footnote-n4">
+<p>The function is at <code>rattle/compiler/proving/derivation/README.md:22</code>; the test with its full proof is <code>rattle/compiler/proving/proof-terms/tests/examples/lists</code>. <a href="#fr-n4-1">↩</a></p>
+</li>
+<li id="footnote-n5">
+<p><code>rattle/compiler/proving/derivation/README.md:9</code>. <a href="#fr-n5-1">↩</a></p>
+</li>
+<li id="footnote-n6">
+<p><code>rattle/logic/README.md:37</code>. <a href="#fr-n6-1">↩</a></p>
+</li>
+<li id="footnote-n7">
+<p><code>rattle/logic/typing/README.md:8</code>. <a href="#fr-n7-1">↩</a></p>
+</li>
+<li id="footnote-n8">
+<p><code>rattle/docs/BY_HAND.md:253</code>. <a href="#fr-n8-1">↩</a></p>
+</li>
+<li id="footnote-n9">
+<p><code>rattle/docs/BY_HAND.md:34</code>. <a href="#fr-n9-1">↩</a></p>
+</li>
+<li id="footnote-n10">
+<p><code>rattle/RELATED_WORK.md:163</code> (RustHornBelt) and <code>:106</code> (RefinedRust). <a href="#fr-n10-1">↩</a></p>
+</li>
+<li id="footnote-n11">
+<p>The Rattle half of this contrast is quoted above. The RustHornBelt half is the author’s summary, and simplified; Rattle’s docs don’t make the comparison. <a href="#fr-n11-1">↩</a></p>
+</li>
+<li id="footnote-n12">
+<p><code>rattle/compiler/proving/derivation/README.md:41</code> (sizes) and <code>:53</code> (loop measures and <code>loop-i-settled</code>). <a href="#fr-n12-1">↩</a></p>
+</li>
+<li id="footnote-n13">
+<p><code>rattle/compiler/proving/proof-terms/tests/examples/claims</code>: the function is at <code>src/lib.rt:12</code>, and the proof at <code>proofs/Lib.antt:14</code>. <a href="#fr-n13-1">↩</a></p>
+</li>
+<li id="footnote-n14">
+<p>This reading follows the derivation README’s description of <code>borrow-p</code> and <code>end-p</code>. That <code>i</code> is an interval variable is inferred from AnTT being cubical and from the form of the term; the generated type wasn’t read. <a href="#fr-n14-1">↩</a></p>
+</li>
+<li id="footnote-n15">
+<p><code>rattle/docs/THREAT_MODEL.md:29</code>. <a href="#fr-n15-1">↩</a></p>
+</li>
+<li id="footnote-n16">
+<p><code>rattle/compiler/proving/proof-terms/README.md:3</code>. <a href="#fr-n16-1">↩</a></p>
+</li>
+<li id="footnote-n17">
+<p><code>antt/docs/overview.md:11</code>. <a href="#fr-n17-1">↩</a></p>
+</li>
+<li id="footnote-n18">
+<p><code>rattle/docs/THREAT_MODEL.md:20–27</code>, “What is trusted.” <a href="#fr-n18-1">↩</a></p>
+</li>
+<li id="footnote-n19">
+<p><code>antt/docs/overview.md:56</code>. <a href="#fr-n19-1">↩</a></p>
+</li>
+<li id="footnote-n20">
+<p><code>rattle/docs/GUIDE.md:281</code>. <a href="#fr-n20-1">↩</a></p>
+</li>
+<li id="footnote-n21">
+<p><code>rattle/compiler/proving/proof-terms/README.md:28–29</code>. The quotes are shortened at the first sentence break; both items go on to name the files that do the work. <a href="#fr-n21-1">↩</a></p>
+</li>
+<li id="footnote-n22">
+<p><code>rattle/tests/programs/separate/a/proofs/Lib.antt:21–22</code>. The guide shows the same proof at <code>rattle/docs/GUIDE.md:156–157</code>. <a href="#fr-n22-1">↩</a></p>
+</li>
+<li id="footnote-n23">
+<p><code>rattle/docs/GUIDE.md:160</code>. <a href="#fr-n23-1">↩</a></p>
+</li>
+<li id="footnote-n24">
+<p><code>rattle/compiler/proving/derivation/README.md:78–80</code>. <a href="#fr-n24-1">↩</a></p>
+</li>
+<li id="footnote-n25">
+<p><code>rattle/compiler/proving/derivation/README.md:139</code>. <a href="#fr-n25-1">↩</a></p>
+</li>
+<li id="footnote-n26">
+<p>The experiment is unpublished. The excerpt is from captured output of the crate’s trial target; the Bazel log lines and Rattle’s own error format in the capture show that it is observed compiler output. Lines are dropped and contents elided with <code>...</code>. <a href="#fr-n26-1">↩</a></p>
+</li>
+<li id="footnote-n27">
+<p><code>skills/rattle/SKILL.md:20</code>, at the top of Rattle’s repository. <a href="#fr-n27-1">↩</a></p>
+</li>
+<li id="footnote-n28">
+<p>From the experiment’s status notes, which are unpublished. <a href="#fr-n28-1">↩</a></p>
+</li>
+<li id="footnote-n29">
+<p><code>rattle/compiler/proving/derivation/README.md:61</code>. <a href="#fr-n29-1">↩</a></p>
+</li>
+<li id="footnote-n30">
+<p><code>rattle/compiler/proving/derivation/README.md:76</code>. <a href="#fr-n30-1">↩</a></p>
+</li>
+<li id="footnote-n31">
+<p><code>antt/docs/primer-tactics.md:690</code>, <code>:699</code> and <code>:692</code>. <a href="#fr-n31-1">↩</a></p>
+</li>
+<li id="footnote-n32">
+<p><code>antt/docs/primer-tactics.md:674</code>. <a href="#fr-n32-1">↩</a></p>
+</li>
+<li id="footnote-n33">
+<p><code>antt/docs/primer-tactics.md:678</code>. <a href="#fr-n33-1">↩</a></p>
+</li>
+<li id="footnote-n34">
+<p><code>antt/docs/primer-tactics.md:608</code>. <a href="#fr-n34-1">↩</a></p>
+</li>
+<li id="footnote-n35">
+<p>From the experiment’s unpublished captured output. <a href="#fr-n35-1">↩</a></p>
+</li>
+<li id="footnote-n36">
+<p><code>skills/rattle/SKILL.md:186</code>. <a href="#fr-n36-1">↩</a></p>
+</li>
+<li id="footnote-n37">
+<p><code>rattle/compiler/proving/derivation/README.md:61</code>. <a href="#fr-n37-1">↩</a></p>
+</li>
+<li id="footnote-n38">
+<p><code>skills/rattle/SKILL.md:185</code>. <a href="#fr-n38-1">↩</a></p>
+</li>
+<li id="footnote-n39">
+<p><code>rattle/docs/REFERENCE.md:328</code>. The test crate’s version of <code>average</code> is at <code>rattle/compiler/proving/proof-terms/tests/examples/claims/src/lib.rt:6</code>, and its proof at <code>proofs/Lib.antt:11</code>. <a href="#fr-n39-1">↩</a></p>
+</li>
+<li id="footnote-n40">
+<p><code>rattle/docs/BY_HAND.md:316</code>. <a href="#fr-n40-1">↩</a></p>
+</li>
+<li id="footnote-n41">
+<p><code>rattle/compiler/proving/derivation/README.md:53</code>. <a href="#fr-n41-1">↩</a></p>
+</li>
+<li id="footnote-n42">
+<p><code>rattle/compiler/proving/derivation/README.md:40</code>. <a href="#fr-n42-1">↩</a></p>
+</li>
+<li id="footnote-n43">
+<p><code>rattle/logic/statements/README.md:17</code>. <a href="#fr-n43-1">↩</a></p>
+</li>
+<li id="footnote-n44">
+<p><code>rattle/docs/GUIDE.md:9</code>. <a href="#fr-n44-1">↩</a></p>
+</li>
+<li id="footnote-n45">
+<p><code>rattle/logic/README.md:39</code>. <a href="#fr-n45-1">↩</a></p>
+</li>
+<li id="footnote-n46">
+<p><code>rattle/docs/BY_HAND.md:160</code>. <a href="#fr-n46-1">↩</a></p>
+</li>
+<li id="footnote-n47">
+<p><code>skills/rattle/SKILL.md:19</code>. <a href="#fr-n47-1">↩</a></p>
+</li>
+<li id="footnote-n48">
+<p><code>rattle/logic/statements/README.md:7</code>. <a href="#fr-n48-1">↩</a></p>
+</li>
+<li id="footnote-n49">
+<p><code>rattle/docs/GUIDE.md:67</code>. <a href="#fr-n49-1">↩</a></p>
+</li>
+<li id="footnote-n50">
+<p><code>rattle/examples/exprc/README.md:47</code> (the admission) and <code>:59</code> (the quoted paragraph). <a href="#fr-n50-1">↩</a></p>
+</li>
+<li id="footnote-n51">
+<p><code>rattle/examples/exprc/README.md:47</code>. <a href="#fr-n51-1">↩</a></p>
+</li>
+<li id="footnote-n52">
+<p><code>rattle/examples/exprc/README.md:72</code>. The <code>interpret-returns</code> proof is shown at line 75. <a href="#fr-n52-1">↩</a></p>
+</li>
+<li id="footnote-n53">
+<p><code>rattle/docs/GUIDE.md:281</code>. <a href="#fr-n53-1">↩</a></p>
+</li>
+<li id="footnote-n54">
+<p><code>rattle/compiler/proving/derivation/README.md:210</code>. <a href="#fr-n54-1">↩</a></p>
+</li>
+<li id="footnote-n55">
+<p><code>antt/docs/overview.md:63</code>. <a href="#fr-n55-1">↩</a></p>
+</li>
+<li id="footnote-n56">
+<p><code>skills/rattle/SKILL.md:222</code>. <a href="#fr-n56-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch07.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch09.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch07.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch09.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

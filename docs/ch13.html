@@ -1,0 +1,677 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Dependent types and the cubical turn - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-13-dependent-types-and-the-cubical-turn"><a class="header" href="#chapter-13-dependent-types-and-the-cubical-turn">Chapter 13. Dependent types and the cubical turn</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>Every proof assistant has to say what it means for two things to be equal. Most of the history of this chapter is people finding out that their first answer was too narrow.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<p>This chapter is mostly history and theory, so it makes few claims about Rattle itself.</p>
+<ul>
+<li><strong>Proved:</strong> function extensionality is a one-line theorem (<code>fun_ext</code> in <code>std.Path</code>), so Rattle’s 21 files that use it rest on no axiom.</li>
+<li><strong>Proved:</strong> univalence computes through V types (<code>ua</code> and <code>ua-β</code> in <code>std.Univalence</code>).</li>
+<li><strong>Argued:</strong> that AnTT’s rules are consistent and canonical. The rules for V and composite types, and the combination of the parts, lie outside every published theorem.</li>
+<li><strong>Trusted:</strong> that AnTT is consistent with excluded middle and choice. This is expected but not proved, and Rattle’s logic, library and compiler use neither.</li>
+</ul>
+</div>
+
+<h2 id="131-the-language-underneath-the-contracts"><a class="header" href="#131-the-language-underneath-the-contracts">13.1 The language underneath the contracts</a></h2>
+<p>Every chapter so far has quoted Rattle contracts. Here is the one from the repository’s front page, an accessor of a <code>Vec</code> with no bounds check:<sup class="footnote-reference" id="fr-c13-readme-1"><a href="#footnote-c13-readme">1</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/tests/programs/vec/vec/src/lib.rt</code></div>
+
+<pre><code class="language-rust">#[total]
+pub fn at(&amp;self, index: usize) -&gt; &amp;T
+    requires { index &lt; length self.now }
+    ensures { specs.IsAt self.now index result.now }
+{
+    unsafe { &amp;*self.buffer.as_ptr().add(index) }
+}</code></pre>
+<p>The body is Rattle. The text inside <code>requires { … }</code> and <code>ensures { … }</code> is <strong>AnTT</strong>, a separate proof assistant in the same repository: the README says contracts “are expressed in AnTT”.<sup class="footnote-reference" id="fr-c13-antt-dir-1"><a href="#footnote-c13-antt-dir">2</a></sup> The proofs, and the semantics of MIR they talk about, are AnTT terms too. So every theorem in this book is, at the bottom, a term that AnTT’s kernel accepted. Its README describes it in one line:<sup class="footnote-reference" id="fr-c13-antt-readme-1"><a href="#footnote-c13-antt-readme">3</a></sup></p>
+<blockquote>
+<p>AnTT is a proof assistant implementing predicative Cartesian cubical type theory.</p>
+</blockquote>
+<p>Each word ends a long story. “Type theory” goes back to Martin-Löf in the 1970s, “cubical” is about a dozen years old, and “Cartesian” picks one side of a fork inside it. We take them in historical order, then look at the cubical features as a programmer meets them, then at AnTT’s particular choices, and finally at a question worth checking: how much of this does Rattle’s own code use? Chapter 14 covers who checks the checker. This chapter is about the theory it checks.</p>
+<h2 id="132-propositions-as-types"><a class="header" href="#132-propositions-as-types">13.2 Propositions as types</a></h2>
+<p>The founding observation is usually called the <strong>Curry–Howard correspondence</strong>. Haskell Curry noticed in the 1930s that the types of certain combinators look like axioms of implicational logic. William Howard, in a manuscript circulated in 1969 and published in 1980, extended this to a full correspondence between natural-deduction proofs and terms of a typed lambda calculus:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Logic</th><th>Programming</th></tr>
+</thead>
+<tbody>
+<tr><td>proposition</td><td>type</td></tr>
+<tr><td>proof</td><td>program (term) of that type</td></tr>
+<tr><td>implication <code>A ⇒ B</code></td><td>function type <code>A → B</code></td></tr>
+<tr><td>conjunction <code>A ∧ B</code></td><td>pair type <code>A × B</code></td></tr>
+<tr><td>disjunction <code>A ∨ B</code></td><td>sum type <code>A + B</code></td></tr>
+<tr><td>false</td><td>the empty type</td></tr>
+<tr><td>simplifying a proof</td><td>running the program</td></tr>
+</tbody>
+</table>
+</div>
+<p>Nicolaas de Bruijn’s <strong>Automath</strong> project (from 1967) was one of the first systems, and the most influential early one, to check mathematics written as typed terms; Chapter 14 returns to it.</p>
+<p>Quantifiers need <strong>dependent types</strong>, types that mention values. “For all <code>n</code>, <code>P n</code>” is a function type whose result type depends on the argument, <code>(n : ℕ) → P n</code> (a Π-type). “Some <code>n</code> has <code>P n</code>” is a pair whose second component’s type depends on the first, <code>(n : ℕ) × P n</code> (a Σ-type).</p>
+<p>Per Martin-Löf made this a foundation for constructive mathematics. His first version (1971) had a type of all types, <code>Type : Type</code>, which Jean-Yves Girard showed inconsistent. The later versions are <strong>predicative</strong>: a hierarchy of <em>universes</em> <code>Type 0 : Type 1 : …</code>, where a type quantifying over <code>Type n</code> lives at least one level up. <strong>Martin-Löf type theory</strong> (MLTT) has Π, Σ, universes, inductive types, and an <strong>identity type</strong>.</p>
+<p>The identity type is where the trouble begins. For <code>a b : A</code>, <code>Id A a b</code> is the type of proofs that <code>a</code> equals <code>b</code>. Its one constructor is <code>refl a : Id A a a</code>, and its eliminator <strong>J</strong> says, roughly, that to prove something about every <code>p : Id A a b</code> it is enough to prove it for <code>refl</code>. Symmetry, transitivity and substitution are all derived from J.</p>
+<p>There are two variants. In <strong>extensional</strong> type theory (Martin-Löf’s 1979 lectures; Robert Constable’s Nuprl), a proof of <code>Id A a b</code> lets the checker treat <code>a</code> and <code>b</code> as the same term, and type checking becomes undecidable. In <strong>intensional</strong> type theory, which nearly every modern system follows, the checker identifies only terms that compute to the same normal form (<em>definitional</em> equality), and <code>Id</code> is a separate <em>propositional</em> equality. Checking stays decidable. The price is paid in §13.4.</p>
+<h2 id="133-the-big-three-rocq-agda-lean"><a class="header" href="#133-the-big-three-rocq-agda-lean">13.3 The big three: Rocq, Agda, Lean</a></h2>
+<p>Three families of systems carry MLTT’s ideas today.</p>
+<p><strong>Rocq.</strong> Thierry Coquand and Gérard Huet’s Calculus of Constructions (1988) has an <strong>impredicative</strong> sort <code>Prop</code>: a proposition quantifying over all propositions is still a proposition at the same level. Coquand and Christine Paulin-Mohring added inductive types. The system built on it was released as Coq in 1989 and renamed <strong>Rocq</strong> in 2025. It has a small kernel and a tactic language, and CompCert (Chapter 1) is written in it.</p>
+<p><strong>Agda</strong> stayed closest to Martin-Löf. Ulf Norell’s 2007 thesis produced the Agda 2 used today. It is predicative, proofs are written as programs with dependent pattern matching and <em>holes</em> whose goals the checker shows, and there is no separate kernel: the type checker is trusted.</p>
+<p><strong>Lean</strong>, begun by Leonardo de Moura at Microsoft Research around 2013, has a logic close to Rocq’s, an emphasis on automation, and in Lean 4 a programming language in which tactics are written. Its library <strong>Mathlib</strong> is one of the largest bodies of formalized mathematics.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Rocq</th><th>Agda</th><th>Lean</th><th>AnTT</th></tr>
+</thead>
+<tbody>
+<tr><td>Impredicative <code>Prop</code></td><td>yes</td><td>no</td><td>yes (proof-irrelevant)</td><td>no</td></tr>
+<tr><td>Separate small kernel</td><td>yes</td><td>no</td><td>yes</td><td>yes (two; Chapter 14)</td></tr>
+<tr><td>Main proof style</td><td>tactic scripts</td><td>terms and pattern matching</td><td>tactic scripts, terms</td><td>terms; tactics are terms (§13.9)</td></tr>
+<tr><td>Equality</td><td><code>eq</code>, inductive</td><td><code>≡</code>, inductive; Cubical Agda has paths</td><td><code>Eq</code>, inductive</td><td>paths</td></tr>
+<tr><td>Function extensionality</td><td>axiom</td><td>axiom, or provable in Cubical Agda</td><td>theorem, from the <code>Quot.sound</code> axiom</td><td>theorem (one line)</td></tr>
+<tr><td>Quotients</td><td>setoids, or axioms</td><td>setoids, or HITs in Cubical Agda</td><td>built-in <code>Quot</code> with <code>Quot.sound</code> as an axiom</td><td>a higher inductive type (§13.7)</td></tr>
+</tbody>
+</table>
+</div>
+<p>AnTT’s README says it is “most directly inspired by (Cubical) Agda and cooltt”; its overview says its cubical core sits “under a small Agda with Rust’s modules and tactics as terms”; and the top-level README says its libraries “follow Lean and Mathlib.”<sup class="footnote-reference" id="fr-c13-inspired-1"><a href="#footnote-c13-inspired">4</a></sup></p>
+<h2 id="134-the-trouble-with-equality"><a class="header" href="#134-the-trouble-with-equality">13.4 The trouble with equality</a></h2>
+<p>Intensional identity types are well behaved for numbers and lists. They fail in three places that matter to anyone writing specifications.</p>
+<p><strong>Function extensionality.</strong> Suppose <code>f x = x + 0</code> and <code>g x = 0 + x</code> on the natural numbers. They agree on every input. But addition is defined by recursion on one of its arguments, so for a variable <code>x</code> only one of the two bodies computes to <code>x</code>, and <code>f</code> and <code>g</code> are not definitionally equal. In plain intensional MLTT you then cannot prove <code>Id (ℕ → ℕ) f g</code>: you can prove <code>Id ℕ (f n) (g n)</code> for each <code>n</code> by induction, but there’s no way to turn that family of proofs into a proof about the functions themselves. <strong>Function extensionality</strong> (funext) can be added as an axiom, and Rocq and Agda users routinely do. But an axiom has no computational behavior, so a term of type <code>ℕ</code> built through it may never compute to a numeral. This is the loss of <strong>canonicity</strong>, the guarantee that closed terms of type <code>ℕ</code> evaluate to numerals.</p>
+<p><strong>Quotients.</strong> Rationals are pairs of integers up to cross-multiplication; an unordered collection is a list up to reordering. Intensional MLTT can’t form the type of equivalence classes. The workaround is a <strong>setoid</strong>: carry the type and the relation together, and prove that every function respects the relation. Every construction then needs a “respects” lemma, and libraries grow parallel setoid hierarchies; users call this, informally, “setoid hell.” Lean’s answer was to make quotients primitive: <code>Quot r</code> is built in, and the fact that related elements become equal, <code>Quot.sound</code>, is one of Lean’s three axioms (the others are propositional extensionality and choice). Funext is then a theorem in Lean, proved from <code>Quot.sound</code>.</p>
+<p><strong>Uniqueness of identity proofs.</strong> Is there at most one proof of <code>Id A a b</code>? Thomas Streicher’s axiom K says so. But Martin Hofmann and Streicher’s <strong>groupoid model</strong> (LICS 1994; written up 1998) showed it isn’t provable from J: interpret a type as a groupoid and proofs of equality as its arrows, and two objects can have two different arrows between them. That independence result turned out to be a door.</p>
+<p>Other repairs exist, notably observational type theory (Altenkirch, McBride and Swierstra, 2007), which defines equality by recursion on the type. This chapter follows the line AnTT took.</p>
+<h2 id="135-types-as-spaces-homotopy-type-theory"><a class="header" href="#135-types-as-spaces-homotopy-type-theory">13.5 Types as spaces: homotopy type theory</a></h2>
+<p>In the second half of the 2000s Steve Awodey and Michael Warren (published 2009), and independently Vladimir Voevodsky, saw the groupoid model as the first step of a larger picture. Read a type as a <em>space</em>, an element as a <em>point</em>, and a proof of <code>a = b</code> as a <em>path</em>. <code>refl</code> is the constant path, symmetry runs a path backward, transitivity joins two paths, and a proof that two proofs are equal is a path between paths, a filled-in square. Uniqueness of proofs fails as it does on a circle: going around once and going around twice are different loops.</p>
+<p>A <strong>proposition</strong> is a type with at most one element up to paths. A <strong>set</strong> is a type whose path types are propositions. Numbers, lists of numbers and booleans are sets; universes are not.</p>
+<p>Voevodsky added <strong>univalence</strong>: the type of paths <code>A = B</code> between types is equivalent to the type of equivalences <code>A ≃ B</code>. Informally, isomorphic types are equal, and anything proved about one transfers to the other. Univalence implies function extensionality, and Kapulkin, Lumsdaine and Voevodsky’s simplicial-set model shows it consistent relative to classical set theory (ZFC with inaccessible cardinals), though not constructively.</p>
+<p>The other ingredient was <strong>higher inductive types</strong> (HITs), which have constructors of <em>paths</em> as well as points. The circle has a point <code>base</code> and a path <code>loop : base = base</code>. A quotient <code>A / R</code> has a point <code>[a]</code> for each <code>a</code> and a path <code>[a] = [b]</code> whenever <code>R a b</code>. <strong>Propositional truncation</strong> <code>∥A∥</code> adds a path between any two elements: “there merely exists an <code>A</code>,” without saying which.</p>
+<p>A special year at the Institute for Advanced Study (2012–13) produced <em>Homotopy Type Theory: Univalent Foundations of Mathematics</em> (2013), the HoTT book; AnTT’s files cite it by theorem number. But in the book, univalence and HITs are <strong>axioms</strong>, and transport along univalence gets stuck exactly as funext did. Equality had the right meaning but not the right computation.</p>
+<h2 id="136-cubes"><a class="header" href="#136-cubes">13.6 Cubes</a></h2>
+<p>The fix was to take paths literally. Add an abstract <strong>interval</strong> <code>𝕀</code> with endpoints <code>0</code> and <code>1</code>; a path from <code>a</code> to <code>b</code> is a <em>function</em> from the interval whose values at <code>0</code> and <code>1</code> are <code>a</code> and <code>b</code>. A square is a function of two interval variables.</p>
+<p><strong>BCH.</strong> Marc Bezem, Thierry Coquand and Simon Huber gave a model in <em>cubical sets</em> (TYPES 2013, published 2014) that is constructive, so univalence might have computational content.</p>
+<p><strong>CCHM.</strong> Cyril Cohen, Coquand, Huber and Anders Mörtberg turned it into a type theory (TYPES 2015, published 2018). Its interval has reversal <code>~i</code> and <em>connections</em> <code>i ∧ j</code>, <code>i ∨ j</code>. Funext is a one-line definition, and univalence is a theorem that computes, through <em>Glue types</em>. Huber proved canonicity for it, and Coquand, Huber and Mörtberg added HITs (LICS 2018). <strong>Cubical Agda</strong> (Vezzosi, Mörtberg and Abel, ICFP 2019) built CCHM into Agda, with user-defined HITs; AnTT ports parts of its <code>cubical</code> library.<sup class="footnote-reference" id="fr-c13-port-1"><a href="#footnote-c13-port">5</a></sup></p>
+<p><strong>Cartesian cubical type theory.</strong> A second line, developed mostly at Carnegie Mellon, gave the interval only <code>0</code>, <code>1</code> and variables, with <strong>no reversal or connections</strong>. It allowed diagonal faces <code>i = j</code>, which CCHM’s face lattice lacks, and compensated by requiring coercion and composition between any two dimensions <code>r</code> and <code>s</code>, variables included, not just from 0 to 1 (Angiuli, Favonia and Harper, CSL 2018). The reference paper, whose authors include Coquand, Brunerie and Licata, is Angiuli, Brunerie, Coquand, Favonia, Harper and Licata, <em>Syntax and models of Cartesian cubical type theory</em> (MSCS 2021), which AnTT’s README links. Evan Cavallo and Harper gave a schema for indexed HITs in this setting (POPL 2019). Jonathan Sterling and Angiuli proved normalization (LICS 2021). The implementations were <strong>redtt</strong>, then <strong>cooltt</strong>, and András Kovács’s <strong>cctt</strong>.</p>
+<p>AnTT’s theory file is titled “The theory of AnTT, after Sterling’s thesis” (Sterling’s 2021 CMU thesis), and lists AnTT’s departures from it.<sup class="footnote-reference" id="fr-c13-theory-title-1"><a href="#footnote-c13-theory-title">6</a></sup> <code>antt/docs/sources.md</code> names each source and says what was actually read.</p>
+<p>Why Cartesian rather than CCHM? The repository doesn’t say in one place. My interpretation: the interval has fewer operations to normalize, Cavallo and Harper’s HIT schema comes with a closed boundary grammar for which their canonicity theorem is proved (§13.7), and cooltt was a recent model to follow. That theorem doesn’t cover AnTT as a whole: AnTT drops their validity condition on compositions, and the overview says the canonicity of the V and composite-type rules, and “the combination of the parts lie outside every published theorem.”<sup class="footnote-reference" id="fr-c13-outside-1"><a href="#footnote-c13-outside">7</a></sup> The cost is that reversal and connections become library functions (<code>sym</code>, <code>conn</code>).</p>
+<h2 id="137-paths-compositions-and-higher-inductive-types-for-a-programmer"><a class="header" href="#137-paths-compositions-and-higher-inductive-types-for-a-programmer">13.7 Paths, compositions and higher inductive types, for a programmer</a></h2>
+<p>The examples here are from AnTT’s primers and standard library.<sup class="footnote-reference" id="fr-c13-primers-1"><a href="#footnote-c13-primers">8</a></sup></p>
+<p><strong>Paths are functions.</strong> The primer:<sup class="footnote-reference" id="fr-c13-primer-eq-1"><a href="#footnote-c13-primer-eq">9</a></sup></p>
+<blockquote>
+<p>Equality is the path type <code>x ≡ y</code>, a function out of the interval <code>𝕀</code> with fixed ends. So <code>refl</code>, <code>sym</code>, <code>ap</code> and function extensionality are ordinary library definitions.</p>
+</blockquote>
+<p>Here is function extensionality, from <code>antt/lib/src/Path.antt</code>, in full:</p>
+<div class="snippet-tag">Checked: quoted from <code>antt/lib/src/Path.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub fun_ext {ℓ ℓ'} :
+    {A : Type ℓ} {B : A → Type ℓ'} {f g : (x : A) → B x} → ((x : A) → f x ≡ g x) → f ≡ g
+fun_ext h = λ i x. h x i
+</code></pre>
+<p><code>h x</code> is a path from <code>f x</code> to <code>g x</code>, a function of <code>i</code>. So <code>λ i x. h x i</code> is, at each point <code>i</code>, a function of <code>x</code>: <code>f</code> at <code>i = 0</code> and <code>g</code> at <code>i = 1</code>. The axiom of §13.4 is a one-line program, and it computes. Likewise <code>ap f p</code> (Lean’s <code>congrArg</code>) is <code>λ i. f (p i)</code>.</p>
+<p><strong>Extension types.</strong> In AnTT, <code>x ≡ y</code> is defined as an <strong>extension type</strong>: a function of interval variables whose values on certain <em>faces</em> are fixed. The general form, from <code>primer-cubes.md</code>:</p>
+<div class="snippet-tag">Checked: abridged from <code>antt/docs/primer-cubes.md</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">(i j : 𝕀) → A [ i = 0 ↦ t | j = 1 ↦ u ]
+</code></pre>
+<p>is a square in <code>A</code> whose edge at <code>i = 0</code> is <code>t</code> and whose edge at <code>j = 1</code> is <code>u</code>. The bracket is a <em>system</em>, and its <em>faces</em> are equations <code>i = 0</code>, <code>i = 1</code>, <code>i = j</code> joined by <code>∧</code> and <code>∨</code> (which act on faces only, never on dimensions). A path is the one-dimensional case, <code>(i : 𝕀) → A [ i = 0 ↦ x | i = 1 ↦ y ]</code>. Extension types come from Riehl and Shulman (2017) by way of cooltt; AnTT’s design note on extension types chose one <em>n</em>-ary former so that a square-shaped HIT constructor’s method has a single type.<sup class="footnote-reference" id="fr-c13-ext-1"><a href="#footnote-c13-ext">10</a></sup></p>
+<p><strong>Kan operations.</strong> To build new paths from old, every type comes with two operations (its <em>Kan structure</em>, after Daniel Kan):</p>
+<ul>
+<li><strong>Coercion</strong>, <code>coe r s (k. A) a</code>, moves <code>a</code> from <code>A</code> at <code>r</code> to <code>A</code> at <code>s</code> along a line of types. For <code>p : A ≡ B</code>, <code>coe 0 1 (k. p k) a</code> transports <code>a</code> to <code>B</code>. It replaces J’s “substitution of equals.”</li>
+<li><strong>Composition</strong>, <code>hcom r s cap [ φ ↦ k. tube ]</code>, fills an open box: given the bottom (<code>cap</code>) and walls (<code>tubes</code>) on faces <code>φ</code>, it produces the lid. Path concatenation, from the primer:</li>
+</ul>
+<div class="snippet-tag">Checked: quoted from <code>antt/docs/primer-cubes.md</code></div>
+
+<pre><code class="language-antt">then {a = a} p q = λ i. hcom 0 1 (p i) [ i = 0 ↦ _. a | i = 1 ↦ k. q k ]
+</code></pre>
+<p>The cap is <code>p</code>, the wall at <code>i = 0</code> is constant <code>a</code>, the wall at <code>i = 1</code> is <code>q</code>, and the lid is <code>p</code> followed by <code>q</code>.</p>
+<p>The theory file: “Every type has coercion and homogeneous composition.”<sup class="footnote-reference" id="fr-c13-kan-1"><a href="#footnote-c13-kan">11</a></sup> That is what makes univalence and HITs compute, and every type former must say what <code>coe</code> and <code>hcom</code> do on it. One subtlety: coercion along a <em>constant</em> line is the identity by computation at a data type like <code>ℕ</code>, “but at a variable <code>A</code> it is not <code>a</code>.”<sup class="footnote-reference" id="fr-c13-constline-1"><a href="#footnote-c13-constline">12</a></sup> In my understanding Cubical Agda is the same: its <code>transportRefl</code> is a lemma.<sup class="footnote-reference" id="fr-c13-transportrefl-1"><a href="#footnote-c13-transportrefl">13</a></sup></p>
+<p><strong>Univalence</strong> comes from <strong>V types</strong>, the Cartesian counterpart of Glue types (Angiuli, Favonia and Harper). From <code>antt/lib/src/Univalence.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>antt/lib/src/Univalence.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub ua : {A B : Type ℓ} → A ≃ B → A ≡ B
+ua {A = A} {B = B} e = λ i. V i A B e
+</code></pre>
+<p>Transporting along <code>ua e</code> applies the equivalence: the library’s <code>ua-β</code> proves <code>transport (ua e) a ≡ e.0 a</code> with a one-line path that is needed only because of the constant-line coercion above.<sup class="footnote-reference" id="fr-c13-uabeta-1"><a href="#footnote-c13-uabeta">14</a></sup></p>
+<p><strong>Higher inductive types.</strong> A <code>data</code> declaration may have constructors whose result is a path. The primer’s smallest example:</p>
+<div class="snippet-tag">Checked: quoted from <code>antt/docs/primer-cubes.md</code></div>
+
+<pre><code class="language-antt">data Ring : Type 0 where
+  here : Ring
+  round : (i : 𝕀) → Ring [ i = 0 ↦ here | i = 1 ↦ here ]
+</code></pre>
+<p>That is the circle. A function out of it must handle the point and every point of the loop, agreeing at the loop’s ends:</p>
+<div class="snippet-tag">Checked: quoted from <code>antt/docs/primer-cubes.md</code></div>
+
+<pre><code class="language-antt">back : Ring → Ring
+back here = here
+back (round i) = sym round i
+</code></pre>
+<p>If the <code>round i</code> clause didn’t equal <code>here</code> at both ends, the checker would refuse it (<code>BoundaryMismatch</code>).<sup class="footnote-reference" id="fr-c13-boundary-1"><a href="#footnote-c13-boundary">15</a></sup> Propositional truncation is declared the same way in AnTT’s prelude (<code>crates/antt-elab/prelude/Prim.antt</code>):</p>
+<div class="snippet-tag">Checked: quoted from <code>antt/crates/antt-elab/prelude/Prim.antt</code></div>
+
+<pre><code class="language-antt">pub data ∥◌∥₁ {ℓ} (A : Type ℓ) : Type ℓ where
+  ∣◌∣₁ : A → ∥ A ∥₁
+  squash₁ : (x y : ∥ A ∥₁) (i : 𝕀) → ∥ A ∥₁ [ i = 0 ↦ x | i = 1 ↦ y ]
+</code></pre>
+<p>Functions out of it must land in a proposition: you may use the fact that something exists, but not depend on which.</p>
+<p><strong>Which HITs.</strong> AnTT’s design note on higher inductive types adopts Cavallo and Harper’s schema, whose faces come from a closed grammar, because “the closed grammar is what CH’s canonicity theorem is proved for.” AnTT does not impose CH’s further “<em>empty or valid</em>” condition, though, and the same note says that CH’s Thm 5.6(2) “would exclude” a closed term AnTT admits (an empty formal composition) “under validity”. So CH’s theorem supports the grammar, not AnTT’s schema as adopted.<sup class="footnote-reference" id="fr-c13-hits-1"><a href="#footnote-c13-hits">16</a></sup></p>
+<p>Cubical Agda’s set truncation takes two <em>paths</em> as constructor arguments, which that schema can’t express. AnTT instead uses the HoTT book’s “hub and spokes”: a <code>hub</code> for every map from the circle into the type, and a <code>spoke</code> from the hub to each point on it. <code>std.Quot</code> defines the set quotient with four constructors (class, path between related classes, hub, spoke), and a library lemma discharges the last two for any eliminator into a set. So a function out of a quotient is its value on representatives plus a proof that related representatives agree: the setoid obligation, asked once, by the checker.</p>
+<p><code>std.Quot</code>’s header calls it “Lean core’s quotient former <code>Quot</code> … rendered as the SET QUOTIENT of antt’s higher-inductive schema,” with “Lean’s axiom <code>Quot.sound</code> as a path constructor.” What Lean assumes, AnTT constructs, and <code>lift f h (mk a) ≡ f a</code> “holds judgmentally.”<sup class="footnote-reference" id="fr-c13-quot-1"><a href="#footnote-c13-quot">17</a></sup></p>
+<h2 id="138-the-bag-line-by-line"><a class="header" href="#138-the-bag-line-by-line">13.8 The Bag, line by line</a></h2>
+<p>AnTT’s README has one example, unordered collections of naturals and a sum over them:<sup class="footnote-reference" id="fr-c13-bag-1"><a href="#footnote-c13-bag">18</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>antt/README.md</code></div>
+
+<pre><code class="language-antt">from std.Nat use add_left_comm, zero, ℕ, ◌+◌
+from std.Path use refl, ◌≡◌
+
+infixr 5 ◌∷◌
+data Bag : Type 0 where
+  [] : Bag
+  ◌∷◌ : ℕ → Bag → Bag
+  -- A path constructor establishing that `Bag` is unordered
+  swap : (x y : ℕ) (xs : Bag) → x ∷ y ∷ xs ≡ y ∷ x ∷ xs
+
+sum : Bag → ℕ
+sum [] = zero
+sum (x ∷ xs) = x + sum xs
+-- Goal               : sum (x ∷ y ∷ xs) ≡ sum (y ∷ x ∷ xs)
+-- Goal (normal form) : x + (y + sum xs) ≡ y + (x + sum xs)
+-- add_left_comm      : (n m k : ℕ) → n + (m + k) ≡ m + (n + k)
+sum (swap x y xs i) = add_left_comm x y (sum xs) i
+
+total : sum (7 ∷ 8 ∷ 9 ∷ []) ≡ 24
+-- `sum` is opaque to the normalizer unless we ask to unfold it
+unfolding sum
+total = refl
+</code></pre>
+<p>Step by step:</p>
+<ol>
+<li><code>Bag</code> is a list plus <code>swap</code>, a <em>path</em> equating bags that differ by exchanging adjacent elements. Every permutation is a sequence of such swaps.</li>
+<li>The first two clauses of <code>sum</code> are the list clauses.</li>
+<li>The third is the price of the path constructor: <code>sum</code> must send <code>swap x y xs</code> to a path between the values at its ends, <code>x + (y + sum xs) ≡ y + (x + sum xs)</code>. <code>add_left_comm</code> is that path, applied at <code>i</code>. A function that tells orderings apart, such as “the first element,” has no such path to give and is refused.</li>
+<li><code>total</code> checks by <code>refl</code>, because <code>sum</code> computes on a closed bag. <code>unfolding sum</code> is needed because definitions are opaque by default (§13.9).</li>
+</ol>
+<p>The README’s footnote: “For simplicity, <code>Bag</code> is not set-truncated here, so it is not quite the type of finite multisets one would expect.”<sup class="footnote-reference" id="fr-c13-bag-note-1"><a href="#footnote-c13-bag-note">19</a></sup> Different sequences of swaps give different paths (swapping twice is a loop that need not be <code>refl</code>), so <code>Bag</code> isn’t a set; the real multiset type would add the hub and spoke.</p>
+<p>What the specification writer gets is <strong>a type that cannot express order-dependent questions</strong>. A list-based spec must prove, function by function, that answers agree on permutations. With <code>Bag</code> that obligation sits in each function’s definition and the checker enforces it.</p>
+<h2 id="139-antts-particular-choices"><a class="header" href="#139-antts-particular-choices">13.9 AnTT’s particular choices</a></h2>
+<p><strong>Predicative, with no <code>Prop</code>.</strong> The overview lists among things “Absent by design”: “<code>Prop</code> and irrelevance … K and UIP, cumulativity, connections and reversal.” A proposition is any type with at most one element up to paths, living in an ordinary universe. In Lean, by contrast, <code>Prop</code> is impredicative and any two proofs of a proposition are definitionally equal (definitional proof irrelevance), a rule of conversion rather than of computation. AnTT keeps one narrow piece of that: “any two elements of a data type with no index and no constructor in its block, such as <code>⊥</code>, are equal by definition, and so are two proofs of <code>¬ A</code>.”<sup class="footnote-reference" id="fr-c13-absent-1"><a href="#footnote-c13-absent">20</a></sup> Dropping K is forced: under univalence the path <code>Bool ≡ Bool</code> given by negation differs from <code>refl</code>, so K would be inconsistent.</p>
+<p><strong>Opt-in classical logic.</strong> <code>crates/antt-elab/prelude/Axiom.antt</code> offers <code>lem</code> and <code>ac</code>, which a project must accept by name:</p>
+<div class="snippet-tag">Checked: abridged from <code>antt/crates/antt-elab/prelude/Axiom.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">Lem = (P : Type ℓ) → IsProp P → Dec P
+Ac = (X : Type ℓ) → IsSet X → (Y : X → Type ℓ') → ((x : X) → IsSet (Y x))
+    → ((x : X) → ∥ Y x ∥₁) → ∥ ((x : X) → Y x) ∥₁
+</code></pre>
+<p>Excluded middle covers only propositions, and choice only families of sets, because: “The forms matter, because univalence holds here. Excluded middle for all types is false (HoTT Book Corollary 3.2.7), and so is choice over a type that is not a set (Lemma 3.8.5).” And: “A closed term that rests on <code>lem</code> or <code>ac</code> may not compute to a value.”<sup class="footnote-reference" id="fr-c13-axiom-file-1"><a href="#footnote-c13-axiom-file">21</a></sup> Canonicity is lost the moment you assume one.</p>
+<p>Rattle exposes the switch per crate (<code>axioms = ["Prim.Axiom.lem", "Prim.Axiom.ac"]</code> in the Bazel rule), and every crate above must list them too.<sup class="footnote-reference" id="fr-c13-guide-1"><a href="#footnote-c13-guide">22</a></sup> Rattle’s threat model says:<sup class="footnote-reference" id="fr-c13-tm-axioms-1"><a href="#footnote-c13-tm-axioms">23</a></sup></p>
+<blockquote>
+<p>We trust that AnTT is consistent with excluded middle and choice. AnTT expects that but hasn’t proved it, and the usual Cartesian cubical model, which it otherwise relies on, refutes excluded middle. An unpublished proof in another model covers an earlier version of its rules, at two universe levels.</p>
+</blockquote>
+<p>It adds: “A function in a spec may no longer be computable. So a claim that something is decidable may say nothing,” and “Our logic, library and compiler use none.” The Mathlib translation is classical; its README says of its axioms, “We expect these to be consistent with AnTT’s rules, but no published result shows it.”<sup class="footnote-reference" id="fr-c13-mathlib-1"><a href="#footnote-c13-mathlib">24</a></sup></p>
+<p><strong>Controlled unfolding.</strong> In Lean and Rocq definitions are transparent by default. AnTT reverses this: “A definition’s clauses are shut to everything, the rest of its own file too.”<sup class="footnote-reference" id="fr-c13-shut-1"><a href="#footnote-c13-shut">25</a></sup> A proof that computes with <code>f</code> says <code>unfolding f</code>, as <code>total</code> did; <code>abbrev</code> marks definitions that always unfold.</p>
+<p>The README credits “the <em>controlled unfolding</em> of Gratzer et al.” (Gratzer, Sterling, Angiuli, Coquand and Birkedal), “not ad hoc like Lean’s <code>@[irreducible]</code>, which is merely an elaborator hint.”<sup class="footnote-reference" id="fr-c13-gratzer-1"><a href="#footnote-c13-gratzer">26</a></sup> In the theory file, a sealed definition is guarded by a <em>conjunction</em> of proposition symbols, constants of the face logic declared for the purpose (symbols may be ordered, so one can imply another). Its body is available only under the hypothesis that the conjunction holds (<code>[ψ] ⊢ out_s(f) = a</code>): unfolding is a logical assumption, not a heuristic.<sup class="footnote-reference" id="fr-c13-sealed-1"><a href="#footnote-c13-sealed">27</a></sup> The engineering reason, from the README: definitions are opaque “so that they are not unexpectedly unfolded in such a way as to inhibit caching.” My interpretation: a proof that can’t see inside <code>f</code> survives changes to <code>f</code>’s body, which makes incremental rechecking of Rattle’s logic (52,000 declarations in an earlier version)<sup class="footnote-reference" id="fr-c13-52k-1"><a href="#footnote-c13-52k">28</a></sup> cheap and sound, and keeps proofs from depending on implementation details.</p>
+<p><strong>Miller patterns.</strong> Inference uses “Miller patterns, by design no guess outside a tactic’s call.”<sup class="footnote-reference" id="fr-c13-miller-1"><a href="#footnote-c13-miller">29</a></sup> Dale Miller’s pattern fragment (1991) is the unification problems <code>?F x₁ … xₙ = t</code> with distinct bound variables <code>xᵢ</code>, which have a unique most general solution when they have any. Outside it, Lean, Agda and Rocq use heuristics; AnTT “never guesses” and instead asks for the argument. The README: AnTT is “designed for large-scale verification projects consisting primarily of agent-authored code,” so “we favor more predictable algorithms at the cost that the user must sometimes provide additional annotations.”<sup class="footnote-reference" id="fr-c13-agents-1"><a href="#footnote-c13-agents">30</a></sup></p>
+<p><strong>Tactics as bidirectional rules.</strong> In Rocq and Lean a proof is often a script acting on a mutable proof state. AnTT has no scripts: “A tactic is a name that <code>Prim</code> exports, and its call is a term.”<sup class="footnote-reference" id="fr-c13-tactic-term-1"><a href="#footnote-c13-tactic-term">31</a></sup> Tactics such as <code>rw</code>, <code>simp</code> and <code>omega</code> “implement checking or synthesis rules in the sense of a bidirectional type checker,” in which each rule either checks a term against a known type or synthesizes one. They “can depend on the expected type and the context, but, importantly, unlike in Lean, there is no mutable goal state.”<sup class="footnote-reference" id="fr-c13-bidir-1"><a href="#footnote-c13-bidir">32</a></sup> In my reading this is Agda’s terms-with-holes style plus automation under the same discipline, so a proof is a value you can cache and recheck without replaying a script.</p>
+<p><strong>A small kernel.</strong> Unlike Cubical Agda, AnTT has “a minimal kernel that rechecks each term produced by its elaborator,” with “eliminators alone and no metavariables.”<sup class="footnote-reference" id="fr-c13-kernel-1"><a href="#footnote-c13-kernel">33</a></sup> Chapter 14 covers it.</p>
+<h2 id="1310-what-rattles-specifications-actually-use"><a class="header" href="#1310-what-rattles-specifications-actually-use">13.10 What Rattle’s specifications actually use</a></h2>
+<p>The obvious story is that Rattle chose a cubical proof language so its specifications could use quotients and HITs: a multiset of pending requests, a map whose insertion order doesn’t matter. It’s a natural guess,<sup class="footnote-reference" id="fr-c13-guess-1"><a href="#footnote-c13-guess">34</a></sup> so it’s worth checking.</p>
+<p>I searched Rattle’s standard library (its code, specs and proofs; 3,420 <code>.rt</code> and <code>.antt</code> files) and its logic (MIR semantics and the program logic; 2,021 <code>.antt</code> files) for the cubical vocabulary, at commit 3237c1496. The table counts files containing each pattern. Where a count that follows symbolic links differs, it is in parentheses.<sup class="footnote-reference" id="fr-c13-method-1"><a href="#footnote-c13-method">35</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>pattern</th><th>meaning</th><th><code>library/</code></th><th><code>logic/</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>𝕀</code></td><td>interval written out, as in a path constructor’s declaration</td><td>0</td><td>0</td></tr>
+<tr><td><code>hcom</code></td><td>explicit composition</td><td>0</td><td>0</td></tr>
+<tr><td><code>coe</code></td><td>explicit coercion</td><td>1</td><td>0</td></tr>
+<tr><td><code>std.Univalence</code></td><td><code>ua</code></td><td>0</td><td>2</td></tr>
+<tr><td><code>std.Quot</code></td><td>set quotients</td><td>0</td><td>2</td></tr>
+<tr><td><code>∥₁</code></td><td>propositional truncation</td><td>4</td><td>39 (43)</td></tr>
+<tr><td><code>∥₂</code></td><td>set truncation</td><td>0</td><td>2</td></tr>
+<tr><td><code>fun_ext</code></td><td>function extensionality</td><td>5</td><td>16</td></tr>
+<tr><td><code>λ i( j)?\.</code></td><td>a path built by hand</td><td>372 (375)</td><td>570 (579)</td></tr>
+<tr><td><code>≡</code></td><td>any equation</td><td>2,096 (2,274)</td><td>1,302 (1,327)</td></tr>
+<tr><td><code>Prim.Axiom</code></td><td>classical axioms</td><td>0</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>The <code>λ i</code> row counts <code>.antt</code> files only and may include a few non-path λs that bind a variable <code>i</code>. Read the large numbers as approximate; the conclusions below don’t depend on them.<sup class="footnote-reference" id="fr-c13-approx-1"><a href="#footnote-c13-approx">36</a></sup></p>
+<p>What this shows:</p>
+<ul>
+<li><strong>No Rattle library or logic file declares a higher inductive type.</strong> No file in either tree writes <code>𝕀</code>, which a path constructor’s declaration needs in its long form, and no file imports the circle or the hub-and-spoke construction (<code>std.Circle</code>, <code>std.HubSpoke</code>). A path constructor can also be written with <code>≡</code>, as <code>swap</code> was, so this check is not airtight.<sup class="footnote-reference" id="fr-c13-scan-1"><a href="#footnote-c13-scan">37</a></sup> Explicit <code>hcom</code> doesn’t appear, and explicit <code>coe</code> appears once in the library, in a lemma about memory.<sup class="footnote-reference" id="fr-c13-rooms-1"><a href="#footnote-c13-rooms">38</a></sup></li>
+<li><strong>Equality is paths everywhere,</strong> and building paths by hand (<code>λ i. …</code>) is routine: several hundred files do it. Every contract that says <code>x ≡ y</code> is stating a path type, and every proof of one is a cubical term, even when it doesn’t look like one.</li>
+<li><strong>Function extensionality is used as an ordinary lemma,</strong> in 21 files. In Lean or Rocq each use would rest on an axiom. Here it doesn’t.</li>
+<li><strong>Propositional truncation does real work in the logic’s statements.</strong> For example, the logic states guarantees in the form <code>∥ claim.always (calls_in trace) ∥₁</code> and <code>∥ Allowed (abort user_abort) ∥₁</code>.<sup class="footnote-reference" id="fr-c13-guarantee-1"><a href="#footnote-c13-guarantee">39</a></sup> My reading: there merely exists a reason this holds, without exposing which. Set truncation appears in the separation logic’s model.<sup class="footnote-reference" id="fr-c13-sep-1"><a href="#footnote-c13-sep">40</a></sup></li>
+<li><strong>Quotients enter indirectly, through numbers.</strong> The float semantics works over the rationals <code>ℚ</code>, which AnTT’s library defines as a set quotient, <code>ℚ = Quot Same</code>.<sup class="footnote-reference" id="fr-c13-floats-1"><a href="#footnote-c13-floats">41</a></sup> The float code uses <code>lift</code> to define rounding on <code>ℚ</code>, so it has to prove that rounding respects equality of fractions.</li>
+<li><strong>Univalence appears in two files of the logic.</strong> One is <code>logic/types/src/SameName.antt</code>, which proves that names of the ownership logic are equal by building paths that include <code>ua</code> for their type-valued fields. The other is a three-line demonstration, <code>logic/contracts/universes/src/Payloads.antt</code>, headed “Why a name can’t simply hold a type and a value of it: under univalence the value is lost.” It proves that the pairs <code>(Bool, true)</code> and <code>(Bool, false)</code> are <em>equal</em> as elements of <code>(A : Type 0) × A</code>, by transporting along negation. In my reading this is a design note written as a theorem: a fact of HoTT that shaped how Rattle’s logic represents names.</li>
+<li><strong>No classical axioms anywhere,</strong> consistent with the threat model’s “Our logic, library and compiler use none.”</li>
+</ul>
+<p>Unordered collections in the standard library are <em>not</em> specified as HITs. <code>library/std/specs/Collections/Hashed.antt</code> defines <code>Map K V = List (K × V)</code>, and the hash-table specs talk about orderings with an explicit permutation relation (<code>Permᴰ</code>, as in <code>InAnyOrder</code> of <code>Hashed/Visiting.antt</code>).<sup class="footnote-reference" id="fr-c13-hashed-1"><a href="#footnote-c13-hashed">42</a></sup> That’s the setoid style of §13.4, used deliberately.</p>
+<p>So, an honest summary. My interpretation: Rattle’s specs gain from cubical type theory mostly in the <em>background</em>. Function extensionality and quotients are theorems and constructors rather than axioms, so Rattle’s verdicts can be axiom-free while still using them. Truncation gives a clean way to state “there exists” without committing to a witness. Equality on functions, records and rationals behaves as a mathematician expects. Higher inductive types as a specification idiom, in the style of the <code>Bag</code>, are available but are not used by the Rattle library or logic today. Rattle’s docs don’t say why. A plausible reason, which I can’t confirm from the repository, is that a list with a permutation relation is easier for proof automation (<code>omega</code>, <code>grind</code>, <code>simp</code>) to work with than a type whose functions must each supply a path case, and that the hash-table implementation is, after all, a sequence of buckets in some order.</p>
+<h2 id="1311-summary"><a class="header" href="#1311-summary">13.11 Summary</a></h2>
+<ul>
+<li>Under Curry–Howard, propositions are types and proofs are programs. Martin-Löf’s predicative type theory added Π, Σ, universes and an identity type with J. Rocq (impredicative <code>Prop</code>, tactics), Agda (predicative, terms and pattern matching) and Lean (impredicative <code>Prop</code>, automation, Mathlib) are its main descendants.</li>
+<li>Intensional equality keeps type checking decidable but fails function extensionality and quotients, leading to axioms that block computation or to setoid-style bookkeeping. Hofmann and Streicher’s groupoid model showed that proofs of equality need not be unique.</li>
+<li>Homotopy type theory reads types as spaces and equalities as paths, adds univalence (equivalent types are equal) and higher inductive types, and was collected in the 2013 HoTT book. Its key principles were at first axioms that don’t compute.</li>
+<li>Cubical type theory makes paths into functions from an interval and gives every type coercion and composition. CCHM (with connections, Cubical Agda) and Cartesian cubical type theory (diagonals and no connections; ABCFHL, redtt, cooltt) make univalence and HITs compute.</li>
+<li>AnTT implements predicative Cartesian cubical type theory after Sterling’s thesis, with extension types, V types for univalence, and Cavallo and Harper’s HIT schema. It has no <code>Prop</code>, K or UIP. Its classical axioms are opt-in and limited to propositions and sets, and AnTT’s consistency with them is “expected,” not proved (an unpublished proof covers an earlier version of the rules at two universe levels). Definitions are opaque by default (controlled unfolding), inference only solves Miller patterns, and tactics are terms with no proof state.</li>
+<li>The <code>Bag</code> example shows what a HIT gives a specification writer: a type that can’t express order-dependent questions, with the “respects the equivalence” obligation enforced by the checker.</li>
+<li>In practice Rattle’s library and logic use paths, function extensionality, truncation and quotients of numbers, all without axioms, and univalence in two places, but declare no HITs of their own. Unordered collections are lists with permutation relations.</li>
+</ul>
+<h2 id="1312-exercises"><a class="header" href="#1312-exercises">13.12 Exercises</a></h2>
+<ol>
+<li>
+<p><strong>The first element of a bag.</strong> Suppose you try to define <code>first : Bag → ℕ</code> on §13.8’s <code>Bag</code>, returning <code>0</code> for <code>[]</code> and <code>x</code> for <code>x ∷ xs</code>. Write down the clause the checker then demands for <code>swap x y xs i</code>: what must its value be at <code>i = 0</code> and at <code>i = 1</code>? Explain why no term fits for arbitrary <code>x</code> and <code>y</code>, and compare with <code>sum</code>, where <code>add_left_comm</code> fills the gap.
+<em>Hint:</em> compute <code>first (x ∷ y ∷ xs)</code> and <code>first (y ∷ x ∷ xs)</code>.</p>
+</li>
+<li>
+<p><strong>Funext by hand.</strong> Take <code>f x = x + 0</code> and <code>g x = 0 + x</code> from §13.4, and suppose <code>h : (x : ℕ) → f x ≡ g x</code> was proved by induction. Using the definition of <code>fun_ext</code> in §13.7, say what the term <code>fun_ext h</code> is at <code>i = 0</code>, at <code>i = 1</code>, and at a variable <code>i</code>. Then explain in two or three sentences why this term can compute, while a postulated funext axiom applied to the same <code>h</code> cannot.</p>
+</li>
+<li>
+<p><strong>The value is lost.</strong> Read <code>rattle/logic/contracts/universes/src/Payloads.antt</code> (it is short). Its theorem <code>value_is_lost</code> is a path built from two components. What does the first component, <code>ua not_equiv i</code>, give at <code>i = 0</code> and <code>i = 1</code>? Why does a path between <code>(Bool, true)</code> and <code>(Bool, false)</code> mean that a pair <code>(A : Type 0) × A</code> can’t be used to record “a type and a particular value of it”? What would go wrong if Rattle’s logic stored names that way?
+<em>Hint:</em> <code>not_equiv</code> is negation, seen as an equivalence <code>Bool ≃ Bool</code>.</p>
+</li>
+<li>
+<p><strong>Lists up to order.</strong> Read the definition of <code>InAnyOrder</code> in <code>rattle/library/std/specs/Collections/Hashed/Visiting.antt</code>, and the comment above <code>Map</code> in <code>Hashed.antt</code>. Explain how <code>InAnyOrder</code> lets a spec say “in some order” without fixing one. Then sketch what would change if <code>Map K V</code> were a higher inductive type like <code>Bag</code>: which obligation moves out of the specs, and what would every function that consumes a map have to supply?</p>
+</li>
+<li>
+<p><strong>Repeat one row of the survey.</strong> In a checkout of Rattle’s repository, count the files under <code>rattle/logic</code> that contain <code>∥₁</code>, once without following symbolic links and once following them, and compare with §13.10’s table. Open one of the files you find, and say in a sentence what is being truncated and what a reader of that statement can and cannot learn from it.
+<em>Hint:</em> <code>grep -rl</code> and <code>grep -Rl</code> differ only in whether they follow symbolic links. Small differences from the table are expected.</p>
+</li>
+</ol>
+<h2 id="further-reading-for-chapter-13"><a class="header" href="#further-reading-for-chapter-13">Further reading for Chapter 13</a></h2>
+<ul>
+<li>W. A. Howard, “The formulae-as-types notion of construction,” in <em>To H. B. Curry: Essays on Combinatory Logic, Lambda Calculus and Formalism</em>, 1980 (manuscript 1969).</li>
+<li>P. Martin-Löf, <em>Intuitionistic Type Theory</em> (notes by G. Sambin), Bibliopolis, 1984.</li>
+<li>T. Coquand and G. Huet, “The Calculus of Constructions,” <em>Information and Computation</em> 76, 1988.</li>
+<li>U. Norell, <em>Towards a practical programming language based on dependent type theory</em>, PhD thesis, Chalmers, 2007.</li>
+<li>L. de Moura et al., “The Lean Theorem Prover (system description),” CADE 2015; and “The Lean 4 Theorem Prover and Programming Language,” CADE 2021.</li>
+<li>M. Hofmann and T. Streicher, “The groupoid interpretation of type theory,” in <em>Twenty-Five Years of Constructive Type Theory</em>, 1998.</li>
+<li>T. Altenkirch, C. McBride and W. Swierstra, “Observational equality, now!,” PLPV 2007.</li>
+<li>S. Awodey and M. Warren, “Homotopy theoretic models of identity types,” <em>Math. Proc. Cambridge Phil. Soc.</em>, 2009.</li>
+<li>The Univalent Foundations Program, <em>Homotopy Type Theory: Univalent Foundations of Mathematics</em>, Institute for Advanced Study, 2013.</li>
+<li>M. Bezem, T. Coquand and S. Huber, “A model of type theory in cubical sets,” TYPES 2013 (LIPIcs, 2014).</li>
+<li>C. Cohen, T. Coquand, S. Huber and A. Mörtberg, “Cubical Type Theory: a constructive interpretation of the univalence axiom,” TYPES 2015 (LIPIcs, 2018).</li>
+<li>T. Coquand, S. Huber and A. Mörtberg, “On Higher Inductive Types in Cubical Type Theory,” LICS 2018.</li>
+<li>A. Vezzosi, A. Mörtberg and A. Abel, “Cubical Agda: A Dependently Typed Programming Language with Univalence and Higher Inductive Types,” ICFP 2019.</li>
+<li>C. Angiuli, Favonia and R. Harper, “Cartesian Cubical Computational Type Theory,” CSL 2018.</li>
+<li>C. Angiuli, G. Brunerie, T. Coquand, Favonia, R. Harper and D. R. Licata, “Syntax and models of Cartesian cubical type theory,” <em>MSCS</em>, 2021.</li>
+<li>E. Cavallo and R. Harper, “Higher inductive types in cubical computational type theory,” POPL 2019; and <em>Computational Higher Type Theory IV: Inductive Types</em>, arXiv 1801.01568.</li>
+<li>J. Sterling and C. Angiuli, “Normalization for Cubical Type Theory,” LICS 2021; J. Sterling, <em>First Steps in Synthetic Tait Computability</em>, PhD thesis, CMU, 2021.</li>
+<li>E. Riehl and M. Shulman, “A type theory for synthetic ∞-categories,” <em>Higher Structures</em>, 2017.</li>
+<li>D. Gratzer, J. Sterling, C. Angiuli, T. Coquand and L. Birkedal, “Controlling unfolding in type theory,” <em>MSCS</em>, 2025.</li>
+<li>D. Miller, “A logic programming language with lambda-abstraction, function variables, and simple unification,” <em>J. Logic and Computation</em>, 1991.</li>
+<li>G. Gilbert, J. Cockx, M. Sozeau and N. Tabareau, “Definitional Proof-Irrelevance without K,” POPL 2019.</li>
+<li>Implementations: cubicaltt, Cubical Agda and its <code>cubical</code> library, redtt, cooltt, cctt.</li>
+<li>AnTT sources: <code>antt/README.md</code> (features, the <code>Bag</code> example and its footnote, trusted base); <code>antt/docs/overview.md</code> (“What AnTT has”, “Absent by design”); <code>antt/docs/primer.md</code> (§1, §4.3, §4.8, §4.11, §5); <code>antt/docs/primer-cubes.md</code>; <code>antt/docs/primer-language.md</code> (§4.3, §4.8); <code>antt/docs/primer-tactics.md</code> (head); <code>antt/docs/kernel/theory.md</code> (§0, §3, rows C9–C10); <code>antt/docs/kernel/hits.md</code>; <code>antt/docs/kernel/extension-types.md</code> (§0); <code>antt/docs/sources.md</code>; <code>antt/mathlib/README.md</code>; <code>antt/crates/antt-elab/prelude/Prim.antt</code> and <code>Axiom.antt</code>; <code>antt/lib/src/Path.antt</code>, <code>Univalence.antt</code>, <code>Quot.antt</code>; <code>antt/lib/native/src/Rat/Defs.antt</code>.</li>
+<li>Rattle sources: <code>README.md</code>; <code>rattle/README.md</code>; <code>rattle/docs/GUIDE.md</code> and <code>REFERENCE.md</code> (“Axioms”); <code>rattle/docs/THREAT_MODEL.md</code> and <code>THREAT_MODEL_DETAILS.md</code> (“With axioms in proofs”); <code>rattle/logic/contracts/universes/src/Payloads.antt</code>; <code>rattle/logic/types/src/SameName.antt</code>; <code>rattle/logic/floats/src/Value.antt</code>; <code>rattle/logic/guarantees/src/Guarantee.antt</code> and <code>Limit.antt</code>; <code>rattle/logic/sep/src/Proofs/Model.antt</code>; <code>rattle/library/std/specs/Collections/Hashed.antt</code> and <code>Hashed/Visiting.antt</code>; <code>rattle/library/core/specs/Lemmas/Unsafe/Memory/Rooms.antt</code>.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-c13-readme">
+<p><code>README.md</code> (the repository’s top-level README), line 26 onward. The accessor is from <code>rattle/tests/programs/vec/vec/src/lib.rt</code>, which the README links. <a href="#fr-c13-readme-1">↩</a></p>
+</li>
+<li id="footnote-c13-antt-dir">
+<p><code>README.md</code>:26. AnTT lives in the repository’s <code>antt/</code> folder. Rattle’s MIR semantics and program logic are in <code>rattle/logic/</code>. <a href="#fr-c13-antt-dir-1">↩</a></p>
+</li>
+<li id="footnote-c13-antt-readme">
+<p><code>antt/README.md</code>:7. <a href="#fr-c13-antt-readme-1">↩</a></p>
+</li>
+<li id="footnote-c13-inspired">
+<p><code>antt/README.md</code>:7; <code>antt/docs/overview.md</code>:9; <code>README.md</code>:102. <a href="#fr-c13-inspired-1">↩</a></p>
+</li>
+<li id="footnote-c13-port">
+<p><code>antt/port/cubical/</code>. <a href="#fr-c13-port-1">↩</a></p>
+</li>
+<li id="footnote-c13-theory-title">
+<p><code>antt/docs/kernel/theory.md</code>:1. <a href="#fr-c13-theory-title-1">↩</a></p>
+</li>
+<li id="footnote-c13-outside">
+<p>The dropped validity condition is in <code>antt/docs/kernel/hits.md</code>:7 (CH’s Def. 3.2(d), “empty or valid”, “is not imposed”). The quotation is from the “Against” paragraph of <code>antt/docs/overview.md</code>:89. Rattle’s docs give no reason for choosing Cartesian over CCHM; the three reasons offered here are the author’s interpretation. <a href="#fr-c13-outside-1">↩</a></p>
+</li>
+<li id="footnote-c13-primers">
+<p><code>antt/docs/primer.md</code> and <code>antt/docs/primer-cubes.md</code>, and <code>antt/lib/src/</code>. <a href="#fr-c13-primers-1">↩</a></p>
+</li>
+<li id="footnote-c13-primer-eq">
+<p><code>antt/docs/primer.md</code>:53. <a href="#fr-c13-primer-eq-1">↩</a></p>
+</li>
+<li id="footnote-c13-ext">
+<p><code>antt/docs/kernel/extension-types.md</code>, the decision at line 3 and “Sources” at line 5. <a href="#fr-c13-ext-1">↩</a></p>
+</li>
+<li id="footnote-c13-kan">
+<p><code>antt/docs/kernel/theory.md</code>:20. <a href="#fr-c13-kan-1">↩</a></p>
+</li>
+<li id="footnote-c13-constline">
+<p><code>antt/docs/primer-cubes.md</code>:63. <a href="#fr-c13-constline-1">↩</a></p>
+</li>
+<li id="footnote-c13-transportrefl">
+<p>This comparison is from the author’s knowledge of Cubical Agda’s <code>cubical</code> library, not from Rattle’s or AnTT’s docs. <a href="#fr-c13-transportrefl-1">↩</a></p>
+</li>
+<li id="footnote-c13-uabeta">
+<p>In <code>antt/lib/src/Univalence.antt</code> the proof of <code>ua-β</code> is <code>λ j. coe j 1 (_. B) (e.0 a)</code>, which is the filler of that constant-line coercion. <a href="#fr-c13-uabeta-1">↩</a></p>
+</li>
+<li id="footnote-c13-boundary">
+<p><code>antt/docs/primer-cubes.md</code>:78. <a href="#fr-c13-boundary-1">↩</a></p>
+</li>
+<li id="footnote-c13-hits">
+<p><code>antt/docs/kernel/hits.md</code>:7 (the closed grammar and the condition not imposed) and :34 (Thm 5.6(2)). <a href="#fr-c13-hits-1">↩</a></p>
+</li>
+<li id="footnote-c13-quot">
+<p>The header comment of <code>antt/lib/src/Quot.antt</code>, lines 10–27. <a href="#fr-c13-quot-1">↩</a></p>
+</li>
+<li id="footnote-c13-bag">
+<p><code>antt/README.md</code>, from line 35. <a href="#fr-c13-bag-1">↩</a></p>
+</li>
+<li id="footnote-c13-bag-note">
+<p><code>antt/README.md</code>:85, footnote 3. <a href="#fr-c13-bag-note-1">↩</a></p>
+</li>
+<li id="footnote-c13-absent">
+<p><code>antt/docs/overview.md</code>:37. <code>antt/docs/sources.md</code>:35 credits this rule to Gilbert, Cockx, Sozeau and Tabareau, POPL 2019. <a href="#fr-c13-absent-1">↩</a></p>
+</li>
+<li id="footnote-c13-axiom-file">
+<p>Comments in <code>antt/crates/antt-elab/prelude/Axiom.antt</code>, lines 10–12. <a href="#fr-c13-axiom-file-1">↩</a></p>
+</li>
+<li id="footnote-c13-guide">
+<p><code>rattle/docs/GUIDE.md</code>:190 for the Bazel rule; <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>:83 for the requirement on every crate above. <a href="#fr-c13-guide-1">↩</a></p>
+</li>
+<li id="footnote-c13-tm-axioms">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>:86. The two quotations that follow are from lines 87 and 83. <a href="#fr-c13-tm-axioms-1">↩</a></p>
+</li>
+<li id="footnote-c13-mathlib">
+<p><code>antt/mathlib/README.md</code>:32. <a href="#fr-c13-mathlib-1">↩</a></p>
+</li>
+<li id="footnote-c13-shut">
+<p><code>antt/docs/primer.md</code>:903 (§4.11); the same sentence is in <code>antt/docs/primer-language.md</code>:771. <a href="#fr-c13-shut-1">↩</a></p>
+</li>
+<li id="footnote-c13-gratzer">
+<p><code>antt/README.md</code>:13. The full author list is from <code>antt/docs/kernel/theory.md</code>, row C9. <a href="#fr-c13-gratzer-1">↩</a></p>
+</li>
+<li id="footnote-c13-sealed">
+<p><code>antt/docs/kernel/theory.md</code>, rows Δ6 (line 266), Δ7 (line 267), C9 and C10 (lines 97–98), and “Unsealing” (line 269). That every unfoldable definition is guarded this way is the author’s reading of those rows. <a href="#fr-c13-sealed-1">↩</a></p>
+</li>
+<li id="footnote-c13-52k">
+<p><code>antt/docs/overview.md</code>:15, which says the figure is from “an earlier, unpublished version.” <a href="#fr-c13-52k-1">↩</a></p>
+</li>
+<li id="footnote-c13-miller">
+<p><code>antt/docs/overview.md</code>:25. “Never guesses” is from <code>antt/docs/primer.md</code>:418. <a href="#fr-c13-miller-1">↩</a></p>
+</li>
+<li id="footnote-c13-agents">
+<p><code>antt/README.md</code>:9. <a href="#fr-c13-agents-1">↩</a></p>
+</li>
+<li id="footnote-c13-tactic-term">
+<p><code>antt/docs/primer-tactics.md</code>:5. <a href="#fr-c13-tactic-term-1">↩</a></p>
+</li>
+<li id="footnote-c13-bidir">
+<p><code>antt/README.md</code>:13. <a href="#fr-c13-bidir-1">↩</a></p>
+</li>
+<li id="footnote-c13-kernel">
+<p><code>antt/README.md</code>:15; <code>antt/docs/overview.md</code>:11. <a href="#fr-c13-kernel-1">↩</a></p>
+</li>
+<li id="footnote-c13-guess">
+<p>Earlier informal write-ups about Rattle suggested this reading, as an interpretation. <a href="#fr-c13-guess-1">↩</a></p>
+</li>
+<li id="footnote-c13-method">
+<p>The trees searched were <code>rattle/library</code> and <code>rattle/logic</code>. Of the library’s 3,420 files, 253 are symbolic links, mostly into <code>library/third_party/</code>. Each count is <code>grep -rlE PATTERN DIR --include='*.antt' --include='*.rt' | wc -l</code>. <code>grep -r</code> does not follow symbolic links; the parenthesized counts are from <code>grep -R</code>, which does. <a href="#fr-c13-method-1">↩</a></p>
+</li>
+<li id="footnote-c13-approx">
+<p>An independent re-run got slightly different <code>≡</code> counts, 2,097 and 1,304. <a href="#fr-c13-approx-1">↩</a></p>
+</li>
+<li id="footnote-c13-scan">
+<p>A rough scripted scan for constructors whose result type is an equation found only ordinary constructors that take equations as arguments, in the cases inspected. <code>rattle/compiler/</code> and <code>rattle/tests/</code> were not scanned. <a href="#fr-c13-scan-1">↩</a></p>
+</li>
+<li id="footnote-c13-rooms">
+<p><code>rattle/library/core/specs/Lemmas/Unsafe/Memory/Rooms.antt</code>. <a href="#fr-c13-rooms-1">↩</a></p>
+</li>
+<li id="footnote-c13-guarantee">
+<p><code>rattle/logic/guarantees/src/Guarantee.antt</code> (for example lines 122 and 125) and <code>Limit.antt</code>. <a href="#fr-c13-guarantee-1">↩</a></p>
+</li>
+<li id="footnote-c13-sep">
+<p><code>rattle/logic/sep/src/Proofs/Model.antt</code> and <code>Units.antt</code>. <a href="#fr-c13-sep-1">↩</a></p>
+</li>
+<li id="footnote-c13-floats">
+<p>The float semantics is in <code>rattle/logic/floats/src/Value.antt</code> and <code>Rounds.antt</code>. The definition of <code>ℚ</code> is <code>antt/lib/native/src/Rat/Defs.antt</code>:18. <a href="#fr-c13-floats-1">↩</a></p>
+</li>
+<li id="footnote-c13-hashed">
+<p><code>rattle/library/std/specs/Collections/Hashed.antt</code>:21 for <code>Map</code>; <code>Hashed/Visiting.antt</code>:49–52 for <code>InAnyOrder</code>. Not every collection spec was checked. <a href="#fr-c13-hashed-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch12.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch14.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch12.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch14.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

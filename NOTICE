@@ -1,0 +1,26 @@
+Proofs All the Way Down: The Ideas Inside the Rattle Compiler
+Copyright (c) 2026 Justin Leitgeb
+
+Licensing
+
+- The book's text (src/, apart from the excerpts described below) is licensed under the
+  Creative Commons Attribution 4.0 International License (CC BY 4.0); see LICENSE-TEXT or
+  https://creativecommons.org/licenses/by/4.0/.
+- Code is licensed under the MIT License; see LICENSE. That covers the tooling (tools/,
+  book.toml, theme/, .github/) and the original code examples in the book, that is, code
+  blocks that are not marked as quoted from Rattle.
+
+Rattle excerpts
+
+The book quotes documentation and source code from Rattle
+(https://github.com/anthropics/rattle), which is licensed under the Apache License,
+Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Those excerpts remain under the
+Apache License 2.0 and are not relicensed by either license above. Quoted code blocks are
+labeled with the file they come from, and quoted prose is attributed to its file in the
+surrounding text or the chapter's notes.
+
+Rattle and AnTT are projects of Anthropic. This book is an independent work and is not
+affiliated with or endorsed by Anthropic.
+
+Short quotations from published papers and other third-party works are included for
+commentary and criticism and remain the property of their respective authors.

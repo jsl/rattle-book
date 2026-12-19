@@ -1,0 +1,438 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Review: Chapters 13 and 14 - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="adversarial-review-chapters-13-and-14"><a class="header" href="#adversarial-review-chapters-13-and-14">Adversarial review: Chapters 13 and 14</a></h1>
+<p>Reviewer’s method: I read both chapters and their claims files. I checked every quotation from <code>antt/docs/overview.md</code>, <code>antt/README.md</code>, <code>what-accepted-says.md</code>, <code>core-checker.md</code>, <code>kernel/proved.md</code>, <code>kernel/theory.md</code>, <code>kernel/hits.md</code>, the primers, <code>lib/</code>, the prelude, <code>rattle/docs/THREAT_MODEL*.md</code> and <code>rattle/bootstrap/recheck/README.md</code> against Rattle’s repository (github.com/anthropics/rattle), and checked the overview-derived quotes mechanically (whitespace and <code>**</code> normalized). I re-ran the §13.10 greps myself and ran a scripted scan for higher inductive types (tested on <code>antt/lib</code>, where it finds the known ones, including <code>≡</code>-form path constructors such as <code>SetTrunc.spoke</code>). I checked one citation on the web (Gratzer et al.).</p>
+<p><strong>What checks out character for character.</strong> The 591 headline sentence. The whole wrong-yes table (31/8/0; 84/21/“1, as terms that differ and convert”; 167/65/“2 in audits, 1 in everyday use”; 148/78/“1 in an audit”; 161/82/0). The breakdown 4/1/5/21. “17, 25, 200 and 349” (the sum is 591). 17,238, 8,233 and 410,123, dated 2026-12-16. The planted-fault figures 1,553/1,537 and 7,081/4,710, and 112/41/25. The estimates “150 to 200 … 60 to 600”. The “Against” paragraph (identical to <code>overview.md:89</code>). The old-kernel sentence. Lean’s “8”, “25 other checkers, 14 through Mathlib, two with proofs”, Agda’s “21”, Verus’s “at least 97”. Both kernels “<strong>only days old</strong>”. The bold verdict-of-record sentence. The <code>proved.md</code> theorem bullets and its “What is not” quotes. The 35 min / 16 cores / 33 GB / 41 GB figures. <code>Claim {0, 0}</code>. “That doesn’t cover stages 2 to 5”. The <code>fun_ext</code>, <code>ua</code>, <code>Ring</code>, <code>∥◌∥₁</code>, <code>Bag</code>, <code>Lem</code>/<code>Ac</code> code blocks. The <code>Payloads.antt</code> header. The <code>Guarantee.antt</code> <code>refl</code> claim. The Gratzer et al. citation: MSCS 35, e38, 2025, DOI 10.1017/S0960129525100327 (<a href="https://www.cambridge.org/core/journals/mathematical-structures-in-computer-science/article/controlling-unfolding-in-type-theory/A2865261D18E29153AB7B0F2E89BA8C8">Cambridge</a>, <a href="https://arxiv.org/abs/2210.05420v2">arXiv 2210.05420</a>).</p>
+<hr>
+<h2 id="chapter-13-dependent-types-and-the-cubical-turn"><a class="header" href="#chapter-13-dependent-types-and-the-cubical-turn">Chapter 13: Dependent types and the cubical turn</a></h2>
+<h3 id="findings"><a class="header" href="#findings">Findings</a></h3>
+<p><strong>13-1. major. §13.6, “Cavallo and Harper’s HIT schema has a canonicity theorem for exactly the grammar AnTT adopts (§13.7).”</strong></p>
+<ul>
+<li><em>Problem:</em> Overclaim. AnTT adopts CH’s <em>closed boundary grammar</em>, but it explicitly does <strong>not</strong> impose CH’s validity condition, and CH’s canonicity result depends on that condition. So CH’s theorem does not cover AnTT’s schema as adopted. The overview’s “Against” paragraph also puts the canonicity of the V and composite-type rules, and “the combination of the parts”, outside every published theorem. (<code>hits.md</code> does say that “the closed grammar is what CH’s canonicity theorem is proved for”. That supports the grammar, not the whole schema.)</li>
+<li><em>Evidence:</em> <code>antt/docs/kernel/hits.md:7</code> (“their <em>empty or valid</em> condition, Def. 3.2(d), is not imposed”); <code>hits.md:34</code> (“there being no validity requirement on composition tubes … CH’s Thm 5.6(2) would exclude the last under validity”); <code>antt/docs/overview.md:89</code>; <code>antt/docs/soundness-ledger.md:45</code>.</li>
+<li><em>Fix:</em> “…Cavallo and Harper’s HIT schema, whose closed boundary grammar is the one their canonicity theorem is proved for (AnTT drops their validity condition on compositions, so the theorem does not cover AnTT’s schema as a whole)…”</li>
+</ul>
+<p><strong>13-2. minor. §13.9, “A closed term that rests on <code>lem</code> or <code>ac</code> may not compute to a value.’ Canonicity is given back the moment you assume one.”</strong></p>
+<ul>
+<li><em>Problem:</em> “Given back” reads as “restored”. The intended meaning is the opposite: canonicity is <em>given up</em>.</li>
+<li><em>Evidence:</em> <code>antt/crates/antt-elab/prelude/Axiom.antt:11-12</code>.</li>
+<li><em>Fix:</em> “Canonicity is lost the moment you assume one.”</li>
+</ul>
+<p><strong>13-3. minor. §13.9, the quotation from <code>THREAT_MODEL_DETAILS.md</code> on consistency with LEM and AC.</strong></p>
+<ul>
+<li><em>Problem:</em> The quote stops before the bullet’s last sentence: “An unpublished proof in another model covers an earlier version of its rules, at two universe levels.” Without it, the text and the §13.11 summary (“‘expected,’ not proved”) omit partial evidence that the source itself gives.</li>
+<li><em>Evidence:</em> <code>rattle/docs/THREAT_MODEL_DETAILS.md:86</code>.</li>
+<li><em>Fix:</em> Add the sentence, or add “(the threat model mentions an unpublished proof, in another model, for an earlier version of the rules at two universe levels)”.</li>
+</ul>
+<p><strong>13-4. minor. §13.9, controlled unfolding: “each definition that can unfold gets a <em>proposition symbol</em> in the language of faces, and its body is visible only under the hypothesis that the symbol holds”.</strong></p>
+<ul>
+<li><em>Problem:</em> Imprecise. In <code>theory.md</code>, symbols come from <em>symbol declarations</em> (Δ7, which can be ordered by C10), and a <em>sealed constant</em> (Δ6) is guarded by ψ, a <strong>conjunction</strong> of symbols. It is not one symbol per definition. Its body is available as <code>[ψ] ⊢ out_s(f) = a</code>. (The claims file, R9, already flags this as the writer’s reading.)</li>
+<li><em>Evidence:</em> <code>antt/docs/kernel/theory.md:97-98</code> (C9, C10) and <code>:266-267</code> (Δ6, Δ7).</li>
+<li><em>Fix:</em> “…a sealed definition’s body is guarded by a conjunction of <em>proposition symbols</em>, constants of the face logic declared for the purpose, and is visible only under the hypothesis that they hold…”</li>
+</ul>
+<p><strong>13-5. minor. §13.6, “gave the interval only <code>0</code>, <code>1</code> and variables … but allowed <em>diagonals</em> <code>i = j</code>, and compensated with a stronger composition”.</strong></p>
+<ul>
+<li><em>Problem:</em> Loose. What Cartesian theories need in exchange for dropping connections and reversal is Kan operations (<code>coe</code>, <code>hcom</code>) <strong>from any dimension r to any s</strong>, including variables, rather than only 0→1. The diagonal <code>i = j</code> is a cofibration (a face), which CCHM’s face lattice lacks. “Stronger composition” also leaves coercion out. Also, “from Carnegie Mellon” is a simplification: ABCFHL includes Coquand (Gothenburg), Brunerie and Licata.</li>
+<li><em>Evidence:</em> <code>antt/docs/kernel/cubical.md:7</code> (“Dimension terms <code>r ::= 0 | 1 | i</code>; no connections or reversal”); <code>primer-cubes.md:12</code>; general literature (AFH CSL 2018; ABCFHL MSCS 2021).</li>
+<li><em>Fix:</em> “…allowed diagonal faces <code>i = j</code>, and compensated by requiring coercion and composition between any two dimensions <code>r</code> and <code>s</code>, not just from 0 to 1 (Angiuli, Favonia and Harper, CSL 2018). The line was developed mostly at Carnegie Mellon, with Coquand, Brunerie and Licata on the reference paper.”</li>
+</ul>
+<p><strong>13-6. minor. §13.10, the grep table.</strong></p>
+<ul>
+<li><em>Problem:</em> The headline numbers reproduce: 0 <code>𝕀</code>, 0 <code>hcom</code>, 1 <code>coe</code>, <code>ua</code> in 2 logic files, <code>fun_ext</code> in 5+16 = 21 files, <code>∥…∥₁</code> in 4+39 = 43, <code>∥…∥₂</code> in 0/2, 0 <code>Prim.Axiom</code>, and 3,420 / 2,021 files. Two rows don’t reproduce exactly. With <code>grep -rl</code>: <code>≡</code> in 2,097 / 1,304 files (the chapter says 2,096 / 1,302); <code>λ i.</code>/<code>λ i j.</code> (<code>grep -rlE 'λ i( j)?\.' --include='*.antt'</code>) in 372 / 570 (the chapter says 352 / 541). The method also matters. <code>grep -r</code> skips symlinked files (many library <code>.rt</code> files are links into <code>library/third_party/</code>), but the 3,420 file count includes them. With <code>grep -R</code>, <code>∥₁</code> in <code>logic/</code> is 43 on its own and <code>≡</code> in <code>library/</code> is 2,275. Snapshot: <code>git log</code> shows 3237c1496, 2026-12-17.</li>
+<li><em>Evidence:</em> My runs, reproduced in this review’s method note.</li>
+<li><em>Fix:</em> State the command and that symlinks were not followed, or give approximate figures (“about 2,100”, “about 370”). The qualitative conclusions stand.</li>
+</ul>
+<p><strong>13-7. minor. §13.10, “<code>∥ claim.always (calls_in trace) ∥₁</code> … : “there merely exists a reason this holds,” without exposing which.“</strong></p>
+<ul>
+<li><em>Problem:</em> The phrase is in quotation marks but is the writer’s gloss (claims file R4), not text from the file. A reader will take it for a quote.</li>
+<li><em>Evidence:</em> <code>rattle/logic/guarantees/src/Guarantee.antt:122,125</code> and <code>Limit.antt:48-54</code> contain no such words.</li>
+<li><em>Fix:</em> Remove the quotation marks, or write “read as: there merely exists a reason this holds”.</li>
+</ul>
+<p><strong>13-8. minor. §13.9, “In Lean, by contrast, <code>Prop</code> is impredicative and any two proofs of a proposition are equal by computation.”</strong></p>
+<ul>
+<li><em>Problem:</em> Lean’s proof irrelevance is a <em>definitional</em> rule of conversion, not computation (nothing reduces).</li>
+<li><em>Fix:</em> “…are definitionally equal (definitional proof irrelevance).”</li>
+</ul>
+<p><strong>13-9. minor. §13.5, “Kapulkin, Lumsdaine and Voevodsky’s simplicial-set model shows it consistent.”</strong></p>
+<ul>
+<li><em>Problem:</em> Missing caveat. This is relative consistency, in classical set theory with inaccessible cardinals (or universes). That matters in a chapter that then makes much of constructivity (BCH, “constructive, so univalence might have computational content”).</li>
+<li><em>Fix:</em> “…shows it consistent relative to classical set theory (ZFC with inaccessible cardinals), though not constructively.”</li>
+</ul>
+<p><strong>13-10. minor. §13.2, “Automath project (from 1967) was the first system to check mathematics written as typed terms”.</strong></p>
+<ul>
+<li><em>Problem:</em> The claims file (H2) already suggests softening. “First” is defensible, but the chapter offers no source.</li>
+<li><em>Fix:</em> “one of the first systems, and the most influential early one, …”</li>
+</ul>
+<h3 id="points-i-checked-and-found-correct-ch13"><a class="header" href="#points-i-checked-and-found-correct-ch13">Points I checked and found correct (ch13)</a></h3>
+<ul>
+<li><strong>No HIT declarations in <code>rattle/library</code> or <code>rattle/logic</code> (R2).</strong> Confirmed. My scanner parses <code>data</code> blocks and flags any constructor whose final codomain contains <code>≡</code> or whose type mentions <code>𝕀</code>. It finds 0 in both trees (627 <code>data</code> declarations). On <code>antt/lib</code> it finds <code>Circle.loop</code>, the torus, <code>Quot.eq/spoke</code>, and <code>SetTrunc.spoke</code> in <code>≡</code> form. I also scanned <code>rattle/compiler</code> and <code>rattle/tests</code>: one false positive, a record field. No <code>std.Circle</code> or <code>std.HubSpoke</code> imports.</li>
+<li><code>std.Quot</code> has the four constructors <code>mk</code>/<code>eq</code>/<code>hub</code>/<code>spoke</code> (<code>lib/src/Quot/Defs.antt</code>), and its header text matches (<code>lib/src/Quot.antt:9-12,27</code>). <code>ℚ = Quot Same</code> (<code>lib/native/src/Rat/Defs.antt:18</code>). The float semantics use <code>lift</code> (<code>logic/floats/src/Value.antt:56</code>, <code>Rounds.antt:35</code>).</li>
+<li>The <code>coe</code> occurrence is <code>library/core/specs/Lemmas/Unsafe/Memory/Rooms.antt:67</code>. <code>ua</code> is in <code>SameName.antt:29-30</code> and <code>Payloads.antt</code>. <code>∥₂</code> is in <code>sep/src/Proofs/Model.antt</code> and <code>Units.antt</code>. <code>Map K V = List (K × V)</code> is at <code>Hashed.antt:21</code>, and <code>InAnyOrder</code> uses <code>Permᴰ</code> (<code>Hashed/Visiting.antt:49-52</code>).</li>
+<li><strong>H31, Cubical Agda’s <code>transportRefl</code>.</strong> Correct: CCHM and Cubical Agda lack regularity, and <code>transportRefl</code> is a path. AnTT’s own <code>lib/src/Univalence.antt:5-10</code> says <code>ua-β</code> is “the PATH redtt and cubical Agda state … not a judgmental equality”. That also supports R11.</li>
+<li><strong>CCHM description</strong> (reversal, connections, De Morgan interval, Glue, Huber’s canonicity, CHM LICS 2018, Cubical Agda ICFP 2019): correct.</li>
+<li><strong>The other citations:</strong> BCH (TYPES 2013 / LIPIcs 2014), Hofmann–Streicher, Awodey–Warren 2009, CoC 1988, Miller 1991, Gilbert et al. POPL 2019, Riehl–Shulman 2017, Sterling–Angiuli LICS 2021. All are consistent with my knowledge and with <code>antt/docs/sources.md</code>.</li>
+<li><strong>Other repository quotes:</strong> “never guesses” (<code>primer.md:418</code>), “shut to everything” (<code>primer.md:903</code>), “A tactic is a name that <code>Prim</code> exports…” (<code>primer-tactics.md:5</code>), “Every type has coercion and homogeneous composition” (<code>theory.md:20</code>), and the GUIDE <code>axioms = [...]</code> line (<code>GUIDE.md:190-193</code>). All verbatim.</li>
+</ul>
+<h3 id="verdict-ch13"><a class="header" href="#verdict-ch13">Verdict (ch13)</a></h3>
+<p>This is a careful, mostly accurate chapter. Its repository claims are well sourced, and its key empirical claim, that Rattle uses no HITs and only background cubical features, survives an independent re-grep and a stronger scripted scan. The one real overclaim is in the “why Cartesian” interpretation: it says Cavallo–Harper canonicity covers “exactly” AnTT’s grammar, when AnTT drops CH’s validity condition and the overview says no published theorem covers the whole. The rest are small: one inverted idiom (“given back”), a gloss in quotation marks, imprecise accounts of controlled unfolding and of the Cartesian Kan operations, and grep counts that aren’t exactly reproducible without the command. There are no fabricated quotes or citations.</p>
+<p><strong>Counts (ch13):</strong> critical 0, major 1, minor 9.</p>
+<hr>
+<h2 id="chapter-14-who-checks-the-checker"><a class="header" href="#chapter-14-who-checks-the-checker">Chapter 14: Who checks the checker</a></h2>
+<h3 id="findings-1"><a class="header" href="#findings-1">Findings</a></h3>
+<p><strong>14-1. major. §14.11, recipe “For a Rattle program”, steps 6 and 7: “Check the exit status. ‘It says nothing unless the exit status is 0, so check that. A compiler that always fails or never ends meets it.’” and “The recheck README lists among what a claim leaves out: ‘An output that overflows at once counts as compiled.’”</strong></p>
+<ul>
+<li><em>Problem:</em> Misapplied source. Both sentences come from the recheck README’s section “<strong>What a compiler’s claim leaves out</strong>”. They describe the claim of the <em>verified compiler</em> (<code>build/verified</code>): its own exit status when it compiles, and its <em>output</em> (a compiled program) that overflows at once. They are not about <code>recheck.sh</code>’s exit status or about a user’s program. As written, step 6 tells the reader that “a compiler that always fails … meets it” is a property of rechecking their program, which makes no sense there. The point the chapter wants for step 7 (a program that overflows its stack at once satisfies any contract) is real, but its source is <code>THREAT_MODEL.md</code>.</li>
+<li><em>Evidence:</em> <code>rattle/bootstrap/recheck/README.md:50-53</code>; <code>rattle/docs/THREAT_MODEL.md:15</code> (“a program that overflows its stack immediately satisfies any contract, so you still need to run it”).</li>
+<li><em>Fix:</em> Step 6: “Check <code>recheck.sh</code>’s exit status. If you rely on the verified compiler itself, note that its claim ‘says nothing unless the exit status is 0… A compiler that always fails or never ends meets it’ (<code>bootstrap/recheck/README.md</code>, ‘What a compiler’s claim leaves out’).” Step 7: “Run the program. ‘A program that overflows its stack immediately satisfies any contract, so you still need to run it to know that it makes progress’ (<code>THREAT_MODEL.md</code>).”</li>
+</ul>
+<p><strong>14-2. minor. §14.8, “All are listed as mended.” Also §14.13 “Of 591 wrong yeses … none of the false statements was met by users.”</strong></p>
+<ul>
+<li><em>Problem:</em> “All are listed as mended” refers to the four main-kernel cases, and that is correct (<code>overview.md:62</code>: “four of them proofs of ⊥; all are mended”). But it follows directly after the breakdown of all 31, so a reader can take it to cover all 31. The prose never says that <strong>8 of the 31 false-statement rows are still open</strong>, two of them whole classes (“<strong>8</strong> (above); two of them are classes, and a stale yes is left of one”). That is the most decision-relevant fact in the row.</li>
+<li><em>Evidence:</em> <code>antt/docs/overview.md:79</code> (open column), <code>:62</code>.</li>
+<li><em>Fix:</em> “The four main-kernel cases are all listed as mended. Of the 31 false statements, though, 8 are still open, and two of those are whole classes of text (§14.12).” Add the open count to the §14.13 bullet.</li>
+</ul>
+<p><strong>14-3. minor. §14.4, trusted-base table and “The trusted base for ‘this text has been proved’ is about <em>sixteen times</em> that for ‘this term has been typed.’”</strong></p>
+<ul>
+<li><em>Problem:</em> (a) “17,238 + 8,233” is labelled “the main kernel (with the code that hands it terms)”. But 8,233 is only <code>wire</code>. The overview’s row also lists <code>door</code>, <code>session/kernel.rs</code>, the <code>antt-terms</code> tables, seven unchecked built-in definitions, the arena crate, rustc and the allocator, none of them counted in those figures. (b) The base for “this text has been proved” is elaborator <strong>plus</strong> kernel (plus the cache unless <code>--no-cache</code>), not the elaborator alone. The ratio sentence compares the elaborator with the kernel and labels that as text-proved versus term-typed.</li>
+<li><em>Evidence:</em> <code>antt/docs/overview.md:49,53</code>.</li>
+<li><em>Fix:</em> Label the row “the main kernel and <code>wire</code> (other trusted code in that row is not counted)”. Change the sentence to “The elaborator alone, which decides what a text means, is about sixteen times the size of the kernel and wire together.”</li>
+</ul>
+<p><strong>14-4. minor. §14.6, “What exactly is proved” / “rests on”.</strong></p>
+<ul>
+<li><em>Problem:</em> Two omissions that make the proved kernel look more fully verified than it is. (a) Its memory store (<code>raw.rs</code>, <code>pool.rs</code>, <code>life.rs</code>, the crate <code>antt-proved-wide</code>, <code>num-bigint</code>) is trusted against hand-written Lean specifications (<code>Refine/Store/Raw.lean</code>, <code>Refine/Std.lean</code>) rather than translated. It contains <code>unsafe</code> code that is checked only by Miri, and not over a heap that grows. The chapter’s Aeneas description (“translates safe Rust … avoid modeling memory explicitly”) implies that the whole kernel is translated. (b) “What is not” also lists “<strong>A live session</strong>, or the build that rechecks: the theorem is of a whole recheck”. This matters because <code>tools/cfg/recheck.toml</code> sounds as if it should be covered and isn’t.</li>
+<li><em>Evidence:</em> <code>antt/docs/kernel/proved.md:21,27</code>; <code>overview.md:52,64</code> (“Its <code>unsafe</code> code passes Miri (not over a heap that grows)”).</li>
+<li><em>Fix:</em> Add to the “rests on” paragraph: “its store and big-number code, which contain <code>unsafe</code> Rust and are trusted against hand-written Lean specifications (Miri-tested, not over a growing heap)”. Add a bullet: “<strong>A live session or the recheck build</strong> (<code>tools/cfg/recheck.toml</code>): only a whole <code>antt-core</code> recheck is covered.”</li>
+</ul>
+<p><strong>14-5. minor. §14.3, “So the kernel needs no termination checker … Moving those checks out of the kernel and into a grammar makes the trusted part smaller.”</strong></p>
+<ul>
+<li><em>Problem:</em> Half the picture. The overview’s next sentence says that in the main kernel “the check of signatures and the derivation of eliminators are trusted code”. <code>I3</code> says a release build “trusts” the derivation. The positivity grammar check and the eliminator derivation are still trusted kernel code. They are simpler, not gone. Also, the invariants quoted (<code>I3</code>, <code>I5</code>) come from <code>soundness-ledger.md</code>, which is “<strong>of the old kernel</strong>”. The chapter only says so four sections later.</li>
+<li><em>Evidence:</em> <code>antt/docs/overview.md:55</code>; <code>antt/docs/soundness-ledger.md:3,10,12</code>.</li>
+<li><em>Fix:</em> Add: “The grammar check and the derivation of eliminators remain trusted code in the main kernel, but they are simpler than a termination checker.” Mark the <code>I3</code>/<code>I5</code> citation “(stated for the old kernel)”.</li>
+</ul>
+<p><strong>14-6. minor. §14.5, “Two of them were ‘also accepted by nanoda.’ In one case, ‘a week-old nanoda passed it, by a bug of its own’ … Two checkers written from the same specification can share a misreading of it.”</strong></p>
+<ul>
+<li><em>Problem:</em> (a) “also accepted by nanoda” is the record’s wording for one fix (#14807). The overview’s wording for the pair is “two also passed a build of the outside checker nanoda”. (b) The conclusion doesn’t follow from the evidence quoted. “By a bug of its own” is the opposite of a shared misreading. The point that independence can fail is fine. The “shared misreading” mechanism isn’t shown by these cases.</li>
+<li><em>Evidence:</em> <code>antt/docs/overview.md:113</code>; <code>antt/docs/soundness-record.md:821,824</code>.</li>
+<li><em>Fix:</em> “Two of them ‘also passed a build of the outside checker nanoda’ — one because ‘a week-old nanoda passed it, by a bug of its own.’ A second checker catches only what it doesn’t also get wrong, whether through a shared misreading or a bug of its own.”</li>
+</ul>
+<p><strong>14-7. minor. §14.5, <code>lean4checker</code> grouped with the independent re-checkers.</strong></p>
+<ul>
+<li><em>Problem:</em> <code>lean4checker</code> (Lean FRO) replays <code>.olean</code> declarations through <strong>Lean’s own kernel</strong>, so it is not independent of the kernel. The text doesn’t call it independent, but it sits in the “Independent re-checkers” paragraph next to nanoda and Lean4Lean. The claims file (item 15) knows this.</li>
+<li><em>Fix:</em> “There’s also <code>lean4checker</code>, which replays compiled <code>.olean</code> files through Lean’s own kernel rather than trusting them. That guards against tampered files, not against kernel bugs.”</li>
+</ul>
+<p><strong>14-8. minor. §14.9, “AnTT (‘its kernel, elaborator and cache’)”.</strong></p>
+<ul>
+<li><em>Problem:</em> The quotation isn’t verbatim. The source says “We trust AnTT’s kernel, elaborator and cache, along with our interface to them”. The chapter also drops “our interface to them”.</li>
+<li><em>Evidence:</em> <code>rattle/docs/THREAT_MODEL.md:21</code>.</li>
+<li><em>Fix:</em> “AnTT (‘AnTT’s kernel, elaborator and cache, along with our interface to them’)”.</li>
+</ul>
+<p><strong>14-9. minor. §14.8, “The nets have measured holes. ‘… of 7,081 planted in the main one, before it had its compiler, 4,710.’”</strong></p>
+<ul>
+<li><em>Problem:</em> The quote stops before “most of the rest are argued to be harmless”. That leaves the impression that about a third of planted kernel faults go undetected in a harmful way. In this case the omission cuts against AnTT.</li>
+<li><em>Evidence:</em> <code>antt/docs/overview.md:62</code>.</li>
+<li><em>Fix:</em> Append “; most of the rest are argued to be harmless.”</li>
+</ul>
+<p><strong>14-10. minor. §14.3, “[Automath] was a direct ancestor of the Curry–Howard view”.</strong></p>
+<ul>
+<li><em>Problem:</em> De Bruijn arrived at propositions-as-types independently of, and at the same time as, Howard (1967 vs. the 1969 manuscript). The standard term is “Curry–Howard–de Bruijn”. “Ancestor” misstates the relationship.</li>
+<li><em>Fix:</em> “de Bruijn arrived at the propositions-as-types view independently (it is sometimes called the Curry–Howard–de Bruijn correspondence)”.</li>
+</ul>
+<p><strong>14-11. minor. §14.6, “There’s a build configuration that turns most of them off”.</strong></p>
+<ul>
+<li><em>Problem:</em> <code>judge.md</code> says the plain-way build “turns off each that names a plain way… the others stay on”. Nothing says “most”.</li>
+<li><em>Evidence:</em> <code>antt/docs/kernel/judge.md:19</code>.</li>
+<li><em>Fix:</em> “…a build configuration (<code>tools/cfg/plain-way.toml</code>) that turns off each device that has a plain alternative…”</li>
+</ul>
+<h3 id="points-i-checked-and-found-correct-ch14"><a class="header" href="#points-i-checked-and-found-correct-ch14">Points I checked and found correct (ch14)</a></h3>
+<ul>
+<li><strong>Every overview figure</strong> listed in the method note, and the F/S/N/Q kinds (<code>soundness-record.md:13</code>). The §6 read dates 2026-11-24 and 11-25 (<code>soundness-record.md:804,817</code>). The overview says Lean’s eight came in “August and September” releases, and the record says fixed “Jul–Sep”. The chapter quotes the overview, which is fine.</li>
+<li><strong>The proved-kernel theorem.</strong> The chapter’s quoted bullets and the “looser/stricter rules”, “axioms”, “says nothing of sealing, nor of <code>antt-judge</code>”, “a no”, and “driver”/<code>census.rs</code> items all match <code>proved.md:8-23</code>. “Consistency for axiom-free accepted sets under its own rules, via a model” is a fair summary (it also needs “lacks no body”). Independence: the quotes from <code>overview.md:64</code> and <code>core-checker.md:63</code> are verbatim.</li>
+<li><strong>The <code>antt-core</code> quotes</strong> (<code>core-checker.md:6,52-57</code>), the cache quotes (<code>what-accepted-says.md:13-14,17</code>), and “act as another sort of cache” (README:79).</li>
+<li><strong>The threat model</strong>: the adversary, out of scope, <code>checked=take</code> → “Make any claim pass” (DETAILS:219), and “Contracts that mislead” (DETAILS:112, 115, 191, 193 — the last two are in the “These are rarer” sub-list of the same section). Also the frugal <code>Guarantee.antt</code> and the <code>elim result [ Some it ↦ … ]</code> clause (<code>tests/library/values/converting/src/lib.rt:34</code>).</li>
+<li><strong>History.</strong> Stanford LCF 1972 and stored proofs, then Edinburgh LCF and the abstract <code>thm</code> type: this is the standard account (Gordon, “From LCF to HOL”). The LNCS 78 book (1979), ML as LCF’s metalanguage, HOL Light’s ten primitive rules, Jutting (1977/79), Pollack 1998 in <em>Twenty-Five Years of Constructive Type Theory</em>, Wiedijk ENTCS 2012, Milawa/Jitawa (ITP 2011, ITP 2014), the Candle authors (ITP 2022), MetaCoq POPL 2020 and its SN axiom, the Gödel framing, Lean4Lean (arXiv 2403.14064), nanoda by Chris Bailey (ammkrn) in Rust, and Aeneas (ICFP 2022). All consistent with my knowledge. I did not web-verify these.</li>
+</ul>
+<h3 id="verdict-ch14"><a class="header" href="#verdict-ch14">Verdict (ch14)</a></h3>
+<p>The chapter is strong and careful with sources. Every overview number and date is transcribed exactly, the “Against” paragraph is verbatim, and the account of the proved kernel’s theorem is accurate and properly narrow. It doesn’t upgrade “tested” to “proved”. The one substantive error is in the practical recipe: two caveats about the verified <em>compiler’s</em> claim are presented as steps for rechecking a user’s <em>program</em>. Beyond that, the chapter leaves out a few caveats that make AnTT look a bit more verified than the docs allow (the 8 open false-statement rows, the trusted <code>unsafe</code> store under the proved kernel, the grammar check and eliminator derivation still in trusted code). It also leaves out one that makes it look worse (“argued to be harmless”). There are small quote and phrasing slips (nanoda, “its kernel…”, “ancestor”), and the sixteen-times ratio is mislabelled. No fabricated quotes or citations found.</p>
+<p><strong>Counts (ch14):</strong> critical 0, major 1, minor 10.</p>
+<hr>
+<h2 id="the-five-most-serious-findings"><a class="header" href="#the-five-most-serious-findings">The five most serious findings</a></h2>
+<ol>
+<li><strong>14-1 (major):</strong> The recipe for a Rattle program presents the verified compiler’s caveats (“A compiler that always fails or never ends meets it”, “An output that overflows at once counts as compiled”) as steps for rechecking a program. Source: <code>bootstrap/recheck/README.md:50-53</code>. The program-level point belongs to <code>THREAT_MODEL.md:15</code>.</li>
+<li><strong>13-1 (major):</strong> The claim that CH canonicity covers “exactly the grammar AnTT adopts” is false. AnTT drops CH’s validity condition (<code>hits.md:7,34</code>), and the overview says no published theorem covers the whole.</li>
+<li><strong>14-2 (minor, but decision-relevant):</strong> The prose never says that 8 of the 31 false-statement rows are still open (two are classes), and “All are listed as mended” can be read as covering all 31.</li>
+<li><strong>14-4 (minor):</strong> The proved kernel’s <code>unsafe</code> store and big-number code are trusted against hand-written Lean specs and only Miri-tested. The theorem also doesn’t cover the recheck build or a live session. Both are omitted.</li>
+<li><strong>14-3 (minor):</strong> The trusted-base line counts understate the kernel row (8,233 is <code>wire</code> only), and the “sixteen times” ratio mislabels elaborator versus kernel as “text proved” versus “term typed”.</li>
+</ol>
+<hr>
+<h2 id="resolution-chapter-14"><a class="header" href="#resolution-chapter-14">Resolution (Chapter 14)</a></h2>
+<p>I checked each finding against the cited lines before editing <code>chapters/ch14.md</code>.</p>
+<ul>
+<li><strong>14-1 (major): applied.</strong> Step 6 now says to check <code>recheck.sh</code>’s exit status. It presents the “says nothing unless the exit status is 0 … always fails or never ends” and “An output that overflows at once counts as compiled” sentences explicitly as caveats on the <em>verified compiler’s own</em> claim (<code>bootstrap/recheck/README.md</code>, “What a compiler’s claim leaves out”). Step 7 now quotes <code>THREAT_MODEL.md:15</code> for the program-level point.</li>
+<li><strong>14-2: applied.</strong> §14.8 now limits “listed as mended” to the four main-kernel cases and states that 8 of the 31 false statements are still open, two of them classes (quoting <code>overview.md</code>’s open column). I added the same to the §14.13 bullet.</li>
+<li><strong>14-3: applied.</strong> The table row is now labelled “the main kernel and <code>wire</code>”, with a note on the trusted code it doesn’t count. The sentence now reads “The elaborator alone … is about sixteen times the size of the kernel and <code>wire</code> together”, and it adds that the text-proved base is elaborator plus kernel (plus the cache). I made the summary bullet match.</li>
+<li><strong>14-4: applied.</strong> I added the store and big-number code (<code>raw.rs</code>, <code>pool.rs</code>, <code>life.rs</code>, <code>antt-proved-wide</code>, <code>num-bigint</code>), which is trusted against hand-written Lean specs, contains <code>unsafe</code> code, is Miri-tested but not over a growing heap, and “has had little attack”. I added a “What is not” bullet for a live session or the <code>tools/cfg/recheck.toml</code> build. The Aeneas sentence now says “translate its rules (not all of it is translated)”.</li>
+<li><strong>14-5: applied.</strong> §14.3 now quotes <code>overview.md:55</code> that signature checking and eliminator derivation are still trusted code in the main kernel (“simpler, not empty”). The I3/I5 citation is marked “stated for the old kernel”.</li>
+<li><strong>14-6: applied.</strong> The text now uses the overview’s wording (“two also passed a build of the outside checker nanoda”), and the conclusion now covers both a shared misreading and a bug of its own.</li>
+<li><strong>14-7: applied.</strong> <code>lean4checker</code> is now described as replaying through Lean’s own kernel, which guards against tampered files, not kernel bugs, and as not independent.</li>
+<li><strong>14-8: applied.</strong> I replaced the paraphrase with the verbatim quotation, including “along with our interface to them”.</li>
+<li><strong>14-9: applied.</strong> I appended “most of the rest are argued to be harmless.”</li>
+<li><strong>14-10: applied.</strong> Automath is now described as reaching propositions-as-types independently and at about the same time as Howard (“Curry–Howard–de Bruijn”).</li>
+<li><strong>14-11: applied.</strong> The text now names <code>tools/cfg/plain-way.toml</code> and says it “turns off each device that has a plain alternative, while the others stay on”.</li>
+</ul>
+<p><strong>My self-flagged doubts, rechecked:</strong></p>
+<ol>
+<li><strong><code>Some LIMIT</code> in <code>elim result [ … ]</code>.</strong> The reviewer confirmed the clause form (<code>converting/src/lib.rt:34</code>). The variable-binding rule is the threat model’s own (DETAILS:112). Applying it to that form is still my uncompiled extrapolation, and the claims file keeps it at medium-high.</li>
+<li><strong>Month labels for “17, 25, 200 and 349”.</strong> The chapter quotes the figures without labelling months and doesn’t attach an as-of date to the 591 figure beyond “the copy I read”. No change needed.</li>
+<li><strong>The proved kernel being “unlikely to fool”.</strong> I weakened this. The chapter now says the proved kernel lacks the main kernel’s particular devices but has its own partial evaluator (<code>lower.rs</code>), so an exploit needs a matching fault in both.</li>
+</ol>
+<p><strong>Length:</strong> the added caveats bring the prose to about 7,000 words (excluding tables, code and the reading list), above BRIEF’s 6,500. I kept them because they’re accuracy fixes. Cuts elsewhere can be made if needed.</p>
+<h2 id="resolution-chapter-13"><a class="header" href="#resolution-chapter-13">Resolution (Chapter 13)</a></h2>
+<p>I checked each finding against the repository before acting.</p>
+<ul>
+<li><strong>13-1 (major), CH canonicity overclaim: applied.</strong> I confirmed <code>hits.md:7,34</code> and <code>overview.md:89</code>. §13.6 now says CH’s canonicity theorem is proved for the closed boundary grammar, that AnTT drops their validity condition, and that the overview puts “the combination of the parts” outside every published theorem. §13.7’s “Which HITs” paragraph gets the same caveat, quoting <code>hits.md</code> on Thm 5.6(2).</li>
+<li><strong>13-2, “given back”: applied.</strong> It now reads “Canonicity is lost the moment you assume one.”</li>
+<li><strong>13-3, truncated threat-model quote: applied.</strong> I restored the bullet’s last sentence (the unpublished proof in another model, earlier rules, two universe levels) and added a parenthetical to the §13.11 summary.</li>
+<li><strong>13-4, controlled unfolding: applied.</strong> I confirmed <code>theory.md</code> rows Δ6/Δ7/C9/C10. The text now says a sealed definition is guarded by a conjunction of declared proposition symbols (which may be ordered), with <code>[ψ] ⊢ out_s(f) = a</code>.</li>
+<li><strong>13-5, Cartesian Kan operations: applied.</strong> The text now names diagonal faces and coercion/composition between any two dimensions r and s, says the line was developed “mostly at Carnegie Mellon”, and names Coquand, Brunerie and Licata.</li>
+<li><strong>13-6, grep counts: applied.</strong> I re-ran everything at commit 3237c1496 and now state the exact command (<code>grep -rlE PATTERN DIR --include='*.antt' --include='*.rt'</code>). The text notes that <code>-r</code> does not follow symlinks (253 of the 3,420 library files are links) and gives the <code>-R</code> counts in parentheses. Corrected rows: <code>λ i( j)?\.</code> is now 372/570 (<code>-R</code> 375/579); the old 352/541 came from a narrower regex that needed a space after the dot. My <code>≡</code> counts reproduce as 2,096/1,302 with this command (<code>-R</code> 2,274/1,327). I did not reproduce your 2,097/1,304, probably because of different include patterns, and the chapter now cites your figures and says to treat the large counts as approximate. <code>∥₁</code> in logic: 39 (<code>-R</code> 43). “About twenty” became “21”.</li>
+<li><strong>13-7, gloss in quotation marks: applied.</strong> The quotation marks are gone, and the sentence is introduced as “My reading:”.</li>
+<li><strong>13-8, Lean proof irrelevance: applied.</strong> It now says “definitionally equal (definitional proof irrelevance), a rule of conversion rather than of computation.”</li>
+<li><strong>13-9, KLV relative consistency: applied.</strong> Added “relative to classical set theory (ZFC with inaccessible cardinals), though not constructively.”</li>
+<li><strong>13-10, Automath “first”: applied.</strong> It now reads “one of the first systems, and the most influential early one”.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../review/r-ch10-ch11.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../review/r-ch15.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../review/r-ch10-ch11.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../review/r-ch15.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

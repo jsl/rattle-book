@@ -1,0 +1,768 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Separation logic and ownership - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-9-separation-logic-and-ownership"><a class="header" href="#chapter-9-separation-logic-and-ownership">Chapter 9. Separation logic and ownership</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>A Rust programmer already reasons in separation logic every day. What they don’t have is a way to write the reasoning down. A verifier for a Rust-like language mostly has to notice what the type checker already knew.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> the frame rule, as the lemma <code>frame</code> of Rattle’s triple, checked by AnTT with no axiom.</li>
+<li><strong>Proved:</strong> the typing rules, as separation-logic lemmas; derivations from the untrusted borrow checker are checked against them.</li>
+<li><strong>Tested:</strong> hand proofs of raw-pointer code, <code>&amp;mut</code> and an atomic invariant, as programs in Rattle’s test suite (<code>tests/programs/by_hand</code>). This book didn’t compile them.</li>
+<li><strong>Trusted:</strong> the front end, including the type checker. It alone keeps a lock’s guard on its thread, since the logic treats every <code>Sync</code> type as <code>Send</code>.</li>
+</ul>
+</div>
+
+<h2 id="91-the-trouble-with-pointers"><a class="header" href="#91-the-trouble-with-pointers">9.1 The trouble with pointers</a></h2>
+<p>Chapter 8 started from Hoare’s 1969 logic. Its rule for assignment is short:</p>
+<pre><code>{ P[e/x] }  x := e  { P }
+</code></pre>
+<p>To know that <code>P</code> holds after <code>x := e</code>, check that <code>P</code> held before with <code>e</code> put in place of <code>x</code>. The rule works because assigning to <code>x</code> changes <code>x</code> and nothing else. A variable has one name.</p>
+<p>Pointers break that. Suppose <code>p</code> and <code>q</code> are pointers and the program runs <code>*p := 7</code>. What do we know about <code>*q</code> afterward? If <code>p</code> and <code>q</code> point to different cells, <code>*q</code> is unchanged. If they point to the same cell, <code>*q</code> is now 7. Hoare’s rule can’t tell the difference, because the assertion mentions <code>*q</code> and the assignment mentions <code>*p</code>, and nothing in the syntax says whether those are the same cell. This is the <strong>aliasing problem</strong>: two names for one location.</p>
+<p>The early fixes all went the same way. They treated the heap as one big array, a function from addresses to values, and an assignment as an update of the whole function. Then <code>*p := 7</code> turns the heap <code>h</code> into <code>h[p ↦ 7]</code>, and reading <code>*q</code> afterward means reading <code>h[p ↦ 7](q)</code>, which is 7 if <code>p = q</code> and <code>h(q)</code> otherwise. Rod Burstall’s 1972 paper on programs that alter data structures already worked this way, with extra machinery to state that lists don’t share cells. Joseph Morris generalized the assignment axiom along these lines in the early 1980s, and Richard Bornat showed in 2000 that you could mechanize such proofs for real pointer algorithms.</p>
+<p>It’s correct, and it doesn’t scale. A proof that a function reverses a linked list also has to say that every other list is unchanged and shares no cell with this one. Those “nothing else changed” facts multiply with the number of structures, and they aren’t local: a specification has to mention parts of the heap the function never looks at.</p>
+<h2 id="92-separation-logic-owning-a-piece-of-the-heap"><a class="header" href="#92-separation-logic-owning-a-piece-of-the-heap">9.2 Separation logic: owning a piece of the heap</a></h2>
+<p>The fix came from a change in what an assertion <em>means</em>. In Hoare logic, an assertion is true or false of the whole state. In separation logic, an assertion is true or false of a <strong>piece</strong> of the state, and the piece is something the code holding the assertion owns.</p>
+<p>The logical foundation came first. Peter O’Hearn and David Pym’s <em>logic of bunched implications</em> (BI, 1999) added to ordinary logic a second conjunction, <code>P ∗ Q</code>, read “<code>P</code> and <code>Q</code> hold of <em>disjoint</em> parts of the resource”. John Reynolds had been working toward the same idea for programs (his 2000 paper on intuitionistic reasoning about shared mutable data). Samin Ishtiaq and O’Hearn showed at POPL 2001 that BI works as an assertion language for heaps. O’Hearn, Reynolds and Hongseok Yang’s CSL 2001 paper on local reasoning gave the program logic its definitive form, and Reynolds’s LICS 2002 paper, “Separation Logic: A Logic for Shared Mutable Data Structures”, gave the field its name.</p>
+<p>The basic pieces:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Assertion</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>p ↦ v</code></td><td>I own exactly one cell, at address <code>p</code>, and it holds <code>v</code>.</td></tr>
+<tr><td><code>P ∗ Q</code></td><td>The piece I own splits into two disjoint parts, one satisfying <code>P</code> and the other <code>Q</code>.</td></tr>
+<tr><td><code>emp</code></td><td>I own nothing.</td></tr>
+<tr><td><code>P -∗ Q</code></td><td>“Magic wand”: give me a disjoint piece satisfying <code>P</code>, and the combination satisfies <code>Q</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Now <code>p ↦ 3 ∗ q ↦ 4</code> <em>says</em> that <code>p</code> and <code>q</code> differ, because the two cells are in disjoint parts. The assignment rule becomes local:</p>
+<pre><code>{ p ↦ _ }  *p := 7  { p ↦ 7 }
+</code></pre>
+<p>This “small axiom” mentions only the one cell the command touches. Everything else is handled by one rule, the <strong>frame rule</strong>:</p>
+<pre><code>      { P } C { Q }
+  ─────────────────────
+  { P ∗ F } C { Q ∗ F }
+</code></pre>
+<p>If <code>C</code> is correct when it owns only <code>P</code>, it stays correct when you hand it extra resources <code>F</code> that it doesn’t touch, and <code>F</code> comes back unchanged. The frame <code>F</code> can be anything: the rest of the heap, every other data structure, other threads’ memory. A specification mentions only what the code uses, and the frame rule extends it for free. O’Hearn’s slogan for this was that a specification should describe the code’s <em>footprint</em>.</p>
+<p>The frame rule isn’t obviously sound. It needs the programming language to have a property that Yang and O’Hearn identified (FoSSaCS 2002): a command that runs safely from a small heap also runs safely from a bigger one, and doesn’t touch the extra part.<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup> That holds for a language where accessing memory you don’t own is a <em>fault</em>, not a silent read of whatever is there. Chapter 1’s fault/abort distinction matters again: separation logic needs a semantics in which touching unowned memory is an error the proof has to rule out.</p>
+<p>Rattle’s logic states the frame rule as a lemma of its triple. It’s in <code>logic/sep/src/Triple.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/sep/src/Triple.antt</code></div>
+
+<pre><code class="language-antt">pub frame :
+    {A : Type 0} {c : Claim} {P : Assertion} {t : Code A} {Q : A → Assertion} (F : Assertion)
+    → Triple c P t Q
+    → Triple c (P ∗ F) t λ a. Q a ∗ F
+</code></pre>
+<p>Here <code>t</code> is a tree, MIR’s meaning of a function body (Chapter 2), and <code>c</code> says which thread runs it and which kind of triple is claimed, partial or total (Chapter 10). The rule is proved, not assumed. AnTT checks the proof.<sup class="footnote-reference" id="fr-n2-1"><a href="#footnote-n2">2</a></sup> Rattle gets the frame property differently from classic separation logic, though. As §9.13 explains, MIR need not fault on a heap overrun. Instead, the triple makes each access spend an owned resource, so code without the resource can’t take the step in a proof.</p>
+<p>Automation followed quickly: Smallfoot (2005), bi-abduction (Calcagno, Distefano, O’Hearn and Yang, POPL 2009), which became Facebook’s Infer, VeriFast (Jacobs and colleagues, 2011), and Viper (Müller, Schwerhoff and Summers, 2016), an intermediate language that other verifiers target.</p>
+<h2 id="93-threads-permissions-and-invariants"><a class="header" href="#93-threads-permissions-and-invariants">9.3 Threads, permissions and invariants</a></h2>
+<p>Separation logic’s real payoff came with concurrency. If two threads own disjoint pieces of memory, they can’t race, and each can be verified as if it were alone. O’Hearn’s <strong>concurrent separation logic</strong> (CSL), presented at CONCUR 2004 with Stephen Brookes’s soundness proof in a companion paper, made this a rule:</p>
+<pre><code>  { P₁ } C₁ { Q₁ }      { P₂ } C₂ { Q₂ }
+ ────────────────────────────────────────
+   { P₁ ∗ P₂ }  C₁ ‖ C₂  { Q₁ ∗ Q₂ }
+</code></pre>
+<p>Shared memory needs one more idea. A lock protects a <strong>resource invariant</strong>, an assertion <code>I</code> about the memory the lock guards. Acquiring the lock gives you <code>I</code>; releasing it requires you to give <code>I</code> back. The invariant idea goes back to Hoare’s 1972 work on parallel programs and to Owicki and Gries (1976). What CSL added was that <code>I</code> is a <em>separation-logic</em> assertion, so acquiring a lock transfers <em>ownership</em> of memory into the thread, and releasing it transfers ownership out. Memory moves between threads by passing through locks. Brookes’s soundness proof was hard. The two papers together received the 2016 Gödel Prize.</p>
+<p>Two refinements followed that every later logic uses.</p>
+<p><strong>Fractional permissions.</strong> Readers don’t need exclusive ownership. John Boyland (SAS 2003) proposed splitting a permission into fractions: <code>p ↦½ v ∗ p ↦½ v</code> is the same as <code>p ↦ v</code>, any fraction lets you read, and only the whole lets you write. Bornat, Calcagno, O’Hearn and Parkinson (POPL 2005) brought fractional and counting permissions into separation logic. Rattle uses shares, but with a restriction that its README lists among its limits. Its <code>Share</code> type, in <code>logic/assertions/src/Shares.antt</code>, is:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/assertions/src/Shares.antt</code></div>
+
+<pre><code class="language-antt">-- A share can always be halved, and two equal halves joined.
+pub data Share : Type 0 where
+  whole : Share
+  half : Share → Share
+</code></pre>
+<p>and the limits section of the logic’s README says plainly: “Shares split only in halves.”<sup class="footnote-reference" id="fr-n3-1"><a href="#footnote-n3">3</a></sup> In the same file, the comment on <code>Changes</code> says “Only the owner of a whole cell can change it,” which is Boyland’s rule.</p>
+<p><strong>Ghost state.</strong> Sometimes the argument for correctness needs to track something that isn’t in memory at all: how many times a counter has been incremented, which thread holds a token, which phase a protocol is in. Owicki and Gries called these <em>auxiliary variables</em>. Later logics call them <strong>ghost state</strong>: resources that exist only in the proof. A program can’t read them, and erasing them changes nothing at run time.</p>
+<p>Over the next decade a series of logics combined these ingredients in different ways: RGSep (Vafeiadis and Parkinson, CONCUR 2007) merged separation logic with Cliff Jones’s rely-guarantee reasoning, concurrent abstract predicates (Dinsdale-Young and colleagues, ECOOP 2010) hid sharing protocols behind abstract assertions, and the Views framework (POPL 2013) showed many of them to be instances of one construction. Each logic came with its own long soundness proof.</p>
+<h2 id="94-iris-build-everything-from-two-things"><a class="header" href="#94-iris-build-everything-from-two-things">9.4 Iris: build everything from two things</a></h2>
+<p>Iris (Jung and colleagues, POPL 2015) was a bet that all those features could be <em>derived</em> from a small core. Its first paper’s title says what the core is: “Monoids and Invariants as an Orthogonal Basis for Concurrent Reasoning.”</p>
+<ul>
+<li><strong>Ghost state from resource algebras.</strong> The user picks an algebraic structure, roughly a partial commutative monoid with a notion of which elements are valid, and owns elements of it. Composition in the algebra is <code>∗</code> in the logic. Fractions, counters, exclusive tokens and protocols are all just choices of algebra. Ghost state changes by a <strong>frame-preserving update</strong>: you may change your element <code>a</code> into <code>b</code> only if every element that was compatible with <code>a</code> (whatever other threads might own) is still compatible with <code>b</code>. That way your update can’t invalidate anyone else’s assertion.</li>
+<li><strong>Invariants.</strong> An invariant <code>inv P</code> says that <code>P</code> holds at every step, owned by nobody in particular. Any thread may open it for one atomic step, use <code>P</code>, and must restore <code>P</code> before the step ends.</li>
+</ul>
+<p>Later versions made ghost state higher-order (ICFP 2016) and shrank the base logic further (Krebbers and colleagues, ESOP 2017). The journal version, <em>Iris from the Ground Up</em> (JFP 2018), is the standard reference. Krebbers, Timany and Birkedal’s Iris Proof Mode (POPL 2017) made interactive proofs practical: a separation-logic goal shows named hypotheses and the user moves resources between them with tactics.</p>
+<p>Rattle’s logic is Iris-shaped, and its notes on related work say so: it takes “resource algebras, invariants and ghost updates” from <em>Iris from the Ground Up</em>, and “a proof mode with named hypotheses” from the Iris Proof Mode paper.<sup class="footnote-reference" id="fr-n4-1"><a href="#footnote-n4">4</a></sup> You can see both in its definitions. In <code>logic/assertions/src/Algebra.antt</code> a crate’s author may define a resource algebra of their own (“Any partial commutative semigroup of <code>seplogic</code>’s will do”), and the update rule is a frame-preserving update by name:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/assertions/src/Algebra.antt</code></div>
+
+<pre><code class="language-antt">-- A frame-preserving update, from a to some element of B.
+abbrev pub MayBecome : (A : Algebra) → A.Element → (B : A.Element → Type 0) → Type 0
+MayBecome A a B =
+    (others : Option A.Element)
+    → Coexists A a others
+    → ∥ ((b : A.Element) × B b × Coexists A b others) ∥₁
+</code></pre>
+<p>Read it as: for whatever <code>others</code> may own, if <code>a</code> was compatible with it, some new <code>b</code> is too. And the scripts in Rattle’s guide to proofs by hand, <code>docs/BY_HAND.md</code>, are a proof mode. They hold assertions under names such as <code>"pre"</code>, <code>"alive"</code> and <code>"byte"</code>, and steps like <code>have [ "pre" ] [ "arguments", "_", "bytes" ]</code> split them, much as Iris Proof Mode’s <code>iDestruct</code> would.<sup class="footnote-reference" id="fr-n5-1"><a href="#footnote-n5">5</a></sup></p>
+<p>Two details of Rattle’s version are worth noting. The logic is <strong>affine</strong>: the comment on <code>emp</code> says “The logic is affine, so this holds of anything.”<sup class="footnote-reference" id="fr-n6-1"><a href="#footnote-n6">6</a></sup> So you may always throw an assertion away. That matches Chapter 5’s point that the logic doesn’t rule out leaks: “Nothing rules out a leak,” in the words of the logic’s README.<sup class="footnote-reference" id="fr-n7-1"><a href="#footnote-n7">7</a></sup> And the base layer, <code>seplogic</code>, isn’t Iris itself. It’s AnTT’s port of what its README calls “an unpublished Lean library of Anthropic’s”.<sup class="footnote-reference" id="fr-n8-1"><a href="#footnote-n8">8</a></sup> Rattle borrows Iris’s ideas, not its code.</p>
+<h2 id="95-rustbelt-types-as-ownership"><a class="header" href="#95-rustbelt-types-as-ownership">9.5 RustBelt: types as ownership</a></h2>
+<p>Ownership type systems grew up beside separation logic: regions (Tofte and Talpin, 1994), ownership types (Clarke, Potter and Noble, OOPSLA 1998), the capability calculus (Crary, Walker and Morrisett, POPL 1999), alias types, and Cyclone (Chapter 5). They made the same observation: unique ownership rules out harmful aliasing. Rust brought the idea to a large audience and posed a question. Its standard library is full of <code>unsafe</code> code (<code>Vec</code>, <code>Rc</code>, <code>Cell</code>, <code>Mutex</code>, <code>Arc</code>). Is mixing that code with safe code that trusts the type checker actually sound?</p>
+<p><strong>RustBelt</strong> (Jung, Jourdan, Krebbers and Dreyer, POPL 2018) answered by building a <em>semantic model</em> of Rust’s types in Iris. Its key move was to give every type two predicates:</p>
+<ul>
+<li>An <strong>ownership predicate</strong>: what it means for a thread to own a value of type <code>T</code>. For <code>Box&lt;T&gt;</code>, it’s owning the heap cell plus whatever its contents own.</li>
+<li>A <strong>sharing predicate</strong>: what it means to hold a <code>&amp;'a T</code> to a location. For most types, it’s a read-only view of the bytes. For <code>Cell&lt;T&gt;</code>, it’s something quite different, because a <code>&amp;Cell&lt;T&gt;</code> allows writing.</li>
+</ul>
+<p>Then a type is <em>safe</em> if those predicates satisfy certain laws, and the typing rules are lemmas proved in Iris. An <code>unsafe</code> library is proved once against its types’ predicates, and from then on any safe code that uses it is known to be safe. RustBelt verified several standard-library types this way, including <code>Cell</code>, <code>RefCell</code>, <code>Rc</code>, <code>Arc</code> and <code>Mutex</code>.</p>
+<p>To say what a borrow is, RustBelt built the <strong>lifetime logic</strong> on Iris. A lifetime <code>κ</code> comes with tokens: holding a fraction of <code>[κ]</code> proves <code>κ</code> hasn’t ended. A <em>full borrow</em> <code>&amp;κ P</code> is ownership of <code>P</code> that you hold <em>for</em> <code>κ</code>: you may open it (using a token) to get <code>P</code>, and must close it again. When you lend <code>P</code>, you get back an <em>inheritance</em>: once <code>κ</code> is dead, <code>P</code> returns to you. Fractured and atomic borrows handle the shared cases. RustBelt Meets Relaxed Memory (Dang, Jourdan, Kaiser and Dreyer, POPL 2020) redid the model under C11-style weak memory.</p>
+<p>Rattle’s notion of what a type means has the same shape, with one extra field. From <code>logic/ownership/src/Formula.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Formula.antt</code></div>
+
+<pre><code class="language-antt">-- What a type means: what its owner holds, what a `&amp;` to it holds, and what a pinned place holds.
+pub record Definition : Type (𝓁 + 1) where
+  pub owned : Model → Value → Formula
+  pub lent : Lifetime → Model → Pointer → Formula
+  -- Any type can also be pinned just as it is owned. This counts only if its name `may_be_pinned`.
+  pub pinned : Option (Model → Pointer → Formula)
+</code></pre>
+<p><code>owned</code> is RustBelt’s ownership predicate and <code>lent</code> is its sharing predicate. <code>pinned</code> is new: it says what a pinned place may hold, for Rattle’s pinned references and fields. Each predicate also takes a <strong>model</strong>, the mathematical value that contracts see. A <code>Vec&lt;u8&gt;</code>’s model is a list of numbers, and the definition relates the bytes in memory to that list. This is where Rattle departs from RustBelt’s purpose. RustBelt proved that well-typed programs are <em>safe</em>. Rattle uses the same predicates to prove that programs are <em>correct</em>, so a type’s meaning has to carry its abstract value.</p>
+<p>The lifetime logic’s vocabulary is visible in the constructors of Rattle’s <code>Formula</code>: <code>fborrow</code> (a full borrow), <code>flender</code> and <code>fowed</code> (the lender’s side), <code>ffractured</code> (a fractured borrow), <code>fatomic</code> and <code>finvariant</code>, and <code>fincluded</code> for lifetime inclusion. Rattle’s notes on related work credit RustBelt for “the lifetime logic, a type’s ownership and sharing, and delayed sharing.”<sup class="footnote-reference" id="fr-n9-1"><a href="#footnote-n9">9</a></sup></p>
+<h2 id="96-assertions-depend-on-what-a-thread-has-seen"><a class="header" href="#96-assertions-depend-on-what-a-thread-has-seen">9.6 Assertions depend on what a thread has seen</a></h2>
+<p>Under weak memory, “I own this cell and it holds 7” isn’t a fact about the world. It’s a fact about what <em>this thread</em> has seen. Another thread may have written 8 and the write may not have reached you yet. Chapter 4 describes Rattle’s memory model of views: each thread has the set of writes it has observed, and release/acquire pairs transfer views.</p>
+<p>Following RustBelt Meets Relaxed Memory, and Kaiser and colleagues’ “Strong Logic for Weak Memory” before it (ECOOP 2017), Rattle builds this into the definition of an assertion.<sup class="footnote-reference" id="fr-n10-1"><a href="#footnote-n10">10</a></sup> From <code>logic/assertions/src/Assertion.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/assertions/src/Assertion.antt</code></div>
+
+<pre><code class="language-antt">-- `grows` says that it stays true as the view grows.
+pub record Assertion : Type (𝓁 + 2) where
+  pub at_view : View → Base
+  pub grows : (V W : View) → V ⊆ W → Entails (at_view V) (at_view W)
+</code></pre>
+<p>An assertion is a family of ordinary separation-logic assertions, one for each view, that can only get <em>more</em> true as a thread learns more. The same file defines <code>seen V</code> (“This thread has seen all of V”), <code>P at V</code> (“P as a thread with the view V has it”), and <code>Objective P</code>, meaning “It is the same for every thread”. Most ghost state is objective, and the ghost-state records require it.<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup></p>
+<p>The consequence is one of the big ideas in the logic’s README: “Assertions depend on what a thread has seen. So memory changes hands only through a release and an acquire, even at the end of a lifetime.”<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup> The last clause is the subtle one. When a lifetime ends, the lender gets its memory back, but the lender must also have <em>seen</em> the borrower’s writes. Rattle’s world tracks this with <code>foreseen</code>, which reads in the source as “The lender will have seen V by the time that it knows κ to be dead”.<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> Ending a borrow is a synchronization, and the logic makes the proof show that it is one.</p>
+<h2 id="97-storing-formulas-and-the-step-index-rattle-avoids"><a class="header" href="#97-storing-formulas-and-the-step-index-rattle-avoids">9.7 Storing formulas, and the step index Rattle avoids</a></h2>
+<p>Here’s a problem Iris had to solve, and Rattle solves differently.</p>
+<p>An invariant <code>inv P</code> stores an assertion <code>P</code>. But <code>P</code> may itself mention invariants, and the meaning of an assertion depends on which invariants exist. If you define “the set of all assertions” naively, you need it to contain predicates over itself, and the definition is circular. The same problem appears when a type’s meaning stores a function’s specification (a closure field, a <code>dyn Trait</code>), or when a type recurs through a lock: <code>Mutex&lt;Node&gt;</code>, where <code>Node</code> holds another <code>Mutex&lt;Node&gt;</code>.</p>
+<p>Iris breaks the circle with <strong>step-indexing</strong>. The idea comes from Andrew Appel and David McAllester (TOPLAS 2001). Amal Ahmed’s thesis (2004) developed it, and Appel, Melliès, Richards and Vouillon’s “very modal model” (POPL 2007) packaged it as the <strong>later</strong> modality <code>▷</code>.<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup> Assertions are indexed by a count of remaining program steps, and <code>▷P</code> means “<code>P</code> holds one step from now”. Circular definitions become well-founded because each unfolding is guarded by a <code>▷</code>. In Iris, opening an invariant <code>inv P</code> gives you <code>▷P</code>, not <code>P</code>, and you strip the <code>▷</code> by taking a program step.</p>
+<p>That works, and Iris has used it in many projects. But laters leak into everything: proofs must time invariant openings around program steps, and reasoning about <em>eventually</em>, which termination and liveness proofs need, interacts badly with an index that counts down.</p>
+<p>There’s an older alternative. Zhaozhong Ni and Zhong Shao’s XCAP (POPL 2006) dealt with code pointers in assembly by storing specifications as <strong>syntax</strong>, checked against a single table of meanings, instead of as semantic predicates. Syntax is just data. You can store it anywhere without circularity, and interpret it afterward. Yusuke Matsushita and Takeshi Tsukada’s <strong>Nola</strong> (PLDI 2025) applied this to Iris: borrows and invariants hold <em>formulas</em>, a datatype the user defines, and an interpretation function gives each formula its meaning. Then there’s no need for a later on opening. Nola’s motivation, as I understand it, was precisely termination proofs, where laters get in the way.<sup class="footnote-reference" id="fr-n15-1"><a href="#footnote-n15">15</a></sup></p>
+<p>Rattle follows Nola, and its notes on related work cite both: Ni and Shao for “stored specs as syntax, checked against one table”, and Nola for “borrows and invariants that hold formulas, with no later modality.”<sup class="footnote-reference" id="fr-n16-1"><a href="#footnote-n16">16</a></sup> The header of <code>Formula.antt</code> puts the whole design in two sentences:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Formula.antt</code></div>
+
+<pre><code class="language-antt">-- What a crate declares: formulas, the definitions of its types, and the specs of its functions.
+-- It is all data, with no triple in it. So it can be stored, with no step index.
+</code></pre>
+<p><code>Formula</code> is an ordinary inductive datatype. Some constructors are logical (<code>fboth</code> for <code>∗</code>, <code>feither</code>, <code>fsome₀</code> for “there exists”, <code>fwand</code>). Some name ownership facts (<code>fholds T m s</code>, what type <code>T</code> owns; <code>fshared</code>, what a <code>&amp;</code> holds). Some are lifetime-logic tokens (<code>fborrow</code>, <code>fparked</code>, <code>finvariant</code>). And <code>fspec</code> reads, in its comment, “The callee’s crate declares this spec for it.” That’s how a closure or <code>dyn</code> value’s type can mention a function’s contract without circularity. The README’s big-ideas list says it directly: “Borrows and invariants store formulas, and formulas name types and specs. So a type can recur through a lock or a <code>dyn</code>, with no step index.”<sup class="footnote-reference" id="fr-n17-1"><a href="#footnote-n17">17</a></sup></p>
+<p>A function <code>mean</code> turns a formula into an assertion. The world, the ghost structure that holds between any two steps of the program, stores borrows and invariants as formulas, and interprets them with <code>mean</code> when they’re opened.<sup class="footnote-reference" id="fr-n18-1"><a href="#footnote-n18">18</a></sup></p>
+<p>How does this avoid circularity? <code>logic/ownership/src/Stored/Meaning.antt</code> answers it, starting with its header: “Ownership is the least solution of every crate’s definitions.” Two things work together.</p>
+<p>First, a stored borrow or invariant holds a formula, which is data. Its contents are interpreted only when it is opened.</p>
+<p>Second, what a type owns is built by unfolding definitions to a finite depth:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Stored/Meaning.antt</code></div>
+
+<pre><code class="language-antt">-- Depth counts the boxes and fields of a finite value, and stops at each borrow. It isn't a step
+-- index, since running a program doesn't spend it.
+abbrev pub to_depth : ℕ → Holding
+to_depth zero k T m s = never
+to_depth (suc n) k T m s =
+    exists₁ λ (z : (U : Name) × (Δ : Lifetime) × Subtype U (shortened Δ T)).
+      immortal z.1 ∗ mean_by false (to_depth n) (shift S.mark k (definition_of z.0 m s))
+
+unfoldable pub holds : Holding
+holds k T m s = exists λ n. to_depth n k T m s
+</code></pre>
+<p>A value owns what its type’s definition says, unfolded through as many boxes and fields as it actually has, for some finite <code>n</code>. A recursive type through a <code>Box</code> is fine, because any actual value is finite. A type that recurs through a lock or a <code>dyn</code> is fine too, because the recursion passes through a borrow or an invariant, where the unfolding stops and a formula waits to be read. The contrast with Iris is the comment’s last sentence. A step index counts down as the <em>program runs</em>. This depth measures the <em>value</em>, and nothing the program does uses it up.</p>
+<p>A least solution built this way needs every definition to be monotone: more ownership must never make a definition false. A magic wand and a universal quantifier aren’t monotone in that sense. So <code>mean_by</code> takes a flag, <code>in_full</code>, and “Unless <code>in_full</code>, a wand or a <code>for all</code> is false.” A type’s definition is read with the flag off. The formula file gives the consequence: “A type owns these two only through a borrow or an invariant, so every definition is monotone.”<sup class="footnote-reference" id="fr-n19-1"><a href="#footnote-n19">19</a></sup> Universe levels add a separate, smaller restriction. <code>Formula</code> lives in <code>Type (𝓁 + 1)</code> and <code>Assertion</code> in <code>Type (𝓁 + 2)</code>, so a formula can’t quantify over assertions.</p>
+<p>The README lists the limits that come with this design. Each has its own stated reason:</p>
+<ul>
+<li>“A type can own a wand or a <code>for all</code> only through a borrow or an invariant. Written directly, it is false.” (The monotonicity above.)</li>
+<li>“There is no weakest precondition, since a triple is a derivation. So a triple can’t appear inside an assertion.”</li>
+<li>“A spec’s ghost parameters are at the logic’s level, so none can hold a name or a predicate at that level, only at a lower one.”</li>
+<li>“A borrow’s way back can update ghost state, but can’t make new names or open an invariant.”</li>
+</ul>
+<p>Iris pays with laters. Rattle pays with a syntactic language for what may be stored and with monotone type definitions. My interpretation: for a system that wants termination and deadlock-freedom theorems (Chapter 10), that’s a good trade.</p>
+<h2 id="98-specs-are-predicates-on-runs"><a class="header" href="#98-specs-are-predicates-on-runs">9.8 Specs are predicates on runs</a></h2>
+<p>In Iris, a function’s specification is usually a triple, or a weakest-precondition assertion <code>wp e {Φ}</code>. Rattle generalizes this. From <code>logic/specs/src/Spec.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/specs/src/Spec.antt</code></div>
+
+<pre><code class="language-antt">-- A function's contract is one spec, which is any predicate on its run. `requires` and `ensures` are
+-- sugar for `partial`, and each triple that is read off a spec is a rule for callers.
+</code></pre>
+<p>A <strong>run</strong> is a record: the function’s tree “with its calls left open”, an <code>entry</code> assertion (what the arguments own), an <code>exit</code> assertion (what the result owns), and the thread. A spec is any predicate on runs (<code>Spec Out = Run Out → Type (𝓁 + 2)</code>). The usual case, <code>requires</code> and <code>ensures</code>, means “this run satisfies a partial-correctness triple with these pre- and postconditions.” But a spec may say more than one triple, or say facts that aren’t triples at all, like “a closed tree of this function terminates.”</p>
+<p>Callers don’t see the spec. They see <strong>rows</strong>. A row is a triple <em>as data</em> (from <code>Formula.antt</code>):</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Formula.antt</code></div>
+
+<pre><code class="language-antt">-- A triple as data. The program has a table of rows, and a caller picks one of its callee's.
+pub record Row : Type (𝓁 + 1) where
+  -- What the caller picks, higher-ranked lifetimes included.
+  pub Ghost : Type 𝓁
+  pub claim : Ghost → Claim
+  pub parameters : List Concrete
+  pub result : Concrete
+  pub pre : Ghost → List Value → Formula
+  pub post : Ghost → Value → Formula
+</code></pre>
+<p>Its pre- and postconditions are formulas, so a row can be stored inside a type (that’s what <code>fspec</code> does). A crate’s proof must show each row it declares follows from the spec: “A crate can export only rows that its specs imply.”<sup class="footnote-reference" id="fr-n20-1"><a href="#footnote-n20">20</a></sup> A function can declare several rows, and each call site picks the one it needs. That choice has a cost. The machine doesn’t see which row was picked, so the theorem that total calls return needs <em>every</em> row to give a total row’s precondition. <code>Mutex::lock</code> has rows for a mutex with no level, so it doesn’t get that theorem, though a caller that requires a level does.<sup class="footnote-reference" id="fr-n21-1"><a href="#footnote-n21">21</a></sup></p>
+<p>The run also includes the thread’s <strong>account</strong>: what it owes and its shares of the right to start threads that never end.<sup class="footnote-reference" id="fr-n22-1"><a href="#footnote-n22">22</a></sup> Most triples leave the account alone, and the spec file has a separate form, <code>changes</code>, “whose postcondition says what becomes of the thread’s account.” Chapter 10 is about what the account is for. The point here is structural. Obligations that Chapter 5 called “linear” at the type level reappear in the logic as resources in the account, with their own accounting. This is where the logic keeps the things the theorem depends on.</p>
+<p>The triple itself, in <code>logic/triples/src/Triple.antt</code>, is a single field:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Triple.antt</code></div>
+
+<pre><code class="language-antt">pub record Triple {A : Type 0} (c : Claim) (pre : Assertion) (t : Code A) (post : A → Assertion)
+    : Type (𝓁 + 2) where
+  pub leads : Runs c (at_tree t pre) (at_return post)
+</code></pre>
+<p>“A thread that has I of its tree goes on to a tree where it has O.” The relation <code>Leads</code> is defined over a system of states and steps, with a flag <code>MayRepeat = ¬ (IsTotal c.fold)</code>: “only partial code may repeat.” So the same notion covers both partial and total triples. A partial triple may loop forever, and a total one can’t. In my reading, the part of Chapter 1’s partial-correctness escape clause that allows looping forever comes down to that flag. (Totality also needs the fold’s measure, and running out of stack or tables is a separate allowance that every contract makes.)</p>
+<h2 id="99-mut-and-its-last-value"><a class="header" href="#99-mut-and-its-last-value">9.9 <code>&amp;mut</code> and its last value</a></h2>
+<p>Verifying a function that takes <code>&amp;mut T</code> raises a question that RustBelt didn’t have to answer, because it only proved safety. What does the <em>caller</em> learn about the value after the borrow ends?</p>
+<div class="snippet-tag">Checked: compiles with <code>rattle build --unproved</code></div>
+
+<pre><code class="language-rust">// Illustrative: compiled, but its proof isn't shown or checked.
+fn bump(x: &amp;mut u32)
+    requires { x.old &lt; 4294967295 }
+    ensures { x.new ≡ x.old + 1 }
+{ *x += 1; }</code></pre>
+<p>At the call site, the caller hands over <code>&amp;mut v</code>. The callee can’t return “the final value” at the moment it starts, because it doesn’t know yet, and the reference might be passed on, split into parts or stored. Yet the caller’s contract has to talk about it.</p>
+<p><strong>Prophecies.</strong> RustHorn (Matsushita, Tsukada and Kobayashi, ESOP 2020) modeled a <code>&amp;mut</code> as a pair: the current value and a <strong>prophecy</strong> of its final value. The final value is a logical variable whose value is fixed later, when the borrow ends. This turns Rust programs with borrows into purely functional constraints, which RustHorn sent to an automated solver. Creusot (Denis, Jourdan and Marché, 2022) adopted prophecies in a deductive verifier, writing the final value as <code>^x</code>. Iris got prophecy variables as a primitive (Jung and colleagues, POPL 2020), and RustHornBelt (Matsushita, Denis, Jourdan and Dreyer, PLDI 2022) proved RustHorn’s style sound for RustBelt’s types, including <code>unsafe</code> code.</p>
+<p>Prophecies are subtle in a separation logic, because an assertion that depends on one is “true” now for reasons that haven’t happened yet. In RustHornBelt, a type’s ownership predicate takes a <em>clairvoyant</em> value, a function of the prophecy assignment, and the proof stays parametric in that assignment until a prophecy is resolved. So ownership there does depend on prophecies, which is the point Chapter 8 (§8.6) makes.</p>
+<p><strong>Ghost names.</strong> Rattle borrows from both lines. Its notes on related work credit RefinedRust (Gäher and colleagues, PLDI 2024) for “ghost names for <code>&amp;mut</code>”, and RustHornBelt for “observations of a reference’s last value”.<sup class="footnote-reference" id="fr-n23-1"><a href="#footnote-n23">23</a></sup> A <code>&amp;mut</code>’s model is a ghost name <code>γ</code> and the value now. The by-hand guide: “A <code>&amp;mut</code>’s model is <code>mut γ now</code>, where <code>γ</code> is a number that names it. A clause’s <code>.old</code> is <code>now</code>, and its <code>.new</code> is <code>π γ</code>.”<sup class="footnote-reference" id="fr-n24-1"><a href="#footnote-n24">24</a></sup> The file that implements it, <code>logic/ownership/src/Observations/Tracking.antt</code>, starts like this:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Observations/Tracking.antt</code></div>
+
+<pre><code class="language-antt">-- Ghost names that track the value behind a `&amp;mut`. There are no prophecies.
+--
+-- A name has two halves. The reference has one, and the other lies in the borrow. When a reference
+-- is split, its name follows the names of the parts.
+</code></pre>
+<p>So <code>γ</code> is a ghost variable with two half-shares. The reference holds one and updates the value as it writes. The other half stays in the borrow, where the lender will find it. Facts about final values are <em>observations</em>: <code>observed λ π. P</code> is “a fact about the last values <code>π</code> of <code>&amp;mut</code>s.” When the reference is given up, its current value becomes its last one. The typing library’s README: “Giving up a <code>&amp;mut</code> adds the fact that its last value is its current one. Ownership never depends on a last value, so there are no prophecies.”<sup class="footnote-reference" id="fr-n25-1"><a href="#footnote-n25">25</a></sup></p>
+<p>In my reading, the <code>π</code> here plays the same role as RustHorn’s prophecy assignment: a function from names to final values that clauses can mention. The difference is where it’s allowed. The typing README: “A value is a function of the last values of ghost names, and a fact is an observation about them.” So values and observations may depend on <code>π</code>, but ownership never does. Giving up a reference adds the observation that its last value is its current one.</p>
+<p>Here is the shape of a proof that uses it, from the by-hand guide (the program is <code>tests/programs/by_hand/borrows</code>):<sup class="footnote-reference" id="fr-n26-1"><a href="#footnote-n26">26</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/docs/BY_HAND.md</code></div>
+
+<pre><code class="language-rust">pub fn clear(target: &amp;mut u8)
+    ensures { target.new ≡ 0 }
+{
+    unsafe { *(target as *mut u8) = 0 }
+}</code></pre>
+<p>The proof opens the borrow to get a place (<code>mut_open</code>), writes 0 through the raw pointer, closes the borrow at the new model (<code>mut_close</code>), and then gives the reference up (<code>mut_drop</code>). That last step “fixes its last value, and <code>to_clause</code> turns that fact into the <code>ensures</code>.” The <code>ensures</code> mentions the final value, and the proof never prophesied anything.</p>
+<p>Splitting is where ghost names earn their keep. When <code>&amp;mut [T]</code> is split into an element, <code>element_mut</code>’s proof “trades the slice’s borrow for the element’s, under a new name <code>ε</code>, and for <code>"ends"</code>, which says how <code>π γ</code> follows from <code>π ε</code>”.<sup class="footnote-reference" id="fr-n27-1"><a href="#footnote-n27">27</a></sup> The slice’s final value is then <em>defined</em> as the old slice with the element’s final value written in. That’s the clause <code>all.new ≡ set all.old index result.new</code>.</p>
+<h2 id="910-delayed-sharing"><a class="header" href="#910-delayed-sharing">9.10 Delayed sharing</a></h2>
+<p>RustBelt’s typing rule for <code>&amp;x</code> uses each type’s sharing law, which turns a full borrow of the place into <code>T</code>’s sharing predicate. Rattle credits RustBelt with “delayed sharing” (§9.5), and RustBelt’s model may already postpone sharing what lies behind a pointer until it is used; this book hasn’t confirmed that detail.<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup> What Rattle changes is making the postponement uniform. <code>logic/ownership/src/Stored/Meaning.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Stored/Meaning.antt</code></div>
+
+<pre><code class="language-antt">-- Sharing is delayed. A shared place stays a full borrow until somebody uses its type's sharing law
+-- on it, one level deep.
+abbrev pub delayed : ⦃D : Declarations⦄ → Name → Definition → Lifetime → Model → Pointer → Formula
+delayed T d κ m p = feither (fgiven (MayShareAt (concrete_of T) p) (d.lent κ m p)) (
+    feither (fsome Share λ r. fborrow κ (flent_place T r m p))
+      (when_pinned (fborrow κ (fholds T m (pinned_at p))) d.pinned))
+</code></pre>
+<p>A <code>&amp;'κ T</code> holds an invariant containing <code>delayed T</code>. That invariant holds <em>either</em> <code>T</code>’s <code>lent</code> predicate (once someone has applied the sharing law) <em>or</em> still a full borrow of the place (nobody has looked yet), or the pinned variant. In my reading, the first reader to look inside applies the law and leaves the invariant holding the <code>lent</code> side from then on.</p>
+<p>The README gives the benefit: “Sharing is delayed. A shared place stays a full borrow until someone looks into it, so no spec has to pass a type’s laws.”<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> Code that merely passes a <code>&amp;T</code> along, as generic code does constantly, never has to show that <code>T</code> can be shared. Only code that actually looks inside does.</p>
+<p>It has a surprising consequence for <code>Send</code> and <code>Sync</code>, covered next.</p>
+<h2 id="911-send-and-sync-as-facts-about-formulas"><a class="header" href="#911-send-and-sync-as-facts-about-formulas">9.11 <code>Send</code> and <code>Sync</code> as facts about formulas</a></h2>
+<p>Rust’s <code>Send</code> means a value may move to another thread. <code>Sync</code> means a <code>&amp;T</code> may be shared between threads, which is the same as <code>&amp;T: Send</code>. In RustBelt, both are properties of a type’s predicates. The ownership and sharing predicates take a thread identifier, and <code>T: Send</code> holds when the ownership predicate doesn’t depend on it.</p>
+<p>Rattle does the same thing with syntax. A formula can contain <code>fhere</code>, which means “at the home of the thread that reads it.” A thread reads a formula by <code>shift</code>ing it to its own home.<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> The README: “Each thread reads a formula as its own. Only a type’s definition says ‘this thread’, as <code>Cell</code>’s sharing does. An impl of <code>Send</code> or <code>Sync</code> owes that every thread reads the definition alike, and a spawn passes only such formulas.”<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup></p>
+<p><code>Cell&lt;T&gt;</code> is the clearest example. Its definition, in <code>library/core/specs/Cells/PlainCell.antt</code>, says:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/core/specs/Cells/PlainCell.antt</code></div>
+
+<pre><code class="language-antt">-- Its owner has a T, on any thread. Behind a `&amp;`, only the thread that holds the `&amp;` can open it.
+abbrev pub definition : ⦃D : Declarations⦄ → Concrete → Name → Definition
+definition c T = record {
+  owned = λ _ v. fsome Model λ m. fown T m (content_in v);
+  lent = λ β _ p.
+      let content = field_pointer c 0 0 p in
+      fgiven (IsPlace c p) (
+        fhere λ thread.
+          fthread_cell thread content.address (fborrow β (fsome Model λ m. fplace T m content)));
+  pinned = none;
+}
+</code></pre>
+<p>The <code>owned</code> part doesn’t mention a thread, so <code>Cell&lt;T&gt;</code> can be <code>Send</code> when <code>T</code> is (<code>unsafe impl&lt;T: Send&gt; Send for Cell&lt;T&gt; {}</code>).<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup> The <code>lent</code> part says <code>fhere</code>, so its sharing predicate is tied to a thread. In my reading, that is exactly why <code>Cell&lt;T&gt;</code> has no <code>Sync</code> impl: the goal for one could never be met.</p>
+<p>The obligation is a definition you can compute. The logic defines <code>IsThreadless</code>: a formula “never says <code>fhere</code>, owns only <code>Send</code> types and shares only <code>Sync</code> ones.”<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup> The core library’s README describes the goal the compiler generates: a type with an <code>impl Owns</code> that is <code>Send</code> or <code>Sync</code> “has the goal <code>NAME-threads</code>”, and “the compiler tries <code>hlevel by_shape</code>, which goes down the definition and stops at any part that doesn’t compute.”<sup class="footnote-reference" id="fr-n34-1"><a href="#footnote-n34">34</a></sup> Types without a hand-written ownership definition are <code>Send</code> and <code>Sync</code> whenever their fields are.</p>
+<p>Now the consequence of delayed sharing. In Rust, <code>Sync</code> doesn’t imply <code>Send</code>: <code>MutexGuard</code> is <code>Sync</code> but must be released on the thread that locked it. In Rattle’s logic, a shared place may still be a full borrow, and a full borrow carries ownership. So sharing <code>&amp;T</code> across threads can amount to moving ownership of <code>T</code>. The logic therefore treats every <code>Sync</code> type as <code>Send</code>: “So here a <code>Sync</code> type is <code>Send</code> too.”<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup> The README states the cost plainly: “So only the type checker keeps a lock’s guard on its thread, and a <code>Sync</code> wrapper that owns an <code>Rc</code> has no proof.”<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup> The source language keeps Rust’s rules, but the logic can’t justify the distinction. So the guarantee that a guard stays on its thread rests on the front end’s type checker, not on the theorem. Rattle’s threat model lists the front end as trusted (“a bug in lowering source to MIR or in reading a contract means that we verify the wrong program or statement”), and the type checker isn’t proved. Only the borrow checker and proof generator are untrusted, “since AnTT checks their output.”<sup class="footnote-reference" id="fr-n37-1"><a href="#footnote-n37">37</a></sup></p>
+<h2 id="912-the-type-system-does-the-bookkeeping"><a class="header" href="#912-the-type-system-does-the-bookkeeping">9.12 The type system does the bookkeeping</a></h2>
+<p>Chapter 7 described how Rattle turns the borrow checker’s answer into a derivation the logic checks. This section is about why that’s <em>possible</em>. Most of separation logic’s bookkeeping is already done by a Rust-like type system.</p>
+<p>An Iris proof of a safe Rust function spends its effort splitting <code>∗</code>-conjunctions for callees, framing the rest, opening and closing borrows, tracking lifetime tokens, and collecting ownership back when lifetimes end. The borrow checker already computes nearly all of that: which places are moved or lent, to which loan, and when each loan ends. What it doesn’t know is the <em>values</em>.</p>
+<p>Rattle splits the work along that line. From the README of the compiler’s derivation step:<sup class="footnote-reference" id="fr-n38-1"><a href="#footnote-n38">38</a></sup></p>
+<blockquote>
+<p><strong>Rules handle ownership, and authors handle values.</strong> A derivation never mentions a value or a clause. It leaves named goals, which need separation logic only for a starred clause, such as <code>requires*</code>.</p>
+</blockquote>
+<p>The typing rules are lemmas in the separation logic, one per rule of a derivation, and the checker proves once that any derivation it accepts follows from them.<sup class="footnote-reference" id="fr-n39-1"><a href="#footnote-n39">39</a></sup> The typing library’s big ideas show how closely the logic follows the borrow checker: “A context is the borrow checker’s state.” “Between statements no borrow is open. A <code>&amp;mut</code> whose parts are lent is <em>parked</em>: closed with contents that will be whole by the time its lifetime ends. So lifetimes end in any order, and a context is a formula that a coroutine can store.” “Shared loans are pushed down to the leaves,” so “a whole and a part can be shared at once, and either loan can end first.”</p>
+<p>The author of a safe function writes <code>requires</code> and <code>ensures</code> about models and never sees <code>∗</code>. The goals they get are about lists and numbers (Chapter 8). Separation logic shows up for a safe-code author only when they ask for it, with a starred clause (<code>requires*</code>, <code>ensures*</code>) that talks about ownership directly.</p>
+<p>How does this compare with other Rust verifiers?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>System</th><th>Logic underneath</th><th>How it uses Rust’s types</th><th>User writes</th></tr>
+</thead>
+<tbody>
+<tr><td>RustBelt (2018)</td><td>Iris</td><td>Proves the type system sound, once</td><td>Proofs of <code>unsafe</code> libraries in Iris</td></tr>
+<tr><td>Prusti (2019)</td><td>Viper (permission-based)</td><td>Generates permissions from types</td><td>First-order specs</td></tr>
+<tr><td>RustHorn / Creusot</td><td>First-order logic with prophecies</td><td>Types justify erasing the heap</td><td>First-order specs with <code>^x</code></td></tr>
+<tr><td>Verus (2023)</td><td>SMT, with linear ghost permissions</td><td>Ghost permissions are Rust values</td><td>Specs and ghost code</td></tr>
+<tr><td>RefinedRust (2024)</td><td>Iris, inside Coq/Rocq</td><td>Refinement types, automated in Iris</td><td>Annotations, proofs of side conditions</td></tr>
+<tr><td>Rattle</td><td>Iris-style logic in AnTT</td><td>The borrow checker’s state becomes a derivation</td><td>Value-level clauses, plus separation logic for <code>unsafe</code> and starred clauses</td></tr>
+</tbody>
+</table>
+</div>
+<p>My interpretation: Rattle is closest to RefinedRust in foundations (everything checked against an Iris-style logic) and closest to Creusot in what the user sees (plain clauses about models, with final values of <code>&amp;mut</code>). The distinctive part is that the bridge between them, the derivation, comes from an untrusted borrow checker and is checked, not trusted.</p>
+<h2 id="913-unsafe-code-proved-by-hand"><a class="header" href="#913-unsafe-code-proved-by-hand">9.13 Unsafe code, proved by hand</a></h2>
+<p>When code follows a raw pointer, no typing rule applies, and the author writes the separation-logic proof. Rattle’s guide warns that this is “much more work.”<sup class="footnote-reference" id="fr-n40-1"><a href="#footnote-n40">40</a></sup> <code>docs/BY_HAND.md</code> walks through it, starting with a program that writes a byte through one pointer and reads it through another:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/docs/BY_HAND.md</code></div>
+
+<pre><code class="language-rust">fn main() -&gt; u8
+    ensures { result ≡ 7 }
+{
+    let mut byte: u8 = 0;
+    let start = &amp;raw mut byte;
+    unsafe {
+        let address = addr(start);
+        store(with_addr(start, address), 7);
+        load(start)
+    }
+}</code></pre>
+<p>The assertions available are the ones from §9.2, adapted to typed memory:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Assertion</th><th>What it owns (from <code>docs/BY_HAND.md</code>)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>room c p</code></td><td>“A place at <code>p</code> for the MIR type <code>c</code>, which needn’t hold a value”</td></tr>
+<tr><td><code>points c q p v</code></td><td>“The share <code>q</code> of such a place, which holds <code>v</code>. Any share can read, and only <code>whole</code> can write.”</td></tr>
+<tr><td><code>raw_bytes p n</code></td><td>“<code>n</code> bytes at <code>p</code>”</td></tr>
+<tr><td><code>own T m v</code></td><td>“All that the value <code>v</code> of the source type <code>T</code> owns”</td></tr>
+<tr><td><code>shared T κ m p</code></td><td>“What a <code>&amp;'κ T</code> to <code>p</code> has. It can be copied.”</td></tr>
+<tr><td><code>alive τ</code></td><td>“A token, which keeps the lifetime <code>τ.lifetime</code> from ending”</td></tr>
+<tr><td><code>observed λ π. P</code></td><td>“A fact about the last values <code>π</code> of <code>&amp;mut</code>s”</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>points</code> is Reynolds’s <code>↦</code> with Boyland’s fraction, <code>alive</code> is RustBelt’s lifetime token, and <code>observed</code> is §9.9. The proof is a script with one step per MIR statement: <code>reserving</code> yields a <code>room</code>, <code>storing</code> turns it into <code>points</code>, <code>loading</code> reads, and <code>releasing</code> gives the storage back. The whole proof of <code>main</code> is about fifteen lines.</p>
+<p>Three things in this part of the design are worth noting.</p>
+<p><strong>Ownership, not the machine, rules out memory errors.</strong> The logic’s README says the theorem “doesn’t rule out going past the end of a heap allocation, using a freed <code>Box</code> or freeing one twice, since those needn’t fault on the machine. Only the logic refuses them. It goes by who owns the bytes, so a raw pointer to a freed block may be used again by whoever gets those bytes next.”<sup class="footnote-reference" id="fr-n41-1"><a href="#footnote-n41">41</a></sup> This is the other side of Chapter 3’s decision to have no aliasing model in MIR. There’s no Stacked Borrows or Tree Borrows to say when a pointer has lost its right to access memory. Instead the right to access is a separation-logic resource, and a proof must hold one.</p>
+<p><strong>A type may define its own ownership.</strong> An <code>unsafe impl Owns</code> gives a type’s <code>Definition</code> directly. The by-hand guide’s example is a <code>Held(NonNull&lt;u64&gt;)</code> that owns one heap word.<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup> Its <code>owned</code> formula says the value is a pointer <code>p</code> and the owner holds <code>value_at word p model ⋆ allocation word p 1</code>. Every function that reaches the field is then proved by hand, and if the type is <code>Send</code> or <code>Sync</code>, so is the <code>-threads</code> goal of §9.11. This is RustBelt’s method of verifying an <code>unsafe</code> library against its type’s predicates, turned into a language feature.</p>
+<p><strong>Invariants on atomics.</strong> “A clause sees nothing inside an <code>AtomicU32</code>. To keep an invariant on one, wrap it in such a type.” The guide’s example keeps an atomic always even, and the proof shows that <code>fetch_add(2, Relaxed)</code> preserves evenness “whichever value it finds”.<sup class="footnote-reference" id="fr-n43-1"><a href="#footnote-n43">43</a></sup> It’s an Iris-style invariant, opened for one atomic step, and the README notes the rule: “An atomic step opens one atomic invariant.”<sup class="footnote-reference" id="fr-n44-1"><a href="#footnote-n44">44</a></sup></p>
+<p>The documentation is candid about the tools. The by-hand guide ends with “What has no tool yet”, including “No step lends two parts and keeps a rest”.</p>
+<h2 id="914-limits"><a class="header" href="#914-limits">9.14 Limits</a></h2>
+<p>The README lists many limits that touch this chapter. These matter most for a reader of contracts:<sup class="footnote-reference" id="fr-n45-1"><a href="#footnote-n45">45</a></sup></p>
+<ul>
+<li><strong>Halves only.</strong> “Shares split only in halves.” There’s no <code>p ↦⅓ v</code>.</li>
+<li><strong>No wands or <code>∀</code> directly in a type.</strong> “A type can own a wand or a <code>for all</code> only through a borrow or an invariant.” This keeps every type’s definition monotone, which the stored-formula design needs.</li>
+<li><strong>No triples in assertions.</strong> “There is no weakest precondition, since a triple is a derivation.” Higher-order specs go through <code>fspec</code> and rows.</li>
+<li><strong>A row holds formulas, not arbitrary assertions.</strong> So a closure’s contract can’t simply be its body’s weakest precondition. The enclosing function’s proof picks “a private row instead”, which the compiler infers.<sup class="footnote-reference" id="fr-n46-1"><a href="#footnote-n46">46</a></sup></li>
+<li><strong>Escaping loans need <code>elastic</code> types.</strong> “A loan can escape on just one branch only in a covariant position of a type that is named <code>elastic</code>,” which references, slices, structs, enums, <code>Box</code> and <code>Rc</code> are, and arrays, guards, coroutines, function pointers and <code>dyn</code> aren’t yet.</li>
+<li><strong>The definitions may change.</strong> “All of the logic beyond the choice tree, its folds and the form of a spec may still change.”</li>
+</ul>
+<h2 id="915-summary"><a class="header" href="#915-summary">9.15 Summary</a></h2>
+<ul>
+<li>Hoare logic struggles with aliasing because assertions are about the whole state. Separation logic (BI; Ishtiaq and O’Hearn; O’Hearn, Reynolds and Yang; Reynolds 2002) makes them about owned <em>pieces</em>, and the frame rule lets a specification mention only its footprint. Rattle proves the frame rule as a lemma.</li>
+<li>Concurrent separation logic made disjoint ownership a proof of race freedom and locks a way to transfer ownership. Iris derived the later features, permissions, ghost state and invariants, from resource algebras and invariants. Rattle’s logic is Iris-shaped and affine, with shares that split only in halves.</li>
+<li>RustBelt gave each type an ownership and a sharing predicate. Rattle’s <code>Definition</code> has both, plus one for pinned places, and each takes a model so that contracts can talk about values. Assertions depend on a thread’s view, so memory changes hands only through release and acquire.</li>
+<li>Borrows and invariants store <em>formulas</em>, a syntactic datatype (after Ni and Shao, and Nola). Ownership is the least solution of all crates’ definitions, built by unfolding to a finite depth that stops at each borrow, so there’s no step index and no later modality. The price: definitions must be monotone (wands and <code>∀</code> only under a borrow or an invariant), and no triples in assertions.</li>
+<li>A spec is any predicate on a run. Callers use <em>rows</em>, triples stored as data, and the run carries the thread’s account of obligations.</li>
+<li>A <code>&amp;mut</code>’s final value is tracked by a ghost name, not a prophecy. Values and observations may depend on last values, but ownership never does. In RustHornBelt, by contrast, ownership takes clairvoyant values.</li>
+<li>Sharing is delayed, an idea Rattle credits to RustBelt and applies uniformly, one level deep, so no spec has to pass a type’s sharing laws. In the logic every <code>Sync</code> type is therefore also <code>Send</code>, and keeping a guard on its thread is left to the trusted front end’s type checker. <code>Send</code> and <code>Sync</code> are computable facts about a type’s formulas.</li>
+<li>The borrow checker’s state is most of the bookkeeping: typing rules are separation-logic lemmas, derivations come from the untrusted borrow checker, and safe-code authors write value-level clauses. Unsafe code is proved by hand, in scripts that step through MIR.</li>
+</ul>
+<h2 id="916-exercises"><a class="header" href="#916-exercises">9.16 Exercises</a></h2>
+<p><strong>1. The frame rule by hand.</strong> Using only the small axiom <code>{ p ↦ _ } *p := 7 { p ↦ 7 }</code> and the frame rule from §9.2, derive <code>{ p ↦ 3 ∗ q ↦ 4 } *p := 7 { p ↦ 7 ∗ q ↦ 4 }</code>. Then explain why the same derivation says nothing about a program in which <code>p</code> and <code>q</code> might be equal, and what a Hoare-logic proof of the same fact would have to state instead.</p>
+<p><em>Hint:</em> What does <code>∗</code> already say about <code>p</code> and <code>q</code>?</p>
+<p><strong>2. Find the flaw.</strong> A colleague argues: “<code>Cell&lt;T&gt;</code>’s <code>owned</code> formula doesn’t mention a thread, so <code>Cell&lt;T&gt;</code> should be <code>Sync</code> as well as <code>Send</code>.” Using the definition quoted in §9.11, explain what is wrong with the argument. Which part of the definition decides <code>Sync</code>, and why?</p>
+<p><strong>3. Reading shares.</strong> Open <code>logic/assertions/src/Shares.antt</code> in Rattle’s repository. Find how two shares are joined back into one, and the comment on <code>Changes</code>. Which shares can read a cell, and which can change it? Explain why a <code>p ↦⅓ v</code> can’t be written with this <code>Share</code> type, and what would have to change to allow it.</p>
+<p><strong>4. Why evens stay even.</strong> Read <code>tests/programs/by_hand/atomic/src/</code> in Rattle’s repository. <code>Evens::next</code> adds 2 with <code>fetch_add</code> and its doc comment says “It wraps, which keeps the number even.” Explain why wrapping at 2^32 preserves evenness. Then explain why its <code>ensures</code> needs the <code>unsafe impl Owns</code> and an invariant at all, using the quote in §9.13 about what a clause can see inside an <code>AtomicU32</code>.</p>
+<p><strong>5. Who refuses it?</strong> Write a small program that tries to let two threads use one <code>Cell&lt;u8&gt;</code> through a shared reference. Before building it with <code>rattle build --unproved</code>, predict whether it is refused, and by which part of Rattle: the type checker in the front end, or the logic. Then build it and compare.</p>
+<p><em>Hint:</em> <code>--unproved</code> skips proofs. Reread the end of §9.11 on what keeps Rust’s <code>Send</code>/<code>Sync</code> rules in force.</p>
+<h2 id="further-reading-for-chapter-9"><a class="header" href="#further-reading-for-chapter-9">Further reading for Chapter 9</a></h2>
+<ul>
+<li>R. M. Burstall, “Some Techniques for Proving Correctness of Programs which Alter Data Structures,” <em>Machine Intelligence 7</em>, 1972.</li>
+<li>R. Bornat, “Proving Pointer Programs in Hoare Logic,” MPC 2000.</li>
+<li>P. W. O’Hearn and D. J. Pym, “The Logic of Bunched Implications,” <em>Bulletin of Symbolic Logic</em>, 1999.</li>
+<li>S. Ishtiaq and P. W. O’Hearn, “BI as an Assertion Language for Mutable Data Structures,” POPL 2001.</li>
+<li>P. O’Hearn, J. Reynolds and H. Yang, “Local Reasoning about Programs that Alter Data Structures,” CSL 2001.</li>
+<li>J. C. Reynolds, “Separation Logic: A Logic for Shared Mutable Data Structures,” LICS 2002.</li>
+<li>P. W. O’Hearn, “Resources, Concurrency and Local Reasoning,” CONCUR 2004 (journal version <em>TCS</em> 2007). S. Brookes, “A Semantics for Concurrent Separation Logic,” CONCUR 2004 (journal version <em>TCS</em> 2007).</li>
+<li>J. Boyland, “Checking Interference with Fractional Permissions,” SAS 2003. R. Bornat, C. Calcagno, P. O’Hearn and M. Parkinson, “Permission Accounting in Separation Logic,” POPL 2005.</li>
+<li>S. Owicki and D. Gries, “An Axiomatic Proof Technique for Parallel Programs I,” <em>Acta Informatica</em>, 1976.</li>
+<li>V. Vafeiadis and M. Parkinson, “A Marriage of Rely/Guarantee and Separation Logic,” CONCUR 2007.</li>
+<li>T. Dinsdale-Young et al., “Concurrent Abstract Predicates,” ECOOP 2010; “Views: Compositional Reasoning for Concurrent Programs,” POPL 2013.</li>
+<li>A. W. Appel and D. McAllester, “An Indexed Model of Recursive Types for Foundational Proof-Carrying Code,” <em>TOPLAS</em>, 2001. A. W. Appel, P.-A. Melliès, C. Richards and J. Vouillon, “A Very Modal Model of a Modern, Major, General Type System,” POPL 2007.</li>
+<li>R. Jung et al., “Iris: Monoids and Invariants as an Orthogonal Basis for Concurrent Reasoning,” POPL 2015. R. Jung et al., “Iris from the Ground Up,” <em>JFP</em>, 2018. R. Krebbers, A. Timany and L. Birkedal, “Interactive Proofs in Higher-Order Concurrent Separation Logic,” POPL 2017.</li>
+<li>Z. Ni and Z. Shao, “Certified Assembly Programming with Embedded Code Pointers,” POPL 2006.</li>
+<li>R. Jung, J.-H. Jourdan, R. Krebbers and D. Dreyer, “RustBelt: Securing the Foundations of the Rust Programming Language,” POPL 2018.</li>
+<li>H.-H. Dang, J.-H. Jourdan, J.-O. Kaiser and D. Dreyer, “RustBelt Meets Relaxed Memory,” POPL 2020.</li>
+<li>Y. Matsushita, T. Tsukada and N. Kobayashi, “RustHorn: CHC-based Verification for Rust Programs,” ESOP 2020. Y. Matsushita, X. Denis, J.-H. Jourdan and D. Dreyer, “RustHornBelt,” PLDI 2022.</li>
+<li>L. Gäher et al., “RefinedRust: A Type System for High-Assurance Verification of Rust Programs,” PLDI 2024.</li>
+<li>Y. Matsushita and T. Tsukada, “Nola,” PLDI 2025.</li>
+<li>Related verifiers: Smallfoot (Berdine, Calcagno, O’Hearn, 2005); Calcagno et al., “Compositional Shape Analysis by Means of Bi-Abduction,” POPL 2009; VeriFast (Jacobs et al., NFM 2011); Viper (Müller, Schwerhoff, Summers, VMCAI 2016); Prusti (Astrauskas et al., OOPSLA 2019); Creusot (Denis, Jourdan, Marché, 2022); Verus (Lattuada et al., OOPSLA 2023).</li>
+<li>Rattle sources: <code>rattle/logic/README.md</code> (big ideas, what to read, limits), <code>rattle/RELATED_WORK.md</code> (the <code>logic/sep, logic/types and logic/contracts</code> and <code>compiler/proving/derivation</code> entries), <code>rattle/logic/assertions/src/{Assertion,Views,Shares,Ghost,Algebra}.antt</code>, <code>rattle/logic/sep/src/Triple.antt</code> (<code>frame</code>), <code>rattle/logic/triples/src/Triple.antt</code>, <code>rattle/logic/specs/src/{Spec,Accounts}.antt</code>, <code>rattle/logic/ownership/src/{Formula,Meaning,Shift,Marking,Setting}.antt</code>, <code>rattle/logic/ownership/src/Stored/{World,Meaning}.antt</code>, <code>rattle/logic/ownership/src/Observations/Tracking.antt</code>, <code>rattle/logic/types/src/Builtin/{Mutable,Shared}.antt</code>, <code>rattle/logic/typing/README.md</code>, <code>rattle/compiler/proving/derivation/README.md</code>, <code>rattle/docs/BY_HAND.md</code>, <code>rattle/docs/GUIDE.md</code>, <code>rattle/library/core/README.md</code>, <code>rattle/library/core/src/cell/plain_cell.rt</code>, <code>rattle/library/core/specs/Cells/PlainCell.antt</code>, and <code>antt/port/seplogic/README.md</code>.</li>
+<li>This chapter’s examples are quoted from the repository’s documentation and test programs (<code>rattle/tests/programs/operations</code>, <code>rattle/tests/programs/by_hand/{borrows,held,atomic}</code>). None of them were compiled or checked for this book.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-n1">
+<p>Some accounts credit the CSL 2001 paper of O’Hearn, Reynolds and Yang with identifying this property. The point itself, that the frame rule needs a semantics in which unowned access faults, is standard. <a href="#fr-n1-1">↩</a></p>
+</li>
+<li id="footnote-n2">
+<p><code>rattle/logic/README.md:84</code>: apart from what it lists as trusted, “AnTT checks the rest, with no axiom”. This book didn’t trace the proof of <code>frame</code> itself. <a href="#fr-n2-1">↩</a></p>
+</li>
+<li id="footnote-n3">
+<p><code>rattle/logic/README.md:193</code>, in “Limits”. <a href="#fr-n3-1">↩</a></p>
+</li>
+<li id="footnote-n4">
+<p><code>rattle/RELATED_WORK.md:100</code> (Jung et al., <em>Iris from the Ground Up</em>) and <code>rattle/RELATED_WORK.md:101</code> (Krebbers, Timany and Birkedal). <a href="#fr-n4-1">↩</a></p>
+</li>
+<li id="footnote-n5">
+<p><code>rattle/docs/BY_HAND.md</code>. The comparison with <code>iDestruct</code> is the author’s analogy, not Rattle’s. <a href="#fr-n5-1">↩</a></p>
+</li>
+<li id="footnote-n6">
+<p><code>rattle/logic/assertions/src/Assertion.antt</code>, the comment on <code>emp</code>. <a href="#fr-n6-1">↩</a></p>
+</li>
+<li id="footnote-n7">
+<p><code>rattle/logic/README.md:132</code>, in “What <code>IsCorrect</code> doesn’t say”. <code>rattle/logic/guarantees/README.md:43</code> says the same. <a href="#fr-n7-1">↩</a></p>
+</li>
+<li id="footnote-n8">
+<p><code>antt/port/seplogic/README.md</code>. <a href="#fr-n8-1">↩</a></p>
+</li>
+<li id="footnote-n9">
+<p><code>rattle/RELATED_WORK.md:102</code>. <a href="#fr-n9-1">↩</a></p>
+</li>
+<li id="footnote-n10">
+<p><code>rattle/RELATED_WORK.md:78</code> lists Kaiser et al. and Dang et al. together, and <code>rattle/RELATED_WORK.md:103</code> credits Dang et al. with “assertions and lifetime tokens that depend on a view”. The lineage from Kaiser et al. to RustBelt Meets Relaxed Memory is the author’s inference. <a href="#fr-n10-1">↩</a></p>
+</li>
+<li id="footnote-n11">
+<p><code>rattle/logic/assertions/src/Ghost.antt</code>: the fields <code>Table.objective</code> and <code>Registry.entry_objective</code>. “Most ghost state is objective” is the author’s generalization. <a href="#fr-n11-1">↩</a></p>
+</li>
+<li id="footnote-n12">
+<p><code>rattle/logic/README.md:34</code>, in “Big ideas”. <a href="#fr-n12-1">↩</a></p>
+</li>
+<li id="footnote-n13">
+<p><code>rattle/logic/ownership/src/Stored/World.antt</code>, the comment on <code>foreseen</code>. <a href="#fr-n13-1">↩</a></p>
+</li>
+<li id="footnote-n14">
+<p>Hiroshi Nakano (2000) is usually credited with the later modality itself. “Packaged” is meant to avoid claiming that the 2007 paper invented it. <a href="#fr-n14-1">↩</a></p>
+</li>
+<li id="footnote-n15">
+<p>From memory of the paper’s subtitle, “later-free ghost state for verifying termination”. Rattle’s notes on related work confirm only “borrows and invariants that hold formulas, with no later modality” (<code>rattle/RELATED_WORK.md:105</code>). <a href="#fr-n15-1">↩</a></p>
+</li>
+<li id="footnote-n16">
+<p><code>rattle/RELATED_WORK.md:107</code> (Ni and Shao) and <code>rattle/RELATED_WORK.md:105</code> (Nola). <a href="#fr-n16-1">↩</a></p>
+</li>
+<li id="footnote-n17">
+<p><code>rattle/logic/README.md:35</code>, in “Big ideas”. <a href="#fr-n17-1">↩</a></p>
+</li>
+<li id="footnote-n18">
+<p><code>rattle/logic/ownership/src/Stored/World.antt</code>. <a href="#fr-n18-1">↩</a></p>
+</li>
+<li id="footnote-n19">
+<p><code>rattle/logic/ownership/src/Formula.antt</code>. The quote about <code>in_full</code> is from <code>rattle/logic/ownership/src/Stored/Meaning.antt</code>. <a href="#fr-n19-1">↩</a></p>
+</li>
+<li id="footnote-n20">
+<p><code>rattle/logic/README.md:29</code>, in “Big ideas”. <a href="#fr-n20-1">↩</a></p>
+</li>
+<li id="footnote-n21">
+<p><code>rattle/logic/README.md</code>, “Termination and deadlock” (around line 141). This is a paraphrase of a terse sentence: “By reading, <code>Mutex::lock</code> doesn’t have it, since it has rows for a mutex with no level; a caller that requires a level can.” The reading of “can” here may be off. <a href="#fr-n21-1">↩</a></p>
+</li>
+<li id="footnote-n22">
+<p><code>rattle/logic/specs/src/Accounts.antt</code>. The form <code>changes</code> is in <code>rattle/logic/specs/src/Spec.antt</code>. <a href="#fr-n22-1">↩</a></p>
+</li>
+<li id="footnote-n23">
+<p><code>rattle/RELATED_WORK.md:106</code> (RefinedRust, with its OOPSLA 2026 follow-up) and <code>rattle/RELATED_WORK.md:163</code> (RustHornBelt). Whether RefinedRust itself avoids prophecies entirely isn’t settled here, so the text says only what Rattle credits it with. <a href="#fr-n23-1">↩</a></p>
+</li>
+<li id="footnote-n24">
+<p><code>rattle/docs/BY_HAND.md</code>. <a href="#fr-n24-1">↩</a></p>
+</li>
+<li id="footnote-n25">
+<p><code>rattle/logic/typing/README.md</code>, as is the next quote from “the typing README”. <a href="#fr-n25-1">↩</a></p>
+</li>
+<li id="footnote-n26">
+<p><code>rattle/docs/BY_HAND.md</code>. The steps described below (<code>mut_open</code>, <code>mut_close</code>, <code>mut_drop</code>, <code>to_clause</code>) are from the same file; this book didn’t run the proof. <a href="#fr-n26-1">↩</a></p>
+</li>
+<li id="footnote-n27">
+<p><code>rattle/docs/BY_HAND.md</code>. <a href="#fr-n27-1">↩</a></p>
+</li>
+<li id="footnote-n28">
+<p>The credit is at <code>rattle/RELATED_WORK.md:102</code>. This book’s description of RustBelt converting a full borrow to the sharing predicate at the moment of sharing is from memory of the paper. Since Rattle credits RustBelt with delayed sharing, the contrast drawn here may overstate the difference. <a href="#fr-n28-1">↩</a></p>
+</li>
+<li id="footnote-n29">
+<p><code>rattle/logic/README.md:38</code>, in “Big ideas”. <a href="#fr-n29-1">↩</a></p>
+</li>
+<li id="footnote-n30">
+<p><code>rattle/logic/ownership/src/Shift.antt</code>. <a href="#fr-n30-1">↩</a></p>
+</li>
+<li id="footnote-n31">
+<p><code>rattle/logic/README.md:36</code>, in “Big ideas”. <a href="#fr-n31-1">↩</a></p>
+</li>
+<li id="footnote-n32">
+<p><code>rattle/library/core/src/cell/plain_cell.rt:24</code>. The claim that there is no <code>Sync</code> impl is the author’s reading of the library; a search of <code>rattle/library</code> for <code>Sync for Cell</code> finds none. <a href="#fr-n32-1">↩</a></p>
+</li>
+<li id="footnote-n33">
+<p><code>rattle/logic/ownership/src/Marking.antt</code>. <a href="#fr-n33-1">↩</a></p>
+</li>
+<li id="footnote-n34">
+<p><code>rattle/library/core/README.md</code>. <a href="#fr-n34-1">↩</a></p>
+</li>
+<li id="footnote-n35">
+<p><code>rattle/logic/ownership/src/Setting.antt</code>. <a href="#fr-n35-1">↩</a></p>
+</li>
+<li id="footnote-n36">
+<p><code>rattle/logic/README.md:182</code>, in “Crates and contracts”. <a href="#fr-n36-1">↩</a></p>
+</li>
+<li id="footnote-n37">
+<p><code>rattle/docs/THREAT_MODEL.md</code>. <a href="#fr-n37-1">↩</a></p>
+</li>
+<li id="footnote-n38">
+<p><code>rattle/compiler/proving/derivation/README.md</code>. <a href="#fr-n38-1">↩</a></p>
+</li>
+<li id="footnote-n39">
+<p><code>rattle/logic/typing/README.md</code>, which is also the source of the quotes that follow in this paragraph. <a href="#fr-n39-1">↩</a></p>
+</li>
+<li id="footnote-n40">
+<p><code>rattle/docs/GUIDE.md</code>. <a href="#fr-n40-1">↩</a></p>
+</li>
+<li id="footnote-n41">
+<p><code>rattle/logic/README.md:132</code>, in “What <code>IsCorrect</code> doesn’t say”. <a href="#fr-n41-1">↩</a></p>
+</li>
+<li id="footnote-n42">
+<p><code>rattle/docs/BY_HAND.md</code>. The program is <code>rattle/tests/programs/by_hand/held</code>. <a href="#fr-n42-1">↩</a></p>
+</li>
+<li id="footnote-n43">
+<p><code>rattle/docs/BY_HAND.md</code>, as is the quote about <code>AtomicU32</code> before it. The program is <code>rattle/tests/programs/by_hand/atomic</code>. <a href="#fr-n43-1">↩</a></p>
+</li>
+<li id="footnote-n44">
+<p><code>rattle/logic/README.md:206</code>, in “Types and the machine”. <a href="#fr-n44-1">↩</a></p>
+</li>
+<li id="footnote-n45">
+<p><code>rattle/logic/README.md</code>. The first five quotes are from its “Limits” section: halves at line 193, wands at line 194, weakest preconditions at line 192 and <code>elastic</code> at line 195. The last is from the README’s introduction, line 25. <a href="#fr-n45-1">↩</a></p>
+</li>
+<li id="footnote-n46">
+<p><code>rattle/logic/README.md:185</code>, in “Crates and contracts”. <a href="#fr-n46-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch08.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch10.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch08.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch10.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

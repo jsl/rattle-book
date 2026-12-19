@@ -1,0 +1,475 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>A. The trust ledger - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="appendix-a-the-trust-ledger"><a class="header" href="#appendix-a-the-trust-ledger">Appendix A. The trust ledger</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>A proof moves doubt. It doesn’t remove it. This appendix lists where the doubt ends up.</p>
+</blockquote>
+<p>Chapter 1 argued that “verified” describes a pair: a program and a statement. This appendix lists the third thing in that sentence, the parts that have to be right for the pair to mean anything. Rattle’s own one-line summary is in <code>rattle/docs/THREAT_MODEL.md</code>:</p>
+<blockquote>
+<p>Given a correct trusted base, Rattle is designed so that you can trust a program without reading its proofs, even if their author is careless or looking for a shortcut.</p>
+</blockquote>
+<p>and, from <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>:</p>
+<blockquote>
+<p>Rattle defends against a wrong proof. It doesn’t defend against a wrong specification, a bug in its own trusted parts, or an attacker on the build machine.</p>
+</blockquote>
+<p>The tables below do three things. They list the main trusted components of a Rattle verdict (A.2) and of an AnTT verdict on its own (A.3). They list the assumptions about the machine and kernel that nothing checks at run time (A.4). And they list the components that are <em>untrusted by design</em>: a bug in one of those costs a missing proof, a failed build, or a slower or hungrier program, not a false theorem. One caveat, the lifetime bounds of a returned closure, is in the table (A.5). Section A.6 is a checklist for reducing your reliance on the first three lists.</p>
+<p>Paths are relative to <a href="https://github.com/anthropics/rattle">Rattle’s repository</a>. “Source” names the file that states the trust, not necessarily the code that implements the component.</p>
+<h2 id="a1-how-to-read-a-row"><a class="header" href="#a1-how-to-read-a-row">A.1 How to read a row</a></h2>
+<p>Each row says what the component is, why no proof covers it, the worst outcome the docs name for a bug there, what you can do about it today, and where the docs say so. To keep the tables narrow, the Source column abbreviates four files: <strong>TM</strong> is <code>rattle/docs/THREAT_MODEL.md</code>, <strong>TMD</strong> is <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>, <strong>RR</strong> is <code>rattle/compiler/backend/refinement/README.md</code> and <strong>RD</strong> is the <code>DETAILS.md</code> beside it. Section names follow in parentheses.</p>
+<p>Three words recur. A <em>verdict</em> is the final step of a proved build, which links the crates’ theorems, checks them and writes the executable. A <em>theorem</em> here means a crate’s or program’s statement that AnTT checked. The <em>adversary</em> is the author of <code>proofs/</code>. <code>THREAT_MODEL_DETAILS.md</code> says: “The adversary is the author of <code>proofs/</code>, who may be wrong, lazy or looking for a shortcut within the language.” Everything else, including <code>src/</code>, <code>specs/</code>, build files and the build machine, is out of scope as an attacker.</p>
+<h2 id="a2-the-ledger-for-a-rattle-verdict"><a class="header" href="#a2-the-ledger-for-a-rattle-verdict">A.2 The ledger for a Rattle verdict</a></h2>
+<h3 id="what-you-must-read-yourself"><a class="header" href="#what-you-must-read-yourself">What you must read yourself</a></h3>
+<p>These aren’t bugs in Rattle. They are the part of the trusted base that only you can check, because they <em>are</em> the statement.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What it is</th><th>Why trusted</th><th>A bug could cause</th><th>Reduce reliance</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td><code>main</code>’s contract, and every clause it cites</td><td>It’s the statement being proved</td><td>A true theorem about the wrong property. “A weak <code>ensures</code> says little, and a <code>requires</code> that no caller can meet says nothing.”</td><td>Write the claim yourself in AnTT and prove by <code>refl</code> that <code>main-guarantee</code> equals it (A.6)</td><td>TMD (“Checking what a contract says”)</td></tr>
+<tr><td>A crate’s <code>specs/</code>, and any <code>lemmas/</code> that specs import</td><td>Contracts mean what these definitions say</td><td>Same as above. A tactic, instance or <code>unfold</code> in a spec can choose differently between builds</td><td>Read <code>specs/</code> as code. Prefer plain <code>abbrev</code> definitions over tactic-built ones</td><td>TM; TMD (“Contracts that mislead”)</td></tr>
+<tr><td><code>proofs/Invariants.antt</code> descriptions of statics and thread locals</td><td>“The compiler holds that to the item’s type, but its author picks the model”</td><td>A library theorem resting on a wrong description; a program’s verdict checks it</td><td>Get a program verdict rather than relying on a library theorem</td><td>TMD (“Some claims cover less than they seem to”)</td></tr>
+<tr><td>Each <code>impl Owns</code> a theorem mentions</td><td>“No law constrains how one decodes a value”</td><td>A contract that reads as strong but decodes to something weak</td><td>Read the <code>Value</code>, <code>decode</code> and <code>definition</code> members</td><td><code>rattle/logic/README.md</code> (“What to read”)</td></tr>
+<tr><td>Dependencies’ source, macros and Bazel modules</td><td>“A hostile <code>src/</code>, <code>specs/</code>, build file or command line” is out of scope</td><td>A dependency’s macro can declare items in your crate, even <code>main</code>. A hostile Bazel module “can make any claim pass”</td><td>For Bazel modules, “copy an untrusted library’s files under a build file of your own”. The library’s source and macros still have to be read</td><td>TMD (“The adversary”)</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-proof-checker"><a class="header" href="#the-proof-checker">The proof checker</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What it is</th><th>Why trusted</th><th>A bug could cause</th><th>Reduce reliance</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>AnTT’s main kernel (<code>antt/kernels/judge</code>)</td><td>It decides every “yes”. It is new, and “no person has read it line by line”</td><td>Accept a false proof. AnTT reports at least five wrong answers from this kernel after it landed, at least four of them proofs of ⊥, all since mended</td><td>Recheck with the proved kernel through <code>antt-core</code> (A.3). Bound memory: two faults were 32-bit wraparounds at tens of GiB</td><td>TM; TMD (“How it has been tested”); <code>antt/docs/overview.md</code> (“How it has been attacked”)</td></tr>
+<tr><td>AnTT’s elaborator</td><td>It decides “which statement a text means”, and “no second program checks” that</td><td>Prove a different statement than the text reads. “Over 130 reached its trunk,” by cause</td><td>Run <code>rattle</code> under an outside bound on resident memory, “such as 15 GiB”. Print core terms for important statements</td><td>TMD (“How it has been tested”); <code>antt/docs/what-accepted-says.md</code></td></tr>
+<tr><td>AnTT’s cache and interface files</td><td>Cached items are admitted on trust. AnTT calls it “its weakest part”</td><td>Accept a false statement from stale files. “Over half of the false statements that it is known to have accepted came through the cache”</td><td>Every step starts with an empty cache folder of its own. Bazel’s steps do; <code>.dev</code> doesn’t</td><td>TM (“Known holes”); TMD</td></tr>
+<tr><td>What AnTT infers in or beneath an allowed axiom</td><td>Tactics, instances, implicit arguments and <code>unfold</code> can come out differently between builds</td><td>A false verdict whose printed axiom doesn’t show the reading the proof used: “its printed type may not show this”. Demonstrated “including under Bazel” with a contrived axiom. In a related cache fault, a false verdict printed the axiom’s true reading</td><td>Write those parts out explicitly. Give every step and crate the same library list, in the same order</td><td>TM (“Known holes”); TMD (“How it has been tested”)</td></tr>
+<tr><td>Rattle’s interface to AnTT (the facade)</td><td>Each call into AnTT is assumed to return or abort</td><td>Prove a different statement, or rely on a non-returning call. “About 140 axioms” in <code>rattle</code>’s own verdict come from these calls</td><td>None at the user level</td><td><code>rattle/compiler/antt/src/facade.rt</code>; TMD (“What the compiler’s own proofs say”)</td></tr>
+<tr><td>Axioms a build lists (<code>Prim.Axiom.lem</code>, <code>Prim.Axiom.ac</code>, or a library’s)</td><td>Assumed without proof. AnTT “expects” consistency with LEM and choice “but hasn’t proved it”, and “the usual Cartesian cubical model, which it otherwise relies on, refutes excluded middle”</td><td>“A false axiom proves any contract”</td><td>Avoid them. The logic, library and compiler use none. Read the verdict’s printed axioms</td><td>TM; TMD (“With axioms in proofs”)</td></tr>
+<tr><td>Foreign functions’ contracts</td><td>Each becomes an axiom</td><td>“One false axiom voids every guarantee, including memory safety”</td><td>Read <code>NAME.verdict.axioms</code> as the logic means it, not as C. Give imports <code>&amp;mut</code> or <code>requires*</code></td><td>TM (“With foreign code”); <code>rattle/logic/foreign/README.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-definitions"><a class="header" href="#the-definitions">The definitions</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What it is</th><th>Why trusted</th><th>A bug could cause</th><th>Reduce reliance</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>MIR’s semantics</td><td>All contracts are proved of MIR</td><td>“Make a theorem mean less than it seems to”</td><td>Read it first; it is the base of the reading order</td><td><code>rattle/logic/semantics/README.md</code></td></tr>
+<tr><td><code>IsVerified</code>: the statement of a program’s theorem, with its claims, limits, call table and loader</td><td>It’s what “verified” means</td><td>A program theorem weaker than intended. It “covers only <code>main</code>’s contract”</td><td>Read <code>Verified</code>, <code>Guarantee</code>, <code>Limit</code>, <code>Calls</code>, <code>Crates</code>, <code>Typed</code></td><td><code>rattle/logic/guarantees/README.md</code> (“Reading order”)</td></tr>
+<tr><td>The program logic’s definitions: <code>assertions</code>, <code>triples</code>, <code>ownership</code>, <code>specs</code>, <code>linux/signatures</code>, <code>linux/inputs</code>, <code>descriptions</code>, <code>generated</code>, and <code>glue</code>’s <code>pub from</code> lines</td><td>Every contract other than <code>main</code>’s is stated in the logic</td><td>Make library contracts mean something else. “A mistake in the logic … can’t make [<code>IsVerified</code>] false, unless <code>main</code>’s clauses cite it”</td><td>Rely on program verdicts, whose statement uses only MIR’s semantics</td><td><code>rattle/logic/README.md</code> (“What to read”); the quote is from <code>rattle/logic/guarantees/README.md</code></td></tr>
+<tr><td>The standard library’s contracts (<code>core</code>, <code>alloc</code>, <code>heap</code>, <code>global</code>, <code>std</code>)</td><td>MIR has no aliasing rules and treats the heap as library code</td><td>Heap overflow, use after free or double free. These are “ruled out by the contracts of <code>core</code>, <code>alloc</code>, <code>heap</code>, <code>global</code> and <code>std</code>, and not by this list”</td><td>None; this is a design choice (Chapter 3)</td><td>TMD (“What a proved build guarantees”)</td></tr>
+<tr><td>The statement of the backend’s theorem (<code>IsCompiledFrom</code>, <code>IsBuiltFrom</code>)</td><td>It’s what “compiled from” means</td><td>“Let an executable pass that doesn’t match its MIR”</td><td>Read <code>Behavior.antt</code>, <code>Executable.antt</code>, <code>Claim.antt</code>, <code>Program.antt</code></td><td>RR and RD (“Reading order”)</td></tr>
+<tr><td>The description of Linux’s system calls</td><td>Calls are described, not proved</td><td>“Describe a kernel other than yours”</td><td>None at the user level</td><td>TMD (“What is trusted”); <code>rattle/logic/linux/calls</code></td></tr>
+<tr><td><code>logic/assembly</code>’s description of each instruction, for an <code>asm fn</code></td><td>The executable runs the machine code, not the body</td><td>“Run code that doesn’t do what was proved”</td><td>Avoid <code>asm fn</code>. The backend’s proof checks this description against the x86 model</td><td>TMD; <code>rattle/logic/assembly/README.md</code></td></tr>
+<tr><td>The model of x86-64 and Linux</td><td>Its Lean twin is tested, “often on an emulated processor”, and “we take the copy that our proofs use to be equal”</td><td>Theorems that say nothing about real runs the model misses, “even about memory safety”</td><td>Stay inside the covered processors and kernel (A.4)</td><td>TM (“The machine”); <code>x86-model/x86-user/docs/CLAIM.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-compiler-and-the-build"><a class="header" href="#the-compiler-and-the-build">The compiler and the build</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What it is</th><th>Why trusted</th><th>A bug could cause</th><th>Reduce reliance</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>The front end: parsing, name resolution, type checking, macros, constants, dialects, lowering to MIR</td><td>“The source language has no formal semantics yet, so the steps down to MIR are best effort”</td><td>Prove a different program. It “silently miscompiles some programs”; an audit found “about 40 bugs”</td><td>Read the known miscompilations list. Avoid the constructs it names</td><td>TM (“Known bugs in the front end”); TMD</td></tr>
+<tr><td>How the compiler reads a contract</td><td>The text of a clause becomes an AnTT statement with no independent check</td><td>“Prove a different statement”. Attacks found clauses that “name the wrong bound or bind fields in the wrong order”</td><td>Use <code>refl</code> against your own statement (A.6). Avoid the misleading forms in Appendix B</td><td>TMD (“What is trusted”, “How it has been tested”)</td></tr>
+<tr><td>The prover’s steps and the command line</td><td>They decide that what AnTT accepted is the verdict’s crates, and write the file and the axioms list</td><td>“Prove one program and compile another”, or fail to report an axiom</td><td>Use Bazel. Go by the axioms the verdict prints, not a possibly stale <code>.axioms</code> file</td><td>TMD (“What is trusted”)</td></tr>
+<tr><td>The <code>rattle</code> executable itself, with the AnTT and musl libraries it links</td><td>“The backend’s source is verified, but the executable that you run is not”</td><td>“Give a compiler that doesn’t match its source, and that can pass any proof, its own included”</td><td>Recheck proofs with AnTT alone and compile with the bootstrap backend (A.6)</td><td>TM; <code>rattle/bootstrap/README.md</code></td></tr>
+<tr><td>The bootstrap: AnTT and its Rust toolchain, the reference front end, <code>bootstrap.sh</code>, <code>steps.sh</code>, <code>assemble.sh</code>, <code>mounts/generate.sh</code>, shell tools</td><td>Stage 1 is built by AnTT running a compiler written in AnTT</td><td>A wrong stage-1 compiler, and so a wrong chain. The stage-1 theorem “assumes that the reference’s MIR never faults, which we don’t prove”</td><td>Stage 5 must match stage 4 byte for byte. My reading: that catches a non-deterministic or unstable compiler, not one that is consistently wrong</td><td><code>rattle/bootstrap/README.md</code>; <code>rattle/bootstrap/BACKEND.md</code> (“What is trusted”)</td></tr>
+<tr><td>Bazel, Rattle’s rules, their caches</td><td>They pick inputs and pass results between steps</td><td>“Supply a stale proof, or the wrong table of system calls”</td><td>Clean rebuild after any edit made during a build</td><td>TMD (“What is trusted”)</td></tr>
+<tr><td>SHA-256, and shorter hashes in places</td><td>AnTT’s cache and the list of logic libraries go by it</td><td>A collision could pass a verdict for earlier text. “An author can also make them collide” for weak checksums</td><td>A verdict refuses two items with one id among those it hashed</td><td>TMD (“What is trusted”); <code>rattle/compiler/cli/rattle/src/ids.rt</code></td></tr>
+<tr><td>How the front end and the prover read the compiler’s own source and contracts</td><td>Same reason as the front end</td><td>“Prove another compiler than the one that runs”</td><td>None at the user level</td><td>TMD (“What is trusted”)</td></tr>
+<tr><td>Symbolic links into <code>third_party</code> (parts of the logic and specs)</td><td>“Each is trusted, and hashed, as the file at the link’s place”</td><td>A different file than intended</td><td>“Unpack the source with a tool that keeps links”</td><td>TMD (“What is trusted”)</td></tr>
+<tr><td>Prechecked proofs (<code>--define checked=take</code>)</td><td>“Nothing checks them again”</td><td>“Make any claim pass”</td><td>Don’t use it, or trust whoever produced them</td><td>TMD (“What is trusted”)</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="the-compilers-own-proofs-read-carefully"><a class="header" href="#the-compilers-own-proofs-read-carefully">The compiler’s own proofs, read carefully</a></h3>
+<p>The compiler is written in Rattle and has contracts, so it might seem to remove itself from the ledger. It doesn’t, for the reasons in <code>THREAT_MODEL_DETAILS.md</code> (“What the compiler’s own proofs say”):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Claim</th><th>What it actually covers</th></tr>
+</thead>
+<tbody>
+<tr><td>“From MIR to bytes”</td><td>If the function that makes a verdict’s executable returns bytes, they meet <code>IsBuiltFrom</code>. “Nothing says that a build succeeds, ends or optimizes anything.”</td></tr>
+<tr><td>The front end, prover and command line</td><td>Proved to have no undefined behavior “if each call of AnTT is safe”. None of their contracts “relates source to MIR, or a contract to its statement.”</td></tr>
+<tr><td><code>verified</code>, the compiler without its prover</td><td>Has a full verdict for its MIR-to-executable step, given MIR that “has all that it names, gives each static a value of its type, and never faults”, which the filter doesn’t check</td></tr>
+<tr><td><code>rattle</code>’s own verdict</td><td>The weaker kind, with foreign code (AnTT, linked as a Rust library), so it is about MIR alone and lists about 140 axioms. “The bootstrap’s binary isn’t made by that verdict.”</td></tr>
+<tr><td>“Doesn’t panic” outside AnTT</td><td>Rests on <code>AnttMayPanic</code> being opaque to every proof. “So the claim rests on that opacity, and isn’t a theorem.”</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="a3-the-ledger-for-an-antt-verdict"><a class="header" href="#a3-the-ledger-for-an-antt-verdict">A.3 The ledger for an AnTT verdict</a></h2>
+<p>A Rattle verdict inherits all of this. You also meet it directly when you run <code>antt check</code> or <code>antt-core</code> yourself. The table follows <code>antt/docs/overview.md</code> (“What a verdict rests on”) and <code>antt/README.md</code> (“Trusted base”). Line counts are AnTT’s own, as of 2026-12-16.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>For the claim</th><th>It rests on</th><th>Size (lines)</th><th>Reduce reliance</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>“This term has this type”, <code>antt check --no-cache</code></td><td>The main kernel (its heap, bytecode compiler and interpreter), the code that hands it terms (<code>door</code>, <code>wire</code>, <code>session/kernel.rs</code>), the tables of <code>antt-terms</code>, seven built-in definitions “that only a test checks”, rustc, std’s threads and atomics, the allocator (<code>mimalloc</code>), <code>libc</code>, and any enabled native extensions with <code>num-bigint</code></td><td>17,238 + 8,233</td><td>Recheck with <code>antt-core</code></td><td><code>antt/docs/overview.md</code></td></tr>
+<tr><td>The cache, on by default</td><td>The cache folder’s integrity, the reader of checked files, the rules for what may be skipped</td><td>5,453 + 18,601, and part of 50,574</td><td><code>--no-cache</code>, or an empty <code>ANTT_CACHE_DIR</code> per run</td><td><code>antt/docs/what-accepted-says.md</code></td></tr>
+<tr><td>“None of these finished terms proves ⊥”, by <code>antt-core</code> with the proved kernel</td><td>The proved kernel’s theorem statement; its driver; that its heuristics depend only on their arguments; Charon, Aeneas and Lean’s kernel; <code>num-bigint</code>; rustc and the allocator. <em>Not</em> the main kernel, the cache or the elaborator</td><td>1,586 + 4,179 unproved, of 16,574; 2,985 for the verdict</td><td>This is the reduction</td><td><code>antt/docs/overview.md</code>; <code>antt/docs/core-checker.md</code></td></tr>
+<tr><td>“This text means this term”</td><td>The elaborator and any plug-in, “as in Lean and Agda”</td><td>410,123</td><td><code>antt print FILE NAME</code>, or <code>antt-core --show NAME</code>, and read the core term</td><td><code>antt/docs/what-accepted-says.md</code></td></tr>
+<tr><td>Axioms are the ones you allowed</td><td>The check lists axioms by name. “An accepted axiom whose type changes stays accepted”</td><td>—</td><td>Read each axiom’s printed statement, not just its name</td><td><code>antt/docs/what-accepted-says.md</code> (“Axioms”)</td></tr>
+<tr><td>Build configuration</td><td>“Hosts should build AnTT with <code>overflow-checks = true</code> so that wrapping arithmetic does not yield proofs of <code>⊥</code>”</td><td>—</td><td>Use x86-64 Linux builds with overflow checks; other targets “have had no more than trial runs”</td><td><code>antt/README.md</code>; <code>antt/docs/overview.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The proved kernel’s theorem is narrower than its name suggests. From <code>antt/docs/overview.md</code>: it is about “its own rules, which are looser than AnTT’s on universe levels, sealing and annotations … and stricter elsewhere, so the consistency of AnTT’s own rules doesn’t follow.” It “gives no model under any axiom”. “The kernel was written from the main one’s code, so where the theorem is silent it is no independent judge.” And “neither the proof nor our patches of the translators are published, so you have our word for it.”</p>
+<p>What exit status 0 from <code>antt-core</code> does <em>not</em> say, from <code>antt/docs/core-checker.md</code> (“What it does not say”):</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Not said</th><th>Why it matters</th></tr>
+</thead>
+<tbody>
+<tr><td>That a project is accepted</td><td>A refused module may have left no file, or an old one. Ask for the theorem by name</td></tr>
+<tr><td>That a file is of today’s source</td><td>Stale files pass</td></tr>
+<tr><td>That a refused folder is wrong</td><td>A cache folder can keep stale files that <code>antt check</code> skips</td></tr>
+<tr><td>That an allowed axiom states what you mean</td><td><code>--allow-axioms</code> goes by name, and outside <code>Prim</code> the input chooses the statement</td></tr>
+<tr><td>That an item over an allowed axiom has a model</td><td>The proved kernel’s theorem gives none there</td></tr>
+</tbody>
+</table>
+</div>
+<p>Chapter 14 tells the history behind this table: the LCF architecture, the de Bruijn criterion, and Pollack’s question of how to believe a machine-checked proof.</p>
+<h2 id="a4-assumptions-about-the-machine-and-the-kernel"><a class="header" href="#a4-assumptions-about-the-machine-and-the-kernel">A.4 Assumptions about the machine and the kernel</a></h2>
+<p>Nothing checks these at run time, and “a program can break some of them itself” (<code>THREAT_MODEL.md</code>). They come from <code>THREAT_MODEL_DETAILS.md</code> (“The machine”) and <code>rattle/compiler/backend/refinement/DETAILS.md</code> (“What is assumed”). The full list is longer; this table keeps the ones a user can check or violate.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Assumption</th><th>If it’s false</th><th>Proved?</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>The processor is x86-64-v3 that the model covers (Intel from Haswell or Gracemont, AMD from Zen), with no feature newer than the model; AVX-512 parts if <code>--processor</code> asks for them</td><td>Undefined. On a processor without the requested AVX-512 parts it “may die by <code>SIGILL</code>”</td><td>Tested</td><td>TMD; RD</td></tr>
+<tr><td>The kernel behaves as Linux 6.18 intends, with no chip or kernel defect</td><td>“Other releases differ, as in loading, signals and how threads end”</td><td>Tested (Lean twin)</td><td>TMD</td></tr>
+<tr><td>No debugger, tracer or uprobe; no other process changes memory, registers or stack limit</td><td>Anything</td><td>Assumed</td><td>TM</td></tr>
+<tr><td>The program never opens a special file, such as <code>/proc/self/mem</code>, even through a symlink, and changes nothing in <code>/proc</code> or <code>/sys</code></td><td>“Without it even memory safety is lost: with <code>lseek</code> or <code>pwrite64</code>, a write to that file reaches any address”</td><td>Not checked</td><td>RD</td></tr>
+<tr><td>Descriptors 0, 1 and 2 are open at startup</td><td>A print or panic message can land in a file the program opened</td><td>Not checked</td><td>TMD</td></tr>
+<tr><td>Resource limits leave room to start; no seccomp filter blocks a call the runtime needs (including <code>mremap</code>, <code>madvise</code>, <code>sched_yield</code> if it has threads or timed waits, and <code>pwritev2</code> if it can panic)</td><td>Startup fails, or a needed call fails</td><td>Not checked</td><td>TMD</td></tr>
+<tr><td>Only <code>SIGPIPE</code>, subscribed signals and ordinary fatal ones arrive</td><td>Safety holds only “until the signal is sent” for some signals</td><td>Not checked</td><td>TM; RD</td></tr>
+<tr><td>No thread is starved</td><td>Real-time or deadline policies are allowed “but it can starve a thread, and then even a total program may hang”</td><td>Assumed</td><td>TMD (“The machine”); RR</td></tr>
+<tr><td>The vDSO’s <code>clock_gettime</code> acts like the system call and uses at most 4,088 bytes of stack</td><td>Undefined</td><td>“Its code isn’t proved”</td><td>RD</td></tr>
+<tr><td>A call restarted after a freeze finds its inputs unchanged, but for a time limit</td><td>Undefined</td><td>“We haven’t proven this”</td><td>RR</td></tr>
+<tr><td>Threads’ use of newly mapped memory meets the model’s condition L20</td><td>Undefined</td><td>Two premises are proved, the second “with a few exceptions”; that they, with the subset and the allowed calls, meet L20 is “an argument that isn’t checked”</td><td>RR; RD; TMD</td></tr>
+</tbody>
+</table>
+</div>
+<p>The model also has known gaps of its own. “The model is known to miss some rare executions, and our theorems say nothing about those” (<code>THREAT_MODEL.md</code>).</p>
+<h3 id="not-a-trust-assumption-but-often-mistaken-for-one"><a class="header" href="#not-a-trust-assumption-but-often-mistaken-for-one">Not a trust assumption, but often mistaken for one</a></h3>
+<p>Running out of resources is <em>allowed by the theorem</em>, not assumed away. Chapter 1 explains why. The ledger entry is short:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Event</th><th>Status</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>Stack overflow at any call</td><td>Allowed. “An executable that overflows immediately therefore satisfies the theorem”</td><td>RR (“Limits”)</td></tr>
+<tr><td>Heap exhaustion</td><td>Allowed, unless <code>main</code>’s limit bans <code>runs_out_of_heap</code></td><td><code>rattle/logic/guarantees/README.md</code> (“Limits”)</td></tr>
+<tr><td>A type too large or too deeply nested</td><td>Allowed. “No limit rules out the abort for a type that is too large or too deeply nested”</td><td>TMD</td></tr>
+<tr><td>Time, memory use, side channels, leaks</td><td>Not claimed</td><td>TMD (“What isn’t claimed”)</td></tr>
+<tr><td>What ends up on disk</td><td>Not claimed. “A contract about IO describes only the program’s system calls”</td><td>TMD</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="a5-untrusted-by-design"><a class="header" href="#a5-untrusted-by-design">A.5 Untrusted by design</a></h2>
+<p>The design rule behind this table appears in Chapters 7 and 11: a component that produces <em>evidence</em> for a checker doesn’t have to be trusted. The cost of a bug moves from “false theorem” to “missing proof” or “slower program”.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Component</th><th>What it does</th><th>Why it needn’t be trusted</th><th>A bug costs</th><th>Caveat</th><th>Source</th></tr>
+</thead>
+<tbody>
+<tr><td>Borrow checker</td><td>Checks moves, mutability, loans and lifetimes of a typed body</td><td>Its answer becomes a derivation that AnTT checks. “A mistake here costs a good program or a missing proof, never a false theorem”</td><td>A rejected good program, or a missing proof</td><td>“A returned closure’s contract assumes bounds between lifetimes that the borrow checker and the prover’s <code>closures/nested.rt</code> pick,” so a bug “could leave a library’s theorem saying nothing of that closure”. A verdict shows them at each call</td><td><code>rattle/compiler/borrowck/README.md</code>; TMD (“What is trusted”)</td></tr>
+<tr><td>Derivation and proof generator</td><td>Chooses typing rules from the borrow checker’s answer; <code>proof-terms</code> turns them into goals and a proof</td><td>“A function’s theorem mentions neither, so nothing here is trusted”</td><td>A proof that doesn’t check, or no proof for valid code</td><td>My reading: the generator decides which goals exist, but AnTT checks the generated proof against the contract, so a wrongly omitted goal shows up as a proof that fails</td><td><code>rattle/compiler/proving/derivation/README.md</code></td></tr>
+<tr><td>The proof author (<code>proofs/</code>)</td><td>Writes the answers to goals</td><td>Proofs “can’t contain holes or add their own axioms, and specifications can’t depend on <code>proofs/</code>.” Bazel refuses a crate whose <code>proofs/</code> has a non-<code>.antt</code> file</td><td>A proof that fails</td><td><code>lemmas/</code> is checked with <code>specs/</code> and can be imported by specs; “read it as you would <code>specs/</code>”</td><td>TM; TMD (“The adversary”)</td></tr>
+<tr><td><code>prove!</code></td><td>States a fact in a body for later goals</td><td>“It is a hint for the generated proof, and no part of any theorem”</td><td>A wasted goal</td><td>Don’t put what has to hold in a <code>prove!</code>; put it in a contract</td><td>TMD (“What isn’t claimed”)</td></tr>
+<tr><td>Tactics, including the default tactic</td><td>Search for proofs of goals</td><td>The kernel checks what they produce</td><td>A goal left open</td><td>A tactic <em>inside a <code>specs/</code> definition</em> is different: “means whatever it found, since the kernel checks only that value’s type”</td><td><code>derivation/README.md</code> (“Answers”); TMD</td></tr>
+<tr><td>Inferred closure <code>pre</code>/<code>post</code></td><td>Reads a local closure’s contract off its body</td><td>“Those aren’t trusted, and a written clause is never changed”</td><td>A missing proof</td><td>—</td><td><code>rattle/compiler/proving/statements/README.md</code> (“Closures”)</td></tr>
+<tr><td>Optimizer heuristics</td><td>Choose what to specialize, inline, and how far a frame may grow</td><td>Each optimizer run yields a <code>Rewrite</code> whose <code>IsRewrite</code> is proved; “<code>AreDerived</code> … leaves the choice of calls to a heuristic”</td><td>Speed, size, or extra stack</td><td>The optimized build “may overflow its stack where the original’s executable doesn’t”, which the theorem allows</td><td><code>rattle/compiler/backend/passes/optimize/README.md</code></td></tr>
+<tr><td>Profiles (<code>--profile</code>)</td><td>Guide O3’s inlining, spill placement and ordering</td><td>“The file reaches only those choices”</td><td>“A stale or wrong one costs only speed, and stack where it has a call inlined”</td><td>There is no tool yet to profile your own program</td><td><code>rattle/compiler/backend/README.md</code> (“O3”)</td></tr>
+<tr><td>Hints, plans and object files in a build</td><td>Say where things go</td><td>“The last step compares. It works out the MIR that the executable has to be the code of, so hints, plans and object files needn’t be trusted”</td><td>A failed build</td><td>A build without a verdict has no theorem, whatever it compares. And “only tests run <code>executable_from</code>, the last step of a build in steps”, the crate-at-a-time O3 path</td><td><code>rattle/compiler/backend/build/README.md</code></td></tr>
+<tr><td>Bootstrap backend’s hints (<code>Survey</code>, shell)</td><td>Place each item in the stage-1 build</td><td>“The theorem holds for any hints, though they can add unused items, which take memory”</td><td>Memory, or a function that overflows as it starts</td><td><code>Survey</code> “isn’t proved”; the check that no function would overflow needlessly “isn’t proved complete”</td><td><code>rattle/bootstrap/BACKEND.md</code></td></tr>
+<tr><td>AnTT’s parser of core text, in <code>antt-core</code></td><td>Reads core text into items</td><td>“What it misreads, the kernel checks as read, and that is what is printed”</td><td>A refusal, or a printed statement you’ll notice is wrong</td><td>—</td><td><code>antt/docs/core-checker.md</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>My interpretation: several rows trade a correctness risk for a <em>progress</em> risk. The program might not build, might be slow, or might overflow its stack sooner. The reasons differ by row. The borrow checker, the proof generator and tactics are untrusted because AnTT checks what they produce. Build hints and plans are untrusted because the last step compares. For the optimizer specifically, the docs say it “may overflow its stack where the original’s executable doesn’t, since that statement lets any call overflow, and only heuristics limit a frame” (<code>passes/optimize/README.md</code>). The allowance comes first, and the heuristics benefit from it. The docs give a separate reason why stack can’t be promised at all: “there is no way to state or prove a program’s stack requirements” (TMD).</p>
+<h2 id="a6-reducing-reliance-a-checklist"><a class="header" href="#a6-reducing-reliance-a-checklist">A.6 Reducing reliance: a checklist</a></h2>
+<p>Each item removes or narrows one row above. None removes the need to read the contract. Sources are TMD, TM, <code>antt/README.md</code> and <code>rattle/bootstrap/README.md</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Step</th><th>Narrows</th><th>How</th></tr>
+</thead>
+<tbody>
+<tr><td>State <code>main</code>’s claim yourself</td><td>Contract reading, front end’s reading of clauses</td><td>Write the claim in AnTT and prove <code>main-guarantee ≡ …</code> by <code>refl</code>, as <code>rattle/tests/programs/allowing/frugal/proofs/Guarantee.antt</code> does. “Use only the logic’s names, and don’t rely on the author’s copy of that file.”</td></tr>
+<tr><td>Recheck with the proved kernel</td><td>Main kernel and cache, for proofs of ⊥; <code>--show</code> also prints the statement, so you can check the elaborator’s reading by eye</td><td>Fresh <code>ANTT_CACHE_DIR</code>, <code>antt check</code>, then <code>antt-core --show NAME</code></td></tr>
+<tr><td>Recheck with AnTT alone, then compile with the bootstrap backend</td><td>The <code>rattle</code> executable</td><td>Works “for a program without <code>async</code>, assembly, or foreign code”. Set <code>KERNEL=both</code>, and “run it in a sandbox, or recheck in a fresh checkout that is given only its caches”. For the compiler itself, the recheck covers only the <code>verified</code> that it builds: “That doesn’t cover stages 2 to 5” (<code>rattle/bootstrap/recheck/README.md</code>)</td></tr>
+<tr><td>Build under Bazel, from clean, with nothing edited during the build</td><td>Cache, stale files, editing during a build</td><td>“Delete the build’s outputs and caches, and then build again” after any mid-build save</td></tr>
+<tr><td>One library order everywhere</td><td>Inference in axioms</td><td>“List your libraries in the same order everywhere”</td></tr>
+<tr><td>Bound memory for untrusted code</td><td>Elaborator’s unchecked 32-bit counts</td><td>“Such as 15 GiB” resident; “<code>ulimit -v</code> won’t do”</td></tr>
+<tr><td>No axioms, no foreign code, no <code>asm fn</code></td><td>Axioms, FFI ledger, assembly description</td><td>The logic, library and compiler use none</td></tr>
+<tr><td>Read the foreign axioms the verdict prints</td><td>Foreign axioms</td><td><code>NAME.verdict.axioms</code> is “where to look after an up-to-date rebuild”, but a stale one can be left behind, so “go by the axioms that the verdict prints”</td></tr>
+<tr><td>Run the executable</td><td>Progress</td><td>“Only running the verdict’s own executable does, since another build may need less stack”</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="a7-summary"><a class="header" href="#a7-summary">A.7 Summary</a></h2>
+<ul>
+<li>The adversary is the proof author. Proofs, the borrow checker, the proof generator, tactics, optimizer heuristics, profiles and build hints are all untrusted.</li>
+<li>What stays trusted: the statements you read, the definitions under them, AnTT’s kernel, elaborator and cache, the toolchain from front end to Bazel, and the machine model.</li>
+<li>AnTT calls its cache “its weakest part”. The docs also stress the new elaborator, the front end’s known miscompilations and misleading contracts.</li>
+<li>Running out of resources is an outcome the theorem allows, not an assumption. The optimizer may add stack overflows because of that allowance. The other untrusted parts are untrusted because a checker or a comparison follows them.</li>
+</ul>
+<h2 id="further-reading-for-appendix-a"><a class="header" href="#further-reading-for-appendix-a">Further reading for Appendix A</a></h2>
+<ul>
+<li>Rattle: <code>rattle/docs/THREAT_MODEL.md</code>; <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>; <code>rattle/bootstrap/README.md</code>; <code>rattle/bootstrap/BACKEND.md</code>; <code>rattle/compiler/backend/refinement/README.md</code>; <code>rattle/compiler/backend/refinement/DETAILS.md</code>; <code>rattle/logic/README.md</code> (“What to read”); <code>rattle/logic/guarantees/README.md</code>; <code>rattle/compiler/borrowck/README.md</code>; <code>rattle/compiler/proving/derivation/README.md</code>; <code>rattle/compiler/backend/README.md</code>; <code>rattle/compiler/backend/build/README.md</code>; <code>rattle/compiler/backend/passes/optimize/README.md</code>.</li>
+<li>AnTT: <code>antt/README.md</code> (“Trusted base”); <code>antt/docs/overview.md</code>; <code>antt/docs/what-accepted-says.md</code>; <code>antt/docs/core-checker.md</code>; <code>antt/docs/soundness-record.md</code>.</li>
+<li>Machine: <code>x86-model/x86-user/docs/CLAIM.md</code>.</li>
+<li>Background: Robert Pollack, “How to believe a machine-checked proof” (1998); Ken Thompson, “Reflections on Trusting Trust” (1984), on why a verified compiler’s <em>binary</em> still has to be trusted; Ross McConnell, Kurt Mehlhorn, Stefan Näher and Pascal Schweitzer, “Certifying algorithms” (2011).</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="afterword.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="appB.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="afterword.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="appB.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

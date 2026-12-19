@@ -1,0 +1,563 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>What a verified program promises - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-1-what-a-verified-program-promises"><a class="header" href="#chapter-1-what-a-verified-program-promises">Chapter 1. What a verified program promises</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>“Verified” is not an adjective that applies to a program. It applies to a pair: a program and a statement. Everything depends on the statement.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> the backend refinement theorem (<code>IsCompiledFrom</code>): the executable aborts only where its MIR may.</li>
+<li><strong>Proved:</strong> the allocator and <code>out_of_memory</code> are library code, proved like any other.</li>
+<li><strong>Proved:</strong> for <code>main</code>, a heap-abort ban reaches <code>IsVerified</code> and the executable’s theorem.</li>
+<li><strong>Trusted:</strong> the platform semantics’ account of what Linux may reply. A killed process keeps only the safety half.</li>
+<li><strong>Tested:</strong> only running a program shows it doesn’t overflow at once. No contract can ban stack, type or table overflow.</li>
+<li><strong>Argued:</strong> the history, the comparisons with other systems, and why bounds are hard (§1.9).</li>
+</ul>
+</div>
+
+<h2 id="11-the-puzzle"><a class="header" href="#11-the-puzzle">1.1 The puzzle</a></h2>
+<p>Rattle’s documentation contains a sentence that unsettles nearly every new reader:</p>
+<blockquote>
+<p>An executable that overflows immediately therefore satisfies the theorem, and only running it shows that it doesn’t.<sup class="footnote-reference" id="fr-c1-puzzle-1"><a href="#footnote-c1-puzzle">1</a></sup></p>
+</blockquote>
+<p>Elsewhere it says that every contract allows running out of stack, and, unless the contract says otherwise, running out of heap.<sup class="footnote-reference" id="fr-c1-any-ensures-1"><a href="#footnote-c1-any-ensures">2</a></sup> So a program proved correct “down to the bytes” can abort at its first function call, and the proof still holds.</p>
+<p>This looks like a loophole. It isn’t one. It’s a precise and deliberate statement, and understanding <em>why</em> it’s shaped this way is the best way into how verified software works in general. This chapter builds the answer from three old ideas:</p>
+<ol>
+<li><strong>Partial correctness.</strong> A proof says what’s true <em>if</em> a program finishes, not <em>that</em> it finishes.</li>
+<li><strong>Safety.</strong> A property that says “nothing bad happens” is satisfied by a run that hasn’t done anything yet, and by one that stops early, unless stopping is itself the bad thing.</li>
+<li><strong>Refinement.</strong> A compiler theorem says the executable does <em>nothing new</em>. It doesn’t say the executable does <em>everything</em> the source could.</li>
+</ol>
+<p>Then we’ll look at exactly where Rattle places out-of-memory inside those ideas, and why that placement is close to forced. There turn out to be two placements, not one: running out of <em>stack</em> (and of room for generic code’s tables) is a nondeterministic step in the source semantics, while running out of <em>heap</em> is an explicit abort written in the allocator’s own code. Section 1.5 takes them one at a time.</p>
+<h2 id="12-partial-correctness-the-oldest-escape-clause"><a class="header" href="#12-partial-correctness-the-oldest-escape-clause">1.2 Partial correctness: the oldest escape clause</a></h2>
+<p>In 1967 Robert Floyd showed how to attach logical assertions to the arrows of a flowchart, so that each assertion holds whenever control passes along its arrow. In 1969 Tony Hoare turned this into an axiomatic system, writing what we now call a <em>Hoare triple</em>:</p>
+<pre><code>{P}  C  {Q}
+</code></pre>
+<p>It reads: if <code>P</code> holds before command <code>C</code> runs, <em>and <code>C</code> terminates</em>, then <code>Q</code> holds afterward.</p>
+<p>The words “and <code>C</code> terminates” are the escape clause. A loop that never ends satisfies every triple. <code>{true} while true do skip {false}</code> is a valid partial-correctness triple: it promises an impossible postcondition, and keeps the promise by never arriving.</p>
+<p>Hoare knew this and said so. The 1969 paper notes that its axioms give no basis for proving that a program terminates successfully. It also lists <em>why</em> a program might fail to terminate successfully: an infinite loop, or violating an implementation-defined limit, such as the range of numbers, the size of storage, or an operating-system time limit. Running out of memory was in the first paper on program proofs, filed in the same drawer as non-termination: things a partial-correctness proof doesn’t rule out. The same paper also gave alternative axioms for finite arithmetic, so that overflow could be treated as an error, a ceiling, or wrap-around. Rattle’s integer modes (strict, which faults on overflow; wrapping; saturating)<sup class="footnote-reference" id="fr-c1-modes-1"><a href="#footnote-c1-modes">3</a></sup> are, in my reading, the same three choices, though nothing in the repository claims the lineage. (Rattle also has a fourth mode, <code>any_nan</code>, for floats.)</p>
+<p><em>Total correctness</em> closes the escape clause: <code>[P] C [Q]</code> means that from <code>P</code>, <code>C</code> <em>does</em> terminate, and in a state satisfying <code>Q</code>. Floyd’s 1967 paper already proved termination, with well-founded orderings. Manna and Pnueli (1974) gave total correctness an axiomatic system, and Dijkstra’s weakest preconditions (1975) made it the default, with the “weakest liberal precondition” for the partial version named in his 1976 book <em>A Discipline of Programming</em>.</p>
+<p>Keep the shape in mind, because Rattle reuses it: <strong>a proof about what happens <em>when</em> something happens is satisfied by a run in which it never happens.</strong></p>
+<h2 id="13-safety-and-liveness-why-doing-nothing-is-safe"><a class="header" href="#13-safety-and-liveness-why-doing-nothing-is-safe">1.3 Safety and liveness: why doing nothing is safe</a></h2>
+<p>In 1977 Leslie Lamport split properties of programs into two kinds, and in 1985 Bowen Alpern and Fred Schneider made the split mathematically exact:</p>
+<ul>
+<li>A <strong>safety property</strong> says <em>nothing bad ever happens</em>: no data race, no out-of-bounds write, no wrong answer printed. If one is violated, there’s a specific finite moment when it went wrong.</li>
+<li>A <strong>liveness property</strong> says <em>something good eventually happens</em>: the request is answered, the loop exits, the lock is granted. A violation can never be seen at a finite moment, because you can always hope it happens next.</li>
+</ul>
+<p>Alpern and Schneider proved that every property is the intersection of a safety property and a liveness property.</p>
+<p>The fact that matters here comes in two parts. First, <strong>every safety property is satisfied by a run that has done nothing <em>yet</em></strong>: safety properties are closed under prefixes, and the empty prefix is a prefix of everything. Second, a run that <em>stops</em> early does nothing more after it stops, so it satisfies every safety property that doesn’t treat stopping itself as the bad thing. A program that halts immediately never writes out of bounds, never races, and never prints a wrong answer.</p>
+<p>That second part has a condition, and it matters. Once the way a run <em>ends</em> is observable, “it stopped by panicking” or “it stopped without printing the receipt” can be the bad thing. Rattle’s own <code>#[never_panics]</code> (§1.8) is a safety property that a program which panics at once violates. So “stopping is safe” isn’t a theorem about all safety properties. It’s a fact about the ones a specification chooses. Rattle’s contracts count a panic as bad only when asked to, and never count running out of stack as bad. The safety argument explains why that choice costs so little: everything else a contract says is about the trace so far.</p>
+<p>Most of what verification delivers is safety of this kind: memory safety, absence of undefined behavior, functional correctness of the results you do produce. All of these are satisfied by stopping. Rattle’s theorems also include real liveness properties, which is unusual and is the subject of Chapter 10: <code>#[total]</code> functions terminate and programs with a total <code>main</code> don’t deadlock. But even those come with fine print about overflow, for the same reason.</p>
+<h2 id="14-faults-versus-aborts-two-kinds-of-stopping"><a class="header" href="#14-faults-versus-aborts-two-kinds-of-stopping">1.4 Faults versus aborts: two kinds of stopping</a></h2>
+<p>To use “stopping is safe,” we need to be careful about <em>how</em> a program stops. Rattle’s semantics draws a sharp line.</p>
+<p>A <strong>fault</strong> is undefined behavior. The semantics says nothing about what happens next, so after a fault, anything may happen: corrupted memory, a wrong answer, a hijacked process. Integer overflow under strict arithmetic, a pointer leaving the block it came from, and a data race are faults. <strong>A proof must rule out every fault.</strong> That is the core of what verification delivers.</p>
+<p>Use after free and running past the end of a heap allocation are different, and the difference will matter in §1.5. MIR has no allocator, and an allocator’s boxes are carved out of larger blocks of mapped memory, so these mistakes “needn’t fault on the machine”. They aren’t MIR faults at all. The program logic rules them out through ownership (“Only the logic refuses them”),<sup class="footnote-reference" id="fr-c1-neednt-fault-1"><a href="#footnote-c1-neednt-fault">4</a></sup> and the standard library’s trusted contracts carry that guarantee.</p>
+<p>An <strong>abort</strong> is <em>defined</em> behavior. The program stops, and the semantics records why. Rattle’s MIR has exactly five kinds of abort:<sup class="footnote-reference" id="fr-c1-abortkind-1"><a href="#footnote-c1-abortkind">5</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Abort</th><th>Cause</th></tr>
+</thead>
+<tbody>
+<tr><td><code>user_abort</code></td><td>A panic</td></tr>
+<tr><td><code>stack_overflow</code></td><td>No room for a frame, a scope, stack storage or a thread local</td></tr>
+<tr><td><code>heap_overflow</code></td><td>Library code gave up on allocating: Linux refused memory, or the allocator or a counter is full</td></tr>
+<tr><td><code>type_overflow</code></td><td>A type with no layout (too large or too deep), or a term or method too deep to build</td></tr>
+<tr><td><code>table_overflow</code></td><td>No room to build generic code’s witness tables</td></tr>
+</tbody>
+</table>
+</div>
+<p>In the executable, a panic is a <code>SIGILL</code>, possibly after printing a message. An overflow is a silent <code>SIGTRAP</code>. Neither runs destructors, and neither continues in a corrupted state. Both are <em>fail-stop</em>.</p>
+<p>Fail-stop is an old idea in its own right. Schlichting and Schneider (1983) argued that if components are guaranteed to <em>halt rather than misbehave</em> when something goes wrong, you can build reliable systems on top of them, because “stopped” is a state the rest of the system can detect and recover from, while “silently wrong” isn’t. Rattle’s correctness theorem is, at heart, a fail-stop guarantee: <strong>every answer the program gives is right, and when it can’t continue, it stops cleanly.</strong></p>
+<p>So the distinction is:</p>
+<ul>
+<li>Faults are <em>forbidden</em>. The proof has to show they can’t happen.</li>
+<li>Aborts are <em>permitted outcomes</em>, unless a contract explicitly bans them.</li>
+</ul>
+<p>Panics are bannable with ordinary marks: <code>#[never_panics]</code> and <code>#[total]</code>. Heap aborts are bannable with a <em>limit</em> (§1.8). Stack, type and table overflows can’t currently be banned by any contract. That difference is a first hint that the heap’s abort is a different kind of thing from the others, which the next section makes exact.</p>
+<h2 id="15-where-out-of-memory-lives-inside-the-source-semantics"><a class="header" href="#15-where-out-of-memory-lives-inside-the-source-semantics">1.5 Where out-of-memory lives: inside the source semantics</a></h2>
+<p>This is the step that resolves the puzzle.</p>
+<p>You might expect a compiler theorem to say: “the executable behaves like the source program, except it might also run out of memory.” That is, out-of-memory as an extra behavior that the compiler <em>adds</em>. Some systems are stated that way (CakeML, §1.7). Rattle does something cleaner. <strong>Running out of room is already a behavior of the MIR program itself.</strong> But it gets there by two different routes, one for the stack and one for the heap, and the difference is the clearest answer to the question “how can memory run out while the theorem still holds?”</p>
+<h3 id="stack-and-tables-nondeterministic-aborts-in-the-semantics"><a class="header" href="#stack-and-tables-nondeterministic-aborts-in-the-semantics">Stack and tables: nondeterministic aborts in the semantics</a></h3>
+<p>MIR’s machine semantics names the operations that can run out of room. In <code>rattle/logic/semantics/machine/src/Machine.antt</code> they are a five-line function, introduced with the comment “Only these operations can run out of room. When there is enough is for a backend to promise.”:<sup class="footnote-reference" id="fr-c1-runs-out-1"><a href="#footnote-c1-runs-out">6</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/Machine.antt</code></div>
+
+<pre><code class="language-antt">runs_out (at_node (op (inl (reserve for_frame)) _) _) = some stack_overflow
+runs_out (at_node (op (inl (reserve (for_scope _))) _) _) = some stack_overflow
+runs_out (at_node (op (inl (reserve for_tables)) _) _) = some table_overflow
+runs_out (at_node (op (inl (on_world (plain (allocate_stack _ _)))) _) _) = some stack_overflow
+runs_out (at_node (op (inl (on_world (find_thread_local _ _ _))) _) _) = some stack_overflow
+runs_out _ = none
+</code></pre>
+<p>In words: <code>reserve</code> (for a function’s frame on entry, or for a scope), allocating stack storage, and a thread local’s first use may end in <code>stack_overflow</code>, and <code>reserve for_tables</code>, taken when generic code needs witness tables, may end in <code>table_overflow</code>. Nothing else is on the list. The semantics documentation says each “may always abort”.<sup class="footnote-reference" id="fr-c1-may-always-1"><a href="#footnote-c1-may-always">7</a></sup> At every such point, the run either continues or ends with an overflow, and the semantics doesn’t say which.</p>
+<p>One caveat makes the executable’s side of this looser than the list suggests. A real backend caches witness tables, which the MIR machine doesn’t, and the semantics documentation admits: “No theorem says that other code can’t meet a full cache: a backend may count that as a stack overflow, on any entry or before <code>main</code>.”<sup class="footnote-reference" id="fr-c1-cache-1"><a href="#footnote-c1-cache">8</a></sup> So the executable may stop with an overflow at any function entry, or before <code>main</code> starts, not only at these named operations. That stays inside the theorem because, from outside, it is indistinguishable from the stack running out at that entry, which <code>reserve for_frame</code> already permits.</p>
+<p>Why nondeterministic? Because the source program can’t know how big its frames will be. That depends on the backend: which variables live in registers, how much gets inlined, whether the O3 optimizer’s frame (which reserves room for every branch at once) is bigger than the baseline generator’s. It also depends on something no compiler knows, the stack limit (<code>ulimit -s</code>) the user sets when they <em>run</em> the program. The honest way to write the source semantics is: “at this point you might run out, and I won’t say when.”</p>
+<p>This is the same technique Rattle uses for addresses. The machine picks where each allocation lands, so a proof must hold for every placement. Nondeterminism in a specification means <em>the implementation may choose, and the proof must cover every choice</em>. It’s sometimes called <em>demonic</em> nondeterminism: imagine an adversary making the choice. Here, the adversary may cut your stack short at any call.</p>
+<h3 id="heap-an-explicit-abort-in-the-allocators-own-code"><a class="header" href="#heap-an-explicit-abort-in-the-allocators-own-code">Heap: an explicit abort in the allocator’s own code</a></h3>
+<p>The heap isn’t on that list, because MIR has no heap in the usual sense. The semantics documentation is blunt: “MIR has no lifetimes, drops, closures, <code>Box</code>, allocator or <code>join</code>.”<sup class="footnote-reference" id="fr-c1-no-allocator-1"><a href="#footnote-c1-no-allocator">9</a></sup> MIR has memory that a program maps from the platform with system calls, page by page. The allocator is ordinary library code, written in Rattle and proved like any other code, that asks Linux for mappings and carves boxes out of them.</p>
+<p>So when does the heap “run out”? When that library code decides it can’t go on. The <code>heap</code> crate, when the host refuses a new segment, trims and tries once more, and then returns null; its README says it “never aborts for lack of memory” itself.<sup class="footnote-reference" id="fr-c1-heap-crate-1"><a href="#footnote-c1-heap-crate">10</a></sup> The callers that can’t accept a null, such as <code>Box::new</code> or a growing <code>Vec</code>, call <code>alloc</code>’s <code>out_of_memory</code>, which is a single intrinsic call (<code>rattle/library/alloc/src/alloc.rt</code>):</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/alloc/src/alloc.rt</code></div>
+
+<pre><code class="language-rust">#[inline(never)]
+pub fn out_of_memory() -&gt; !
+    ensures { ⊥ }
+    spec { λ run. limited_to (λ _. runs_out_of_heap) this-clauses run }
+{
+    intrinsics::heap_overflow()
+}</code></pre>
+<p>The intrinsic <code>heap_overflow()</code><sup class="footnote-reference" id="fr-c1-intrinsic-1"><a href="#footnote-c1-intrinsic">11</a></sup> becomes MIR’s <code>abort heap_overflow</code>, an ordinary, deterministic abort statement, executed when control reaches it, like a panic. Other library code reaches it too. The standard library’s README says <code>spawn</code> aborts when it is refused a thread, “as <code>Box::new</code> does when it is refused memory”, and “A full count in an <code>Arc</code> aborts, as a full heap does.”<sup class="footnote-reference" id="fr-c1-std-1"><a href="#footnote-c1-std">12</a></sup></p>
+<p>Two things can lead there:</p>
+<ul>
+<li><strong>Linux refused memory.</strong> MIR’s platform semantics describes each system call by what it may answer, and a request for memory may be refused (“Linux may refuse a request for either one”, memory or threads, says the backend theorem’s README).<sup class="footnote-reference" id="fr-c1-refuse-1"><a href="#footnote-c1-refuse">13</a></sup> So the run in which Linux says no, the allocator gives up, and <code>Box::new</code> executes <code>abort heap_overflow</code> is a possible run of the MIR program, by the same “the proof covers every reply” principle that covers every placement.</li>
+<li><strong>The allocator chose to give up.</strong> Nothing forces an allocator to ask Linux first. Rattle’s guarantees documentation gives “One whose allocator gives up without asking for memory” as an example of a program that meets any <code>ensures</code>.<sup class="footnote-reference" id="fr-c1-gives-up-1"><a href="#footnote-c1-gives-up">14</a></sup></li>
+</ul>
+<p>Either way, the heap’s abort is a step of the MIR program, reached through code that was proved along with everything else. Nothing is assumed about it beyond what the platform semantics says Linux may reply.</p>
+<h3 id="what-the-backend-theorem-adds"><a class="header" href="#what-the-backend-theorem-adds">What the backend theorem adds</a></h3>
+<p>The backend theorem then pins the executable to those MIR behaviors. Its detailed documentation says:<sup class="footnote-reference" id="fr-c1-invent-1"><a href="#footnote-c1-invent">15</a></sup> “The executable can’t invent a lack of memory or threads. The executable aborts only if MIR does, or where MIR asks for stack or tables.” For memory and threads, the executable “fails to get memory or a thread only if Linux refused a matching request or MIR asked for more than the address space holds.” And, the sentence that settles the heap case: “MIR itself may abort for lack of heap though Linux has refused nothing.”</p>
+<p>Put together:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Kind</th><th>Where the abort comes from</th><th>Why the executable may do it</th></tr>
+</thead>
+<tbody>
+<tr><td><code>stack_overflow</code>, <code>table_overflow</code></td><td>A nondeterministic choice at a named MIR operation (<code>runs_out</code>)</td><td>The MIR run that took “abort here” at the same point exists</td></tr>
+<tr><td><code>heap_overflow</code></td><td>An explicit <code>abort heap_overflow</code> in library code (the allocator path, <code>spawn</code>, a full <code>Arc</code> count)</td><td>The MIR run that reached that statement exists, because Linux may refuse the mapping or the allocator may give up on its own</td></tr>
+</tbody>
+</table>
+</div>
+<p>In both rows the overflow is a behavior of the MIR program, and refinement carries it to the executable unchanged.</p>
+<p>Now follow the consequences.</p>
+<p><strong>Contracts.</strong> A function’s <code>ensures</code> says what’s true <em>if the function returns</em>. A run that aborts with an overflow never returns, so the <code>ensures</code> is vacuously satisfied on that run. This is §1.2’s partial-correctness escape clause, triggered by an abort instead of a loop. (The <code>ensures { ⊥ }</code> on <code>out_of_memory</code> above is the same idea written out: a function that never returns can promise anything.) Even <code>#[total]</code>, which promises termination, means “doesn’t panic, and terminates if no thread is starved.”<sup class="footnote-reference" id="fr-c1-total-1"><a href="#footnote-c1-total">16</a></sup> An overflow abort <em>is</em> termination. The process ends, so a total function that overflows hasn’t broken its promise to terminate.</p>
+<p><strong>The backend theorem.</strong> With out-of-memory already in the source, the compiler theorem can be a plain <em>refinement</em>. In the words of the backend theorem’s README:<sup class="footnote-reference" id="fr-c1-theorem-1"><a href="#footnote-c1-theorem">17</a></sup></p>
+<blockquote>
+<p>Every fair run of the executable corresponds to a fair run of its MIR, unless the process is killed. Each thread makes the same system calls (apart from the runtime’s own for memory, threads, and waiting), requests and replies come in the same order, and both runs end the same way. Since runs can be infinite, this preserves termination and deadlock freedom along with safety, though an overflow counts as terminating.</p>
+</blockquote>
+<p>If the executable overflows its stack at some call, the MIR has a matching run that took the “abort here” branch at that call. If the executable aborts for lack of heap, the MIR has a matching run that reached <code>abort heap_overflow</code>. Either way, the overflow isn’t a deviation from the source. It’s one of the source’s own possible behaviors.</p>
+<p><strong>The puzzle, solved.</strong> An executable that overflows on its first call corresponds to the MIR run that aborts at its first <code>reserve</code>. That run makes no system calls, returns nothing, and violates no safety property that the contract states. Every contract is satisfied, because every contract is about what happens <em>when the program gets somewhere</em>, and this run gets nowhere. The theorem is true. It just doesn’t say what you wanted it to say. The heap case differs only in that a contract <em>can</em> rule it out, with a limit (§1.8): then the proof must show that no <code>abort heap_overflow</code> is reachable, which in practice means using allocation paths that return failure instead.</p>
+<p>The same structure explains a stranger fact from the backend documentation. At O3, a call just before a return may be turned into a jump (tail-call elimination), so “an endless recursion may spin at O3 where it aborts at O0.”<sup class="footnote-reference" id="fr-c1-tail-1"><a href="#footnote-c1-tail">18</a></sup> Both are fine. At O0 the recursion eventually hits the stack limit, which is an allowed abort. At O3 it runs forever, which is allowed for any function that isn’t <code>#[total]</code>, and a total function couldn’t recurse endlessly anyway, because it needs a decreasing measure. Two binaries of one program behave very differently, and both satisfy the same theorem.</p>
+<h2 id="16-refinement-nothing-new-not-everything"><a class="header" href="#16-refinement-nothing-new-not-everything">1.6 Refinement: “nothing new,” not “everything”</a></h2>
+<p>Section 1.5 relied on the word <em>refinement</em>, so it’s worth seeing where it comes from and what it does and doesn’t say.</p>
+<p>The idea goes back to Niklaus Wirth’s “Program Development by Stepwise Refinement” (1971): start from an abstract description and make it concrete step by step, each step keeping the earlier one’s guarantees. Ralph-Johan Back’s refinement calculus (1978, and later with von Wright) and Carroll Morgan’s <em>Programming from Specifications</em> (1990) made it formal: program <code>C</code> <em>refines</em> specification <code>S</code> if every behavior of <code>C</code> is a behavior that <code>S</code> allows.</p>
+<p>Note the direction. Refinement is <strong>inclusion of behaviors</strong>:</p>
+<pre><code>behaviors(executable)  ⊆  behaviors(source)
+</code></pre>
+<p>It says the executable does nothing the source couldn’t do. It <em>doesn’t</em> say the executable does everything the source could. A specification with nondeterminism gives the implementation choices, and refinement lets the implementation <em>resolve</em> those choices however it likes, including always picking the same branch.</p>
+<p>That’s how compilers are allowed to be deterministic when sources aren’t. Your source might allow any evaluation order, or any address for a <code>Box</code>. The compiled program picks one, and that’s a refinement. The same principle that lets the compiler choose addresses lets it “choose” to run out of stack at the first call. Refinement can’t tell the difference between a sensible resolution of a choice and a degenerate one.</p>
+<p>Compiler verification has always worked with this. In 1967 John McCarthy and James Painter proved correct a compiler for arithmetic expressions, usually cited as the first compiler correctness proof. (Rattle’s <code>exprc</code> example, a verified compiler for arithmetic expressions and the counterpart of the Lean <code>x86-demo</code>, happens to compile the same kind of language.) Xavier Leroy’s CompCert (2006 onward) set the modern pattern. The source and target each have a set of <em>behaviors</em>: a program <em>converges</em> with a trace of events and an exit code, <em>diverges</em> with an infinite trace, or <em>goes wrong</em> (undefined behavior). The theorem is a backward simulation: every behavior of the compiled code is a behavior of the source, provided the source doesn’t go wrong. Rattle’s <code>IsCompiledFrom</code> is in this family, with two additions: it talks about fair runs of a multithreaded program, and it ends at a model of x86 <em>and Linux</em> rather than at an assembly language.</p>
+<h2 id="17-how-other-systems-handled-running-out"><a class="header" href="#17-how-other-systems-handled-running-out">1.7 How other systems handled running out</a></h2>
+<p>Every verified system meets this problem. The approaches differ instructively.</p>
+<p><strong>CompCert: assume it away; a research extension bounds it.</strong> CompCert’s original assembly semantics gave every function as much stack as it wanted, so its theorem was silent about stack overflow: it held of an idealized machine. In 2014 Carbonneaux, Hoffmann, Ramananandro and Shao built <em>Quantitative CompCert</em>. It carries a <em>stack-usage bound</em> from C down to assembly, and a separate logic proves bounds on C programs, including recursive ones. With that, “this program needs at most N bytes of stack” becomes a theorem about the binary. Quantitative CompCert was a separate research effort, not a change to mainline CompCert. This is the road Rattle lists as open: “Proving abort-freedom with stack and heap overflows.”<sup class="footnote-reference" id="fr-c1-open-1"><a href="#footnote-c1-open">19</a></sup></p>
+<p><strong>CakeML: put it in the theorem.</strong> CakeML, the verified ML compiler (Kumar, Myreen, Norrish, Owens 2014, and the later Tan et al. backend), states its top-level theorem with an explicit early-exit clause. The machine code either behaves as the source semantics says, or it stops early with an out-of-memory error, having produced a prefix of the source’s output. This is the “compiler adds OOM” style from §1.5. CakeML also has a garbage collector, so its heap story is more complex than Rattle’s. The practical result is the same as Rattle’s: “correct, or stopped because of resources.”</p>
+<p><strong>seL4: don’t allocate.</strong> The seL4 microkernel’s functional-correctness proof (Klein et al. 2009) avoids heap exhaustion inside the kernel by not having a kernel heap. User-level code hands the kernel “untyped” memory capabilities and explicitly retypes them into kernel objects, so running out of memory becomes an ordinary, specified error <em>returned to the caller</em>. Kernel stack use is bounded and small by construction. This is the “make resources explicit in the API” approach. It’s elegant, but it shapes the entire system design around it.</p>
+<p><strong>SPARK Ada: a separate tool.</strong> SPARK’s prover, GNATprove, proves the absence of runtime errors such as overflow and range violations. The language itself raises <code>Storage_Error</code> on exhaustion, and stack usage is analyzed by a separate static tool (GNATstack) rather than by the proof. Again: functional proofs are partial with respect to resources, and resource bounds are a separate argument.</p>
+<p><strong>Rust: abort, and call it safe.</strong> Ordinary Rust, with no verification, makes the same classification Rattle does. Allocation failure calls <code>handle_alloc_error</code>, which aborts by default. Stack overflow hits a guard page and the process dies. Neither is undefined behavior, and safe Rust’s guarantee (“no UB”) holds through both. Rattle inherits this taxonomy and makes it formal: faults are forbidden, aborts are allowed.</p>
+<p><strong>Linux: the heap story is murkier than it looks.</strong> Rattle programs don’t use <code>malloc</code>. Their heap is the <code>heap</code> crate over <code>mmap</code>. On a default Linux system, though, a mapping rarely fails either. The kernel overcommits memory and, when it’s truly out, its OOM killer sends <code>SIGKILL</code> to some process. Rattle’s theorem treats a killed process separately: it “keeps <code>always</code> and <code>main</code>’s limit, but <code>ensures</code> says nothing of it”,<sup class="footnote-reference" id="fr-c1-killed-1"><a href="#footnote-c1-killed">20</a></sup> so the safety properties hold up to the kill. The same document notes that under <code>ulimit -v</code> or strict overcommit, what the main stack claims (the whole <code>ulimit -s</code>) “is lost to the heap”.<sup class="footnote-reference" id="fr-c1-lost-1"><a href="#footnote-c1-lost">21</a></sup> So even a perfect heap-abort story at the language level sits on an operating system that can end your process for reasons outside the program.</p>
+<p>Seen together, these form a spectrum. One end <em>assumes</em> infinite resources (early CompCert). Next comes <em>permitting</em> exhaustion as a clean stop (CakeML, Rust, Rattle). Next, <em>bounding</em> it with proofs (Quantitative CompCert). At the far end, <em>designing it out</em> (seL4). Rattle today sits at “permit.” The documentation names the move to “bound” as an open problem and sketches what it would need: a size on each reservation, a count of each thread’s free stack that preconditions can name, and sizes that account for inlining moving a callee’s frame into its caller’s.<sup class="footnote-reference" id="fr-c1-bounds-sketch-1"><a href="#footnote-c1-bounds-sketch">22</a></sup></p>
+<h2 id="18-what-rattle-lets-you-say-today"><a class="header" href="#18-what-rattle-lets-you-say-today">1.8 What Rattle lets you say today</a></h2>
+<p>Because aborts are allowed by default, it matters what you <em>can</em> rule out.</p>
+<p><strong>Panics.</strong> <code>#[never_panics]</code> rules out <code>user_abort</code>. <code>#[total]</code> rules it out <em>and</em> requires termination (with measures on loops and recursion). Crates can set either as the default.</p>
+<p><strong>Heap aborts.</strong> A function can carry a <em>limit</em>, a specification of which operations it may perform at all. The bannable operations are panics, system calls, spawns, waits, wakes, mapping, remapping and unmapping pages, and <em>the heap’s abort</em>. A module-wide limit file can grant <code>no_more</code>, <code>heap_aborts</code>, <code>fallible_allocations</code>, and so on.<sup class="footnote-reference" id="fr-c1-allowances-1"><a href="#footnote-c1-allowances">23</a></sup> A function limited to exclude <code>heap_aborts</code> must prove that none of its callees can abort the heap. In practice it must use allocation paths that <em>return</em> failure rather than abort. This is the payoff of the heap’s abort being an explicit statement rather than a nondeterministic step: a proof can show it’s unreachable. For <code>main</code>, the ban reaches the program’s theorem (<code>IsVerified</code>), and the executable’s theorem keeps it in the form “the MIR run that explains this process never aborted for lack of heap”. From outside, a heap abort and a stack overflow look the same, a silent <code>SIGTRAP</code>, so the backend documentation states it about the MIR run that <code>has_cause</code> gives.<sup class="footnote-reference" id="fr-c1-has-cause-1"><a href="#footnote-c1-has-cause">24</a></sup></p>
+<p><strong>Stack, types and tables.</strong> Nothing in a contract can currently rule these out. The documentation says so in each place it matters, in effect: <em>every contract allows running out of stack</em>.<sup class="footnote-reference" id="fr-c1-no-ban-1"><a href="#footnote-c1-no-ban">25</a></sup></p>
+<p>So a fully verified Rattle program with a <code>#[total]</code> <code>main</code> and a heap-abort ban has this guarantee. (The ban has to come from a crate-wide default or a limit file: a limit written on a function is refused beside that function’s own <code>#[total]</code>.<sup class="footnote-reference" id="fr-c1-refused-1"><a href="#footnote-c1-refused">26</a></sup>)</p>
+<blockquote>
+<p>It performs no undefined behavior. Every system call it makes is one its limit allows. It never panics, and the MIR run that explains it never aborts for lack of heap. If it returns, its results satisfy the contract. Every fair run that isn’t killed ends, unless it runs out of stack or table space or needs a type too large to lay out (all silent <code>SIGTRAP</code>s), or waits on a system call that its claim doesn’t assume to return. It can also be killed at any time, including at startup under a <code>ulimit -v</code> too tight for its statics and tables.</p>
+</blockquote>
+<p>Two cautions about that box. First, a limit “says nothing of replies, counts or order”,<sup class="footnote-reference" id="fr-c1-limit-order-1"><a href="#footnote-c1-limit-order">27</a></sup> so the box promises which calls are allowed, not their order. Order and content come from the rest of the contract. Second, the docs prove deadlock freedom only for a <code>#[total]</code> <code>main</code>, and such a <code>main</code> “can’t read or write”;<sup class="footnote-reference" id="fr-c1-cant-read-1"><a href="#footnote-c1-cant-read">28</a></sup> its only output is its exit status. Real IO programs, such as the parsers and servers of §1.10, get the safety half of this box, not the termination half. Chapter 10 returns to this.</p>
+<p>That’s still a strong guarantee, and its main holes have the same shape as Hoare’s in 1969.</p>
+<h2 id="19-why-not-just-prove-the-bounds"><a class="header" href="#19-why-not-just-prove-the-bounds">1.9 Why not just prove the bounds?</a></h2>
+<p>It’s natural to ask why such an ambitious project leaves this open. Several reasons compound. The first two are interpretation, supported by the open-questions list.</p>
+<ol>
+<li>
+<p><strong>Stack depth often depends on the input.</strong> A recursive descent parser’s depth is the nesting depth of its input. A stack bound then has to be a <em>function of the input</em>, and the contract has to say so: “requires nesting depth below k.” That’s possible (Quantitative CompCert does it), but it puts a new, often unwelcome obligation into every interface.</p>
+</li>
+<li>
+<p><strong>It breaks the abstraction of contracts.</strong> Rattle’s proofs see a callee’s contract, never its body (Chapter 8). A stack bound is an implementation detail of the callee, and it changes whenever the callee changes. Putting it in contracts makes every caller depend on it.</p>
+</li>
+<li>
+<p><strong>The optimizer changes the numbers.</strong> Inlining moves a callee’s frame into its caller’s. O3 reserves room for every branch up front. The backend documentation observes that two builds of one program “can need very different amounts of stack”: in a test, a proved dev build used three times the stack of an unproved dev build, and a proved baseline build over ten times.<sup class="footnote-reference" id="fr-c1-stack-use-1"><a href="#footnote-c1-stack-use">29</a></sup> A bound proved at the source level has to survive these transformations, so the backend must <em>preserve or report</em> stack usage, not just behavior.</p>
+</li>
+<li>
+<p><strong>The limit is chosen at run time.</strong> Even a perfect bound must be compared against <code>ulimit -s</code>, which the user sets when launching the program and which Linux caps at 8 MiB for setuid executables.<sup class="footnote-reference" id="fr-c1-setuid-1"><a href="#footnote-c1-setuid">30</a></sup> A static theorem can at most say “given at least N bytes of stack, no overflow.” That’s still a fine theorem, but it’s a conditional one.</p>
+</li>
+<li>
+<p><strong>Generic layouts are computed at run time.</strong> Because generic code may be compiled once and handed its types’ sizes at run time (Chapter 6), “this type is too large to lay out” is discovered at run time too. That’s why <code>type_overflow</code> is an abort and not a compile error. Ruling it out would mean bounding sizes of all types a generic function might be instantiated at.</p>
+</li>
+</ol>
+<h2 id="110-living-with-a-vacuous-looking-theorem"><a class="header" href="#110-living-with-a-vacuous-looking-theorem">1.10 Living with a vacuous-looking theorem</a></h2>
+<p>What does this mean in practice? Three habits follow.</p>
+<p><strong>Read the theorem as fail-stop.</strong> A verified Rattle program gives you this: <em>if it says something, it’s right; if it can’t go on, it stops and doesn’t lie.</em> For many uses (parsers of untrusted input, money arithmetic, authorization checks, compression) that’s exactly the property that matters. A parser that crashes on a 10,000-deep input is a denial-of-service bug. A parser that <em>mis-parses</em> it is a security hole. Verification removes the second kind.</p>
+<p><strong>Test for the first kind.</strong> The theorem can’t tell a useful program from one that always overflows, so you still run it. The documentation says plainly: “only running it shows that it doesn’t.”<sup class="footnote-reference" id="fr-c1-puzzle-again-1"><a href="#footnote-c1-puzzle-again">31</a></sup> That’s a much smaller testing job than before. You’re no longer looking for wrong answers, only checking that the program gets far enough to give answers.</p>
+<p><strong>Watch the ends of the theorem, not just its middle.</strong> The same pattern of a guarantee that holds vacuously shows up elsewhere in Rattle, and in all verification. A function whose spec has no rows “meets” any limit or termination claim, because no proof can call it, so a test should check that the call actually happens. A <code>requires</code> that can never be satisfied makes a function’s <code>ensures</code> free. An overflow abort makes every <code>ensures</code> free. In each case, the fix is the same: check that the guarantee <em>fires</em>, not just that it <em>holds</em>. Chapter 15 comes back to this from the specification side.</p>
+<h2 id="111-summary"><a class="header" href="#111-summary">1.11 Summary</a></h2>
+<ul>
+<li>A Hoare-style guarantee is about what happens <em>when</em> something happens. Hoare listed resource exhaustion as an escape route in 1969, beside infinite loops.</li>
+<li>Safety properties are satisfied by a run that has done nothing yet, and by stopping, unless the specification counts that way of stopping as bad (as <code>#[never_panics]</code> does for panics). Most of verification’s value is safety.</li>
+<li>Rattle separates <strong>faults</strong> (undefined behavior, which a proof must rule out) from <strong>aborts</strong> (defined, fail-stop endings, which are permitted unless banned).</li>
+<li>Running out of <strong>stack or table space</strong> is built into <strong>MIR’s own semantics</strong> as a nondeterministic abort at five named operations (<code>runs_out</code> in <code>Machine.antt</code>), because the source can’t know frame sizes or the runtime stack limit. No contract can ban it.</li>
+<li>Running out of <strong>heap</strong> is different. MIR has no allocator. The allocator is proved library code, and when it gives up (because Linux refused a mapping, which the platform semantics allows, or by its own choice) it executes an explicit <code>abort heap_overflow</code>. That is also a behavior of the MIR program, and because it’s an ordinary statement, a limit can ban it and a proof can show it unreachable.</li>
+<li>The backend theorem is a <strong>refinement</strong>: the executable does nothing the MIR couldn’t, and “can’t invent a lack of memory or threads.” An executable that overflows at once corresponds to the MIR run that aborts at once, which satisfies every <code>ensures</code>.</li>
+<li>Other systems assumed infinite resources (early CompCert), permitted a clean early stop (CakeML, Rust), proved bounds (Quantitative CompCert), or designed allocation out (seL4). Rattle permits, and lists bounding as an open problem.</li>
+<li>Read the result as a fail-stop guarantee, and test that the program gets far enough to use it.</li>
+</ul>
+<h2 id="112-exercises"><a class="header" href="#112-exercises">1.12 Exercises</a></h2>
+<p><strong>1. Two binaries, one theorem.</strong> A function that isn’t <code>#[total]</code> recurses forever. Its O0 build aborts and its O3 build spins (§1.5). Explain, using the words <em>partial correctness</em> and <em>refinement</em>, why both binaries satisfy the same theorem. Then explain why marking the function <code>#[total]</code> doesn’t make either binary wrong, but makes the proof impossible.</p>
+<p><em>Hint:</em> What does a total function need at each recursive call?</p>
+<p><strong>2. Find the flaw.</strong> A colleague writes: “Our JSON parser is verified, and its <code>ensures</code> says the result matches the grammar. So it can’t crash on a deeply nested document.” Find the flaw in the argument. Then say which of the two failures in §1.10 verification does remove, and what test the colleague still needs.</p>
+<p><strong>3. Reading <code>runs_out</code>.</strong> Open <code>rattle/logic/semantics/machine/src/Machine.antt</code> and find <code>runs_out</code>. Then open <code>rattle/logic/semantics/denotation/src/Operations.antt</code> and list the constructors of <code>Room</code>. Which one has no case in <code>runs_out</code>, and what does its comment say? Why does <code>heap_overflow</code> never appear on the right-hand side?</p>
+<p><em>Hint:</em> §1.5’s two routes to running out.</p>
+<p><strong>4. Two limits in one file.</strong> Read <code>rattle/library/arena/tests/quiet/src/main.rt</code>. The functions <code>shuffle</code> and <code>add</code> carry different limits. Which limit lets <code>add</code> abort, and why does <code>shuffle</code> use <code>try_push</code> and <code>push_within_capacity</code> where <code>add</code> uses <code>push</code>? Suppose someone replaces the first <code>try_push</code> in <code>shuffle</code> with <code>push</code>. Explain why running the program, even many times, can’t show that <code>shuffle</code> still meets its limit, and what has to.</p>
+<p><em>Hint:</em> §1.8 says how a function excluding the heap’s abort must allocate.</p>
+<p><strong>5. Watch the stack run out.</strong> Write a small program whose recursion depth is its input, such as a function that counts the nesting depth of a string of brackets. Build it with <code>rattle build --unproved</code>, and run it on deeper and deeper inputs under a small <code>ulimit -s</code>. Before you run it, predict how the process ends and what it prints. Compare with §1.4’s description of an overflow, and say which contract, if any, the run could violate.</p>
+<h2 id="further-reading-for-chapter-1"><a class="header" href="#further-reading-for-chapter-1">Further reading for Chapter 1</a></h2>
+<ul>
+<li>R. W. Floyd, “Assigning Meanings to Programs,” <em>Mathematical Aspects of Computer Science</em>, 1967.</li>
+<li>C. A. R. Hoare, “An Axiomatic Basis for Computer Programming,” <em>CACM</em> 12(10), 1969. See its discussion of finite arithmetic and of termination.</li>
+<li>Z. Manna and A. Pnueli, “Axiomatic Approach to Total Correctness of Programs,” <em>Acta Informatica</em>, 1974.</li>
+<li>E. W. Dijkstra, “Guarded Commands, Nondeterminacy and Formal Derivation of Programs,” <em>CACM</em>, 1975, and <em>A Discipline of Programming</em>, Prentice-Hall, 1976.</li>
+<li>L. Lamport, “Proving the Correctness of Multiprocess Programs,” <em>IEEE TSE</em>, 1977.</li>
+<li>B. Alpern and F. B. Schneider, “Defining Liveness,” <em>Information Processing Letters</em>, 1985.</li>
+<li>R. D. Schlichting and F. B. Schneider, “Fail-Stop Processors,” <em>ACM TOCS</em>, 1983.</li>
+<li>N. Wirth, “Program Development by Stepwise Refinement,” <em>CACM</em>, 1971. C. Morgan, <em>Programming from Specifications</em>, 1990.</li>
+<li>J. McCarthy and J. Painter, “Correctness of a Compiler for Arithmetic Expressions,” 1967.</li>
+<li>X. Leroy, “Formal Verification of a Realistic Compiler,” <em>CACM</em>, 2009.</li>
+<li>Q. Carbonneaux, J. Hoffmann, T. Ramananandro, Z. Shao, “End-to-End Verification of Stack-Space Bounds for C Programs,” PLDI 2014.</li>
+<li>R. Kumar, M. O. Myreen, M. Norrish, S. Owens, “CakeML: A Verified Implementation of ML,” POPL 2014.</li>
+<li>G. Klein et al., “seL4: Formal Verification of an OS Kernel,” SOSP 2009.</li>
+<li>Rattle sources: <code>rattle/logic/semantics/README.md</code> (aborts, <code>reserve</code>, “MIR has no … allocator”), <code>rattle/logic/semantics/machine/src/Machine.antt</code> (<code>runs_out</code>), <code>rattle/logic/semantics/language/src/Syntax.antt</code> (<code>AbortKind</code>), <code>rattle/library/alloc/src/alloc.rt</code> and <code>src/intrinsics.rt</code> (<code>out_of_memory</code>, <code>heap_overflow</code>), <code>rattle/library/heap/README.md</code>, <code>rattle/library/std/README.md</code>, <code>rattle/logic/guarantees/README.md</code>, <code>rattle/compiler/backend/refinement/README.md</code> and <code>DETAILS.md</code> (the theorem and its limits), <code>rattle/logic/README.md</code> (“What <code>IsCorrect</code> doesn’t say”), <code>rattle/compiler/proving/statements/README.md</code> (limits and <code>heap_aborts</code>), <code>rattle/compiler/backend/codegen/optimizing/README.md</code> (frames and tail calls), and the open questions in the top-level <code>README.md</code>.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-c1-puzzle">
+<p>rattle/compiler/backend/refinement/README.md:13. <a href="#fr-c1-puzzle-1">↩</a></p>
+</li>
+<li id="footnote-c1-any-ensures">
+<p>rattle/logic/guarantees/README.md:34: “A program that always runs out of heap or stack meets any <code>ensures</code>, … unless its limit bans the heap’s abort and that is how it fails.” <a href="#fr-c1-any-ensures-1">↩</a></p>
+</li>
+<li id="footnote-c1-modes">
+<p>rattle/logic/semantics/README.md:11. <a href="#fr-c1-modes-1">↩</a></p>
+</li>
+<li id="footnote-c1-neednt-fault">
+<p>rattle/logic/README.md:132. <a href="#fr-c1-neednt-fault-1">↩</a></p>
+</li>
+<li id="footnote-c1-abortkind">
+<p>The names are the constructors of <code>AbortKind</code>, rattle/logic/semantics/language/src/Syntax.antt:259 onward. <a href="#fr-c1-abortkind-1">↩</a></p>
+</li>
+<li id="footnote-c1-runs-out">
+<p>rattle/logic/semantics/machine/src/Machine.antt:57–64. <a href="#fr-c1-runs-out-1">↩</a></p>
+</li>
+<li id="footnote-c1-may-always">
+<p>rattle/logic/semantics/README.md:76. <a href="#fr-c1-may-always-1">↩</a></p>
+</li>
+<li id="footnote-c1-cache">
+<p>rattle/logic/semantics/README.md:77. <a href="#fr-c1-cache-1">↩</a></p>
+</li>
+<li id="footnote-c1-no-allocator">
+<p>rattle/logic/semantics/README.md:18. <a href="#fr-c1-no-allocator-1">↩</a></p>
+</li>
+<li id="footnote-c1-heap-crate">
+<p>rattle/library/heap/README.md:24. <a href="#fr-c1-heap-crate-1">↩</a></p>
+</li>
+<li id="footnote-c1-intrinsic">
+<p>Declared in rattle/library/alloc/src/intrinsics.rt:36–37. <code>out_of_memory</code> is at rattle/library/alloc/src/alloc.rt:52. <a href="#fr-c1-intrinsic-1">↩</a></p>
+</li>
+<li id="footnote-c1-std">
+<p>rattle/library/std/README.md:126 (<code>spawn</code>) and :75 (<code>Arc</code>). <a href="#fr-c1-std-1">↩</a></p>
+</li>
+<li id="footnote-c1-refuse">
+<p>rattle/compiler/backend/refinement/README.md:14. <a href="#fr-c1-refuse-1">↩</a></p>
+</li>
+<li id="footnote-c1-gives-up">
+<p>rattle/logic/guarantees/README.md:34. <a href="#fr-c1-gives-up-1">↩</a></p>
+</li>
+<li id="footnote-c1-invent">
+<p>rattle/compiler/backend/refinement/DETAILS.md:9, the source of all three quotations in this paragraph. <a href="#fr-c1-invent-1">↩</a></p>
+</li>
+<li id="footnote-c1-total">
+<p>rattle/docs/GUIDE.md:94. <a href="#fr-c1-total-1">↩</a></p>
+</li>
+<li id="footnote-c1-theorem">
+<p>rattle/compiler/backend/refinement/README.md:7. <a href="#fr-c1-theorem-1">↩</a></p>
+</li>
+<li id="footnote-c1-tail">
+<p>rattle/compiler/backend/codegen/optimizing/README.md:27. <a href="#fr-c1-tail-1">↩</a></p>
+</li>
+<li id="footnote-c1-open">
+<p>Open questions in rattle/README.md:83. <a href="#fr-c1-open-1">↩</a></p>
+</li>
+<li id="footnote-c1-killed">
+<p>rattle/compiler/backend/refinement/DETAILS.md:113. <a href="#fr-c1-killed-1">↩</a></p>
+</li>
+<li id="footnote-c1-lost">
+<p>rattle/compiler/backend/refinement/DETAILS.md:105. <a href="#fr-c1-lost-1">↩</a></p>
+</li>
+<li id="footnote-c1-bounds-sketch">
+<p>rattle/logic/semantics/README.md:109 (“Stack bounds”), and the open question in rattle/README.md:83. <a href="#fr-c1-bounds-sketch-1">↩</a></p>
+</li>
+<li id="footnote-c1-allowances">
+<p>The allowances table in rattle/compiler/proving/statements/README.md (around line 95). <a href="#fr-c1-allowances-1">↩</a></p>
+</li>
+<li id="footnote-c1-has-cause">
+<p>rattle/compiler/backend/refinement/DETAILS.md:111 and :115. <a href="#fr-c1-has-cause-1">↩</a></p>
+</li>
+<li id="footnote-c1-no-ban">
+<p>For example rattle/logic/README.md:165 (“overflowing a stack, a table or a type can’t be” banned) and rattle/logic/guarantees/README.md:34. <a href="#fr-c1-no-ban-1">↩</a></p>
+</li>
+<li id="footnote-c1-refused">
+<p>rattle/compiler/proving/statements/README.md:66. <a href="#fr-c1-refused-1">↩</a></p>
+</li>
+<li id="footnote-c1-limit-order">
+<p>rattle/logic/README.md:165. <a href="#fr-c1-limit-order-1">↩</a></p>
+</li>
+<li id="footnote-c1-cant-read">
+<p>rattle/docs/GUIDE.md:250. <a href="#fr-c1-cant-read-1">↩</a></p>
+</li>
+<li id="footnote-c1-stack-use">
+<p>rattle/compiler/backend/README.md:62. <a href="#fr-c1-stack-use-1">↩</a></p>
+</li>
+<li id="footnote-c1-setuid">
+<p>rattle/compiler/backend/refinement/DETAILS.md:105. <a href="#fr-c1-setuid-1">↩</a></p>
+</li>
+<li id="footnote-c1-puzzle-again">
+<p>rattle/compiler/backend/refinement/README.md:13. <a href="#fr-c1-puzzle-again-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="preface.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch02.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="preface.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch02.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Review: Chapters 2 and 12 - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../css/general-e96d0476.css">
+        <link rel="stylesheet" href="../css/chrome-d279d366.css">
+        <link rel="stylesheet" href="../css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "../searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="../print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="adversarial-review-chapter-2-meaning-as-a-tree-and-chapter-12-down-to-a-model-of-the-machine"><a class="header" href="#adversarial-review-chapter-2-meaning-as-a-tree-and-chapter-12-down-to-a-model-of-the-machine">Adversarial review: Chapter 2 (Meaning as a tree) and Chapter 12 (Down to a model of the machine)</a></h1>
+<p>Reviewer checked every Rattle/x86-model claim against Rattle’s repository, github.com/anthropics/rattle (paths below are relative to it), the chapters’ own <code>.claims.md</code>, and web sources for the doubtful history citations. Chapters were not edited.</p>
+<hr>
+<h2 id="chapter-2"><a class="header" href="#chapter-2">Chapter 2</a></h2>
+<h3 id="overall-verdict"><a class="header" href="#overall-verdict">Overall verdict</a></h3>
+<p>Chapter 2 is accurate on almost everything it says about Rattle. The <code>Node</code>/<code>Tree</code> definitions, the <code>denotation</code> signature, <code>prologue</code>, <code>choose_nans</code>, <code>aborting</code>, the <code>perform (await_reply …)</code> excerpt, <code>Outcome</code>, <code>Run</code>, <code>IsFair</code>, <code>MayHang</code>/<code>in_calls</code>, the seven-thread fairness test, <code>Terminates</code> and <code>Deadlocked</code> all match the sources character for character, apart from one silently dropped comment line. Two of the claims doubts check out. <code>IsFair.to_threads</code> is exactly weak fairness, relative to the syntactic “runnable” predicate: ∀now ∃later≥now (¬runnable ∨ moves) is □◇(¬enabled ∨ moves). The deadlock argument is also sound: in a <code>Deadlocked</code> state, <code>is_runnable</code> is false for every id under any <code>MayHang</code>, and <code>missed_writes</code> of <code>pauses</code> is <code>[]</code>, so pausing forever is fair and never halts. The history citations all check out. The real weakness is the one the brief pointed at. The nondeterminism table and its quoted <code>runs_out</code> (truncated with “…”) present running out of room as a property of <code>reserve</code> alone. In fact two more operations, <code>allocate_stack</code> and <code>find_thread_local</code>, can also run out, and Chapter 1 quotes all five cases. Everything else is minor: a few compressions, a fairness quote used for a point it doesn’t make, and a missing caveat about where the interpreter departs from the semantics.</p>
+<h3 id="findings"><a class="header" href="#findings">Findings</a></h3>
+<p><strong>F2-1 — major — §2.6, table row “Whether this <code>reserve</code> runs out of room | the <code>reserves</code> step versus the <code>exhausts</code> step”, and the excerpt of <code>runs_out</code> ending in <code>...</code>, followed by “The tree has an ordinary <code>reserve</code> node … A thread at that node can take either of two steps”.</strong></p>
+<ul>
+<li><em>Problem:</em> <code>runs_out</code> has five cases, not three. The two cut by the ellipsis are <code>on_world (plain (allocate_stack _ _))</code> → <code>stack_overflow</code> and <code>on_world (find_thread_local _ _ _)</code> → <code>stack_overflow</code>. So stack storage and thread-local allocation can also be cut off by <code>exhausts</code>, at nodes that aren’t <code>reserve</code> nodes. Read with §2.5 (“every function’s tree starts with an <code>op (reserve for_frame)</code> node: Chapter 1’s ‘may always abort’ point”), a reader will conclude that only <code>reserve</code> can run out. The table also never says that <code>heap_overflow</code> is <em>not</em> among these: it is an ordinary <code>abort</code> that library code executes, so the machine never chooses it. This contradicts Chapter 1, which quotes all five lines (ch01.md:102–107) and makes the stack/heap split its main point (ch01.md:25, 149–150).</li>
+<li><em>Evidence:</em> <code>rattle/logic/semantics/machine/src/Machine.antt:57–64</code>; semantics README, “Details and limits”: “Only named operations can run out of stack or of room for witness tables: <code>reserve</code>, and allocating stack storage or a thread local.” <code>heap_overflow</code> is an explicit statement, e.g. <code>rattle/logic/semantics/machine/tests/src/Generics.antt:48</code> (<code>abort heap_overflow</code> after <code>map_pages</code>).</li>
+<li><em>Fix:</em> Quote all five lines of <code>runs_out</code> without the ellipsis, and change the row to “Whether a <code>reserve</code> (frame, scope or tables), a stack allocation or a thread-local lookup runs out of room | <code>exhausts</code> versus the ordinary step | <code>Machine.antt</code> (<code>runs_out</code>)”. Add: “The heap is not on this list. <code>heap_overflow</code> is an <code>abort</code> that library code executes (Chapter 1, §1.5).”</li>
+</ul>
+<p><strong>F2-2 — minor — §2.6 table row “Whether a mapping, remapping or spawn is refused | <code>remap_pages</code>’s choice, <code>spawn_fails</code>”.</strong></p>
+<ul>
+<li><em>Problem:</em> A <em>mapping</em> refusal is the <code>MemoryChoice</code> of <code>map_pages</code>, <code>Option ℕ</code>, where <code>none</code> appends <code>map_refused</code>. It is not <code>remap_pages</code>’s choice. The two also differ in visibility: a refused remap “leaves no event”, while a refused map is an event.</li>
+<li><em>Evidence:</em> <code>logic/semantics/memory/src/Memory.antt:177</code>; <code>machine/src/World.antt:68, 108</code>; semantics README: “A remap may be refused for no reason, which leaves no event.”</li>
+<li><em>Fix:</em> “<code>map_pages</code>’s <code>MemoryChoice</code> (a refusal is a <code>map_refused</code> event), <code>remap_pages</code>’s choice (a refusal leaves no event), <code>spawn_fails</code>”.</li>
+</ul>
+<p><strong>F2-3 — minor — §2.11: “A thread runnable only now and then can be passed over every time, as the file says: ‘A fair run may still have endless spurious wake-ups, and a wake may pick any sleeper. So a thread can lose the race for a lock forever.’”</strong></p>
+<ul>
+<li><em>Problem:</em> The quote doesn’t illustrate weak fairness. A thread that loses a lock race forever is <em>asleep without a timeout</em>, so it is never runnable at all. It starves because <code>wake</code>’s choice of sleeper is free (<code>RequestChoice (wake _ _) = ℕ → ℕ</code>), and strong fairness over “runnable” wouldn’t help either.</li>
+<li><em>Evidence:</em> <code>machine/src/Fairness.antt</code> (<code>is_runnable</code>, comment on <code>IsFair</code>); <code>machine/src/World.antt:112</code>.</li>
+<li><em>Fix:</em> Keep the weak-fairness sentence, then add separately: “Fairness also says nothing about <em>which</em> sleeper a wake picks, and spurious wake-ups are allowed, so, as the file says, ‘a thread can lose the race for a lock forever.’”</li>
+</ul>
+<p><strong>F2-4 — minor — §2.11: “<code>HasTurn</code> … In my reading, that is weak fairness.”</strong></p>
+<ul>
+<li><em>Problem:</em> The reading is correct, but “runnable” is not “enabled”. A sleeper with a timeout counts as runnable even though <code>schedules</code> can’t move it while it is asleep, so the only way to meet <code>HasTurn</code> is a <code>wakes_up</code>. Worth one clause.</li>
+<li><em>Evidence:</em> <code>Fairness.antt</code> (<code>is_runnable</code>, “A sleeper with a timeout counts, so its timeout has to expire”); <code>Machine.antt</code> (<code>schedules</code> requires <code>is_asleep … ≡ false</code>).</li>
+<li><em>Fix:</em> “…weak fairness, relative to <code>is_runnable</code> rather than to ‘has an enabled step’.”</li>
+</ul>
+<p><strong>F2-5 — minor — §2.4: “[the laws] are … proved from one coinduction principle, <code>follows_unique</code>.”</strong></p>
+<ul>
+<li><em>Problem:</em> Only <code>bind-pure</code>, <code>bind_assoc</code> and <code>iterate_unfold</code> use <code>follows_unique</code>. <code>pure-bind</code>, <code>fault-bind</code>, <code>step-bind</code> and <code>trigger-bind</code> follow from <code>node-bind</code>/<code>node-root</code>.</li>
+<li><em>Evidence:</em> <code>trees/src/Proofs/Tree.antt:161–203</code>.</li>
+<li><em>Fix:</em> “…and the ones about whole trees (<code>bind-pure</code>, <code>bind_assoc</code>, <code>iterate_unfold</code>) are proved from one coinduction principle, <code>follows_unique</code>.”</li>
+</ul>
+<p><strong>F2-6 — minor — §2.10: “A step lets any awake thread do one thing: choose, reserve, call, return, perform a request, start a system call, spawn, or halt.”</strong></p>
+<ul>
+<li><em>Problem:</em> The list leaves out <code>exhausts</code>, the step this chapter’s §2.6 depends on, plus <code>violates</code>, <code>misuses_platform</code>, <code>cleans_up</code> and <code>spawn_fails</code>.</li>
+<li><em>Evidence:</em> <code>Machine.antt:75–152</code>.</li>
+<li><em>Fix:</em> Add “run out of room (<code>exhausts</code>), fault on a bad request, free a finished thread’s thread locals, or have a spawn refused”.</li>
+</ul>
+<p><strong>F2-7 — minor — §2.3 table, row “Choice tree | <code>Ret</code> | a one-way invisible branch | <code>Vis e k</code> | <code>Br n k</code> | an empty branch”.</strong></p>
+<ul>
+<li><em>Problem:</em> Choice trees in the POPL 2023 paper have two kinds of branch, observable (stepping, <code>BrS</code>) and invisible (delayed, <code>BrD</code>). “<code>Br n k</code>” hides that split, and the split is exactly what makes “one-way invisible branch” = <code>Tau</code>. The writer’s own claims file (#14) flags this row as the least certain.</li>
+<li><em>Evidence:</em> Chappe et al., POPL 2023 (unverified here beyond the general design; check the paper’s constructor names).</li>
+<li><em>Fix:</em> Name both kinds: “silent step: a delayed (invisible) branch with one child; choice: a branch node, visible or delayed; undefined/stuck: a branch with no children”.</li>
+</ul>
+<p><strong>F2-8 — minor — §2.11: “Lehmann, Pnueli and Stavi (1981) distinguished strengths of fairness … Weak fairness (<em>justice</em>) … Strong fairness (<em>compassion</em>)”.</strong></p>
+<ul>
+<li><em>Problem:</em> LPS’s own terms were <em>impartiality, justice, fairness</em>, with “fairness” meaning the strong notion. “Compassion” is Manna and Pnueli’s later name. As written, the passage implies LPS used it.</li>
+<li><em>Evidence:</em> Title of the ICALP 1981 paper; Manna–Pnueli’s temporal-logic texts.</li>
+<li><em>Fix:</em> “…Weak fairness (LPS’s <em>justice</em>), strong fairness (their <em>fairness</em>, later called <em>compassion</em> by Manna and Pnueli).”</li>
+</ul>
+<p><strong>F2-9 — minor — §2.12: “A run that ends <code>faulted</code> is more telling: provided the path is one the machine allows … no proof of that program can succeed.”</strong></p>
+<ul>
+<li><em>Problem:</em> The README lists places where the interpreter faults and the semantics would not: “A place past the end of the address space faults at once. The semantics would allow an access of no bytes there.” In <code>Program::compute</code>, “Reading a pointer as a number faults”. The hedge “provided the path is one the machine allows” is right, but the reader should be told where it is known to fail.</li>
+<li><em>Evidence:</em> <code>compiler/interpreter/README.md</code>, “Where it differs” and “Computing a constant”.</li>
+<li><em>Fix:</em> Add: “The README names a few faults of its own that the semantics lacks, such as an access of no bytes past the end of the address space, so a reported fault still needs checking against the semantics.”</li>
+</ul>
+<p><strong>F2-10 — minor — §2.8: “A recursive function’s tree contains a call node for itself, not a copy, so it is finite whenever its body is loop-free.”</strong></p>
+<ul>
+<li><em>Problem:</em> (a) <code>choose ω</code> nodes branch infinitely, so “finite” should be “has no infinite path”. (b) The semantics itself puts loops in some statements with no source loop. A non-additive <code>fetch</code> “is a compare-exchange loop … and need never end”, so a body with no loops can still denote an infinite tree.</li>
+<li><em>Evidence:</em> semantics README, “Details and limits” (fetch); <code>trees/src/Node.antt</code> (<code>ω</code>).</li>
+<li><em>Fix:</em> “…so it has no infinite path whenever its body has no loops, including the retry loops that the semantics gives some atomics.”</li>
+</ul>
+<p><strong>F2-11 — minor — quoting hygiene.</strong></p>
+<ul>
+<li>§2.5: the <code>Builtin</code> block silently drops the comment line above <code>spawn</code> (“The size is what the thread asks of the backend, in bytes, and 0 means the default.”). Add <code>-- …</code> or restore the line. Source: <code>denotation/src/Operations.antt:72</code>.</li>
+<li>§2.12: “Running out of stack before <code>max_interpreted_call_depth</code>.” The sentence continues “, or of room for tables while a function’s terms need fewer than <code>max_held_types</code> parts of witnesses.” Replace the full stop with “…”, or quote it all. Source: <code>compiler/interpreter/README.md</code>.</li>
+</ul>
+<h3 id="checked-and-found-correct-chapter-2"><a class="header" href="#checked-and-found-correct-chapter-2">Checked and found correct (Chapter 2)</a></h3>
+<ul>
+<li><code>Node</code>/<code>Signature</code>/<code>Arity</code> (“<code>n + 1</code> for <code>fin n</code>, so never none”), <code>Tree</code> header “Choice trees, which may be infinite”, <code>step</code>, <code>iterate</code> comment, <code>Encoding.antt</code> header, “The laws of trees. They are all equalities, and none holds by computation.” AnTT is Cartesian cubical type theory (<code>antt/README.md:7</code>), so the “cubical setting” reading is plausible.</li>
+<li><code>denotation</code> type and its comment on generics; <code>prologue</code>; <code>or_fault</code>; header “A value of the wrong type faults…”; <code>trigger (inr (call callee values result)) &gt;&gt;= finish_with …</code>; <code>BuiltinAnswer (abort _) = ⊥</code>; <code>aborting … absurd</code>; <code>foreign</code> and its comment; <code>no_foreign_code = node fault</code>.</li>
+<li><code>Platform.antt</code>: <code>can_answer</code> (“such as an error” is in the source’s own comment), the <code>map_refused</code>/<code>spawn_refused</code> comment, <code>exits</code>.</li>
+<li><code>Machine.antt</code> header, <code>Outcome</code>, <code>pauses</code> comment, <code>ending</code>, <code>Deadlocked</code> comment; <code>Fairness.antt</code> <code>Run</code>, <code>IsFair</code>, <code>MayHang</code>, <code>in_calls</code>, <code>Terminates</code> comment; tests <code>who_is_runnable</code> and <code>pausing_forever_is_unfair</code>.</li>
+<li>Logic README and semantics README quotes; refinement README (“Since runs can be infinite…”, “No thread is starved”); RELATED_WORK credits (Xia, Chappe, Ahrens et al., Lahav, Miri POPL 2026, SplitMix64, Haas).</li>
+<li>Interpreter: SplitMix64 (<code>choices.rt:12</code>), <code>Options::seed</code> comment (<code>run.rt:17</code>), <code>choose_thread</code>/<code>take_turn</code> comment, <code>Outcome</code> variants and “The semantics has only one fault…” (<code>outcome.rt:44</code>), six system calls, 100 ns, <code>--seed</code> (<code>compiler/cli/src/arguments.rt:88</code>).</li>
+<li>History: Scott–Strachey 1971 (PRG-6), Plotkin 1976 / Smyth 1978 powerdomains, Landin 1964, Plotkin 1981 SOS, Kahn STACS 1987, Moggi 1989/1991, Plotkin–Power 2003, Plotkin–Pretnar ESOP 2009, Swierstra JFP 2008, Kiselyov–Ishii 2015, Capretta LMCS 2005, ITrees POPL 2020 (authors correct), Vellvm ICFP 2021, Apt–Plotkin JACM 1986, Lamport TLA 1994, Hoare 1971.</li>
+</ul>
+<hr>
+<h2 id="chapter-12"><a class="header" href="#chapter-12">Chapter 12</a></h2>
+<h3 id="overall-verdict-1"><a class="header" href="#overall-verdict-1">Overall verdict</a></h3>
+<p>Chapter 12 is careful and well sourced on the x86-model documents. Every one of the headline figures checks out verbatim:</p>
+<ul>
+<li>“more than one result for 9% under <code>manual</code> and for at most 0.011% on a named family” (<code>x86/docs/CLAIM.md:105</code>)</li>
+<li>20 cases / 10,000 rounds / once in 200,000 runs (<code>CLAIM.md:113–114</code>)</li>
+<li>the parity-flag mutant sentence (<code>x86-examples/README.md</code>)</li>
+<li>“at most 4,088 bytes of stack” (<code>refinement/README.md</code>)</li>
+<li>the example table (<code>x86-examples/README.md</code>)</li>
+<li>the <code>InterpreterExact</code> statement (<code>x86/README.md</code>)</li>
+<li>A1–A49, L1–L21, U1–U13 (<code>x86-user/docs/CLAIM.md:33</code>)</li>
+<li>the Lean/AnTT disclaimers and the line counts (re-measured: 60,964 / 106,612 / 18,489 / 30,404)</li>
+</ul>
+<p>The seL4-on-Fox’s-ARM-model row is right: Sewell, Myreen and Klein used the Cambridge ARM model via Myreen’s decompiler. The K semantics did report bugs in the Intel manual. The serious problem is §12.9’s return to the book’s central question. It says “Every contract permits these aborts” of the heap’s abort, which is false (a limit can ban it) and contradicts Chapter 1. §12.5 calls “wherever the allocator says no” <em>the</em> answer, which hides the two ways memory runs out with no refusal at all: stack/table overflow is a free MIR choice, and “MIR itself may abort for lack of heap though Linux has refused nothing”. Two smaller overreaches: Strata is credited with finding errors in the Intel manual, and <code>InterpreterExact</code> is credited with a role in the runner’s evidence that the docs give only to <code>Reached</code>. The figure “41 departures” in the review brief doesn’t appear in Chapter 12, so there was nothing to check.</p>
+<h3 id="findings-1"><a class="header" href="#findings-1">Findings</a></h3>
+<p><strong>F12-1 — critical — §12.9 “Back to running out of memory”, layer 1: “In MIR (Chapter 1), any call may abort for lack of stack, and the heap may abort when an allocation fails. Every contract permits these aborts.”</strong></p>
+<ul>
+<li><em>Problem:</em>
+<ul>
+<li>“Every contract permits these aborts” is false for the heap. A limit on <code>main</code> can ban the heap’s abort, and that ban reaches <code>IsVerified</code>. Stack, table and type overflows are the ones no contract can ban.</li>
+<li>“Any call” is too narrow. Stack can also run out at <code>reserve (for_scope _)</code>, <code>allocate_stack</code> and <code>find_thread_local</code>, and tables can run out at <code>reserve for_tables</code>. Layer 1 leaves tables out even though layer 2 mentions them.</li>
+<li>“When an allocation fails” blurs the mechanism. <code>heap_overflow</code> is an explicit <code>abort</code> that library code executes. The machine never chooses it at an allocation. Library code may reach it “though Linux has refused nothing” (for example, when the allocator or a counter is full).</li>
+<li>The passage contradicts Chapter 1 (ch01.md:89, 150, 164; appA.md:147).</li>
+</ul>
+</li>
+<li><em>Evidence:</em>
+<ul>
+<li>Heap abort is bannable: <code>rattle/logic/README.md:170</code> (“A limit on <code>main</code> reaches <code>IsVerified</code> for system calls, panics and the heap’s abort”) and <code>:165</code> (“overflowing a stack, a table or a type can’t be [banned]”).</li>
+<li>The five runs-out cases: <code>Machine.antt:58–64</code>.</li>
+<li>Heap abort without a refusal: <code>compiler/backend/refinement/DETAILS.md:9</code>.</li>
+</ul>
+</li>
+<li><em>Fix:</em> “In MIR (Chapter 1), the machine may stop any thread for lack of stack at a frame or scope reservation, a stack allocation or a thread-local lookup, or for lack of room for tables. No contract can rule these out. The heap’s abort is different: it is an <code>abort heap_overflow</code> that library code executes when Linux refuses a mapping or the allocator gives up, and a limit on <code>main</code> can ban it.”</li>
+</ul>
+<p><strong>F12-2 — major — §12.5, “Memory is a parameter”: “This is the bottom-of-the-stack answer to Chapter 1’s question of where memory can run out while the theorem holds: wherever the allocator says no.”</strong></p>
+<ul>
+<li>
+<p><em>Problem:</em> Presented as <em>the</em> answer, this is wrong in a way that matters to the book’s motivating question. Memory can run out under the theorem with no allocator refusal at all, in three ways:</p>
+<ul>
+<li>The executable “may abort for lack of stack at any call, or for lack of room for generic code’s tables”. That is its own guard, matched by a free <code>exhausts</code> choice in MIR.</li>
+<li>“MIR itself may abort for lack of heap though Linux has refused nothing.”</li>
+<li>The process may be killed when a page can’t be brought in (L18; “killed at any time by <code>SIGKILL</code>, as when memory runs out”).</li>
+</ul>
+<p>The allocator covers only Linux’s refusals of explicit requests. §12.9 gets closer to the full picture, but this sentence will be quoted on its own.</p>
+</li>
+<li>
+<p><em>Evidence:</em> <code>compiler/backend/refinement/README.md</code> (Limits, “Overflows”); <code>DETAILS.md:9</code>; <code>x86-model/x86-user/docs/CLAIM.md:280</code> (L18); <code>rattle/docs/THREAT_MODEL_DETAILS.md:238</code>.</p>
+</li>
+<li>
+<p><em>Fix:</em> “This is one of the bottom-of-the-stack answers to Chapter 1’s question: Linux’s refusals happen wherever the allocator says no. The others don’t involve the allocator. The executable’s stack and table checks may fire at any call, library code may give up on the heap on its own, and the process may be killed when a page can’t be brought in (§12.9).”</p>
+</li>
+</ul>
+<p><strong>F12-3 — major — §12.3, on Strata: “…and found errors in a hand-written specification and in the manual.”</strong></p>
+<ul>
+<li><em>Problem:</em> The Strata paper reports that its learned formulas matched the manually written ones (STOKE’s) except for 58 instructions, where the manual <em>formulas</em> were wrong. I found no support for Strata finding errors in Intel’s manual. The writer’s claims file (#17) flags this. The manual-bug finding belongs to the K semantics (Dasgupta et al.), which reported bugs in the Intel manual and in Strata’s formulas. The chapter’s K sentence is correct.</li>
+<li><em>Evidence:</em> PLDI 2016 abstract (pldi16.sigplan.org event page; MSR publication page); Dasgupta et al. PLDI 2019 (fsl.cs.illinois.edu PDF) and its slides (“12+ bugs reported across the Intel Manual and Strata formulas”).</li>
+<li><em>Fix:</em> “…and found errors in 58 instructions’ worth of an existing hand-written formalization.”</li>
+</ul>
+<p><strong>F12-4 — major — §12.4, “Two theorems matter most…”: “<code>InterpreterExact</code> says the model’s interpreter takes exactly the machine’s steps; with the runner’s reachability proofs (§12.7), that makes running real programs evidence about the <em>definition</em>, not about a separately written simulator.”</strong></p>
+<ul>
+<li>
+<p><em>Problem:</em> The docs tie the runner to the definition through <code>Reached</code> alone, a proof that every state held was reached by <code>Step</code>s. <code>InterpreterExact</code> plays no stated part:</p>
+<ul>
+<li>Process runs (<code>x86-run</code> without <code>--boot</code>) run <code>x86-user</code>, whose step “is not the <code>Step</code> of <code>../x86</code>: no theorem here relates the two”. <code>x86-user</code> has its own “the interpreter is exact” theorem.</li>
+<li>In boot mode the default engine is <code>X86Run/Fast/</code>, which “caches decoded instructions and translations, and uses the model’s own definitions of instructions”. The x86 interpreter runs only with <code>--interpreter</code>.</li>
+</ul>
+<p>So the sentence credits the wrong theorem. The writer’s claims file (#29, “least sure” #3) flags this.</p>
+</li>
+<li>
+<p><em>Evidence:</em> <code>x86-model/x86-run/README.md</code>, “What is proved”; <code>x86-run/docs/BOOT.md:26, 30</code>; <code>x86-user/README.md</code> (Step not related; Theorems row “the interpreter is exact”).</p>
+</li>
+<li>
+<p><em>Fix:</em> “<code>InterpreterExact</code> says the model’s interpreter takes exactly the machine’s steps, so an interpreted run is a run of the definition. The runners get the same guarantee another way: their loops carry a <code>Reached</code> proof (§12.7), so even the fast engine’s states are reachable in the model.”</p>
+</li>
+</ul>
+<p><strong>F12-5 — minor — §12.7, “a certified simulator … a runner bug that took a disallowed step wouldn’t type-check. … The C shim … is trusted, as are Lean’s compiler and runtime.”</strong></p>
+<ul>
+<li><em>Problem:</em> The trusted list is incomplete. <code>Run/Main</code> is trusted to send each request once and hand back replies, signals and file changes, and to start children. So are <code>Run/Host/Program</code>, <code>Run/Words</code>, <code>Run/Engine/Vdso</code> and <code>Turn</code>/<code>State</code>/<code>Look</code>/<code>Burst</code>/<code>Setup</code> in <code>Run/Engine</code>. Children run in separate copies of the runner: “No theorem relates these runs to one in which the children stay in the model.”</li>
+<li><em>Evidence:</em> <code>x86-run/README.md</code>, “What is trusted” and “What is proved”.</li>
+<li><em>Fix:</em> List those components, or write “parts of the runner’s own Lean code (listed in its README)”, and add the sentence about children.</li>
+</ul>
+<p><strong>F12-6 — minor — §12.7: “Mostly they didn’t, because the compared output depends on only a small part of what the model says.”</strong></p>
+<ul>
+<li><em>Problem:</em> The source says “many runs still passed”, not that most did.</li>
+<li><em>Evidence:</em> <code>x86-examples/README.md</code>, “What a run shows”.</li>
+<li><em>Fix:</em> “Many didn’t…”</li>
+</ul>
+<p><strong>F12-7 — minor — §12.4 theorem table: “<code>SubsetMonotone</code> | A machine restricted to fewer instructions, if never stuck, follows the infinite runs of the larger one”.</strong></p>
+<ul>
+<li><em>Problem:</em> The paraphrase drops the premise “If no device accesses memory”.</li>
+<li><em>Evidence:</em> <code>x86-model/x86/README.md</code>, Theorems.</li>
+<li><em>Fix:</em> Prefix the row with “If no device accesses memory, …”.</li>
+</ul>
+<p><strong>F12-8 — minor — §12.4: “The subset theorems (<code>SubsetMonotone</code> here, <code>SubsetSuffices</code> for processes) fit how Rattle’s backend works…”</strong></p>
+<ul>
+<li><em>Problem:</em> This is labeled as interpretation, but readers may assume Rattle uses these theorems. It doesn’t name either one anywhere (grep of <code>rattle/</code> finds no <code>SubsetSuffices</code>, <code>SubsetMonotone</code> or <code>isaWithin</code>). Rattle proves its own <code>KeepsToSubset</code>. <code>x86-user/README.md</code> also says that carrying <code>Correct</code> over to <code>x86Isa</code> “is left to the client”.</li>
+<li><em>Evidence:</em> <code>compiler/backend/refinement/linux/specs/Subset.antt:42</code>; <code>linux/lemmas/Follows/InSubset.antt</code>; <code>x86-user/README.md</code>.</li>
+<li><em>Fix:</em> Add: “Rattle doesn’t invoke these theorems by name. Its backend proves its own <code>KeepsToSubset</code> (<code>linux/specs/Subset.antt</code>).”</li>
+</ul>
+<p><strong>F12-9 — minor — §12.3: “So the manuals leave about one instruction in eleven with more than one allowed outcome, mostly undefined flags and results. Measuring a specific family pins almost all of them down.”</strong></p>
+<ul>
+<li><em>Problem:</em> “Mostly undefined flags and results” isn’t stated in <code>CLAIM.md</code>. The passage also drops the qualifications: the sample “leaves out system, far, I/O and segment-prefixed forms”, “up to 1.4% of it never completed or was stuck”, and “These are lower bounds.”</li>
+<li><em>Evidence:</em> <code>x86/docs/CLAIM.md:105</code>.</li>
+<li><em>Fix:</em> Drop “mostly undefined flags and results” or mark it as interpretation, and add “on a sample that leaves out system and I/O forms; the authors call these lower bounds.”</li>
+</ul>
+<p><strong>F12-10 — minor — §12.2, CLI stack: “a verified microprocessor, an assembler, a compiler for a small language called Piton, and a tiny kernel”.</strong></p>
+<ul>
+<li><em>Problem:</em> Piton is the high-level <em>assembly</em> language. The stack’s compiler was Young’s Micro-Gypsy compiler, which targets Piton, and Moore’s Piton assembler/linker targets the FM8502. Bevier’s KIT kernel was verified against its own machine and was not integrated with the FM8502.</li>
+<li><em>Evidence:</em> Bevier, Hunt, Moore and Young, JAR 5(4), 1989 (from standard accounts of the stack; not re-fetched).</li>
+<li><em>Fix:</em> “a verified microprocessor (FM8502), an assembler for the high-level assembly language Piton, a compiler from a subset of Gypsy to Piton, and, separately, a small verified kernel (KIT)”.</li>
+</ul>
+<p><strong>F12-11 — minor — §12.2: “Goel’s thesis work … One paper (Goel et al., FMCAD 2014) … Rattle’s <code>x86/README.md</code> cites both”.</strong></p>
+<ul>
+<li><em>Problem:</em> The README cites Goel et al. in <em>Provably Correct Systems</em> (2017) and FMCAD 2014, not the thesis.</li>
+<li><em>Evidence:</em> <code>x86-model/x86/README.md</code>, Related work.</li>
+<li><em>Fix:</em> “Rattle’s <code>x86/README.md</code> cites the 2017 book chapter and the FMCAD paper”.</li>
+</ul>
+<p><strong>F12-12 — minor — §12.5: “<code>Allocator.any</code> chooses ‘as Linux may.’ Other allocators refuse less, or count pages.”</strong></p>
+<ul>
+<li><em>Problem:</em> The README says “<code>Allocator.any</code>, <code>limited</code> and <code>grantingUpTo</code> choose as Linux may”. Also, <code>CLAIM.md</code> says real Linux “matches no <code>demandPaged</code> allocator” (and <code>limited</code> is <code>demandPaged</code>).</li>
+<li><em>Evidence:</em> <code>x86-user/README.md</code>, “The world and the allocator”; <code>x86-user/docs/CLAIM.md:327</code>.</li>
+<li><em>Fix:</em> “<code>Allocator.any</code>, <code>limited</code> and <code>grantingUpTo</code> all choose ‘as Linux may’. The last two also bound pages, and the claim is made only for <code>any</code>.”</li>
+</ul>
+<p><strong>F12-13 — minor — §12.7: “(The top-level README’s minute estimates differ for some rows.)”</strong></p>
+<ul>
+<li><em>Problem:</em> Only one row differs: <code>linux</code>, 5 minutes in the top-level README against 9 here.</li>
+<li><em>Evidence:</em> <code>x86-model/README.md</code>, Demo; <code>x86-examples/README.md</code>.</li>
+<li><em>Fix:</em> “(The top-level README gives 5 minutes for <code>linux</code>.)”</li>
+</ul>
+<p><strong>F12-14 — minor — §12.9 table, signals row: “A fatal one is the world killing the process: safety holds until death”.</strong></p>
+<ul>
+<li><em>Problem:</em> Safety holds until death only for signals like <code>SIGKILL</code> and <code>SIGTERM</code>. For some others, such as <code>SIGQUIT</code> in a program with threads, it holds “only until the signal is sent”.</li>
+<li><em>Evidence:</em> <code>compiler/backend/refinement/README.md</code>, Limits, “Signals”.</li>
+<li><em>Fix:</em> “…safety holds until death for <code>SIGKILL</code> and <code>SIGTERM</code>, and only until the signal is sent for some others, such as <code>SIGQUIT</code> with threads”.</li>
+</ul>
+<h3 id="checked-and-found-correct-chapter-12"><a class="header" href="#checked-and-found-correct-chapter-12">Checked and found correct (Chapter 12)</a></h3>
+<ul>
+<li><code>refinement/README.md</code>: “carries those contracts down to a process on our model of x86-64 and Linux”, “We trust the model … whose Lean version is tested and assumed to match the antt version that we use”, the assumptions list, the 4,088-byte vDSO, “We haven’t proven this”.</li>
+<li><code>DETAILS.md:9, 38, 45, 62, 63, 66</code> quotes (invent, address space, subset, uprobe, <code>/proc/self/mem</code>, descriptors 0–2, <code>NeedsCall</code>/“may ban all others”).</li>
+<li><code>THREAT_MODEL.md:33, 35, 41, 67</code> and <code>THREAT_MODEL_DETAILS.md:242, 260</code> quotes.</li>
+<li><code>x86-model/README.md</code> description and the red-teaming sentence; <code>x86/README.md</code> claim sentence, glossary, theorem list, related work (Strata 1,795, K 3,155, libLISA, XED, CompCert “stops at assembly”, ArchSem, finite interaction trees).</li>
+<li><code>Prog</code>/<code>Exit</code>/<code>Req</code> (<code>Machine/Prog.lean:35–47</code>, <code>Machine/Request.lean:71–90</code>); <code>THEOREMS.md</code> quotes.</li>
+<li><code>CLAIM.md</code> quotes: Tested/Not free of errors/One-sided/Silent on side channels/False in rare runs, <code>manual</code> definition, 9% / 0.011%, test counts, “Never tested: Haswell, Broadwell, small cores and client parts”, A45, four narrowings and <code>withCurrentCode</code> “chips of both vendors”, stock Linux.</li>
+<li><code>ERRATA.md</code> HSE105; <code>x86-user/README.md</code> and <code>CLAIM.md</code> quotes (interface, world, <code>Correct</code>, 6.18.63–66, 50,000 calls, <code>munlockall</code>, L18 “killed from outside”).</li>
+<li><code>x86-run</code> quarter-million instructions/s, BOOT.md board details; <code>x86-examples</code> table, parity-flag sentence, Ubuntu 26.04, Doom hash against a native run (<code>doom/README.md:7</code>); <code>x86-demo</code> “no inputs” remark.</li>
+<li><code>model.bzl</code> docstring and 64-hex lock sums; AnTT README translation rules and “No check here shows…”.</li>
+<li>History: Fox–Myreen ITP 2010; L3/CakeML CPP 2017; seL4 binary verification on the Cambridge (Fox) ARM model, PLDI 2013; Goel FMCAD 2014; Reid FMCAD 2016 / OOPSLA 2017; Sail POPL 2019; Csmith PLDI 2011; K PLDI 2019 (manual bugs: confirmed); Netsem SIGCOMM 2005; SibylFS SOSP 2015; CertiKOS POPL 2015 / OSDI 2016; Ex86 POPL 2022.</li>
+</ul>
+<hr>
+<h2 id="counts"><a class="header" href="#counts">Counts</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Chapter</th><th>critical</th><th>major</th><th>minor</th></tr>
+</thead>
+<tbody>
+<tr><td>ch02</td><td>0</td><td>1</td><td>10</td></tr>
+<tr><td>ch12</td><td>1</td><td>3</td><td>10</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sources (web): https://pldi16.sigplan.org/event/pldi-2016-papers-stratified-synthesis-automatically-learning-the-x86-64-instruction-set ; https://www.microsoft.com/en-us/research/?p=347765 ; https://fsl.cs.illinois.edu/publications/dasgupta-park-kasampalis-adve-rosu-2019-pldi.pdf ; https://www.cl.cam.ac.uk/~jrh13/spisa19/slides_03.pdf</p>
+<h2 id="resolution-chapter-12"><a class="header" href="#resolution-chapter-12">Resolution (Chapter 12)</a></h2>
+<p>All findings applied after checking the cited sources (<code>Machine.antt</code> <code>runs_out</code>, <code>logic/README.md</code> limit lines, <code>refinement/README.md</code>/<code>DETAILS.md</code>, <code>x86-run/README.md</code>, <code>BOOT.md</code>, <code>x86-user/README.md</code> and <code>CLAIM.md</code>, <code>x86/README.md</code>, <code>x86/docs/CLAIM.md</code>).</p>
+<ul>
+<li><strong>F12-1 (critical):</strong> §12.9 “Back to running out of memory” rewritten short and pointed at Chapter 1 §1.5/§1.8. It now says that stack and table room run out as nondeterministic aborts only at <code>runs_out</code> operations (reserve for_frame/for_scope/for_tables, allocate_stack, find_thread_local), and that no contract or limit can ban them. A full table cache may count as a stack overflow on any entry or before <code>main</code>. <code>heap_overflow</code> is an explicit library abort (<code>out_of_memory</code> → intrinsic), reached on a Linux refusal or by the allocator’s own choice, and a limit on <code>main</code> can ban it. Kills are outside.</li>
+<li><strong>F12-2 (major):</strong> §12.5 now calls the allocator <em>one</em> answer and names the others (stack/table checks, the heap giving up on its own, kills). The summary bullet was adjusted to match.</li>
+<li><strong>F12-3 (major):</strong> Strata now said to have found errors in STOKE’s hand-written formulas (58 instructions), not in the manual. The K sentence is unchanged.</li>
+<li><strong>F12-4 (major):</strong> §12.4 separates <code>InterpreterExact</code> (interpreted runs) from the runners’ <code>Reached</code> proofs. §12.6 notes that boot uses the fast engine by default (<code>--interpreter</code> for the interpreter) and that process runs use <code>x86-user</code>’s own step.</li>
+<li><strong>F12-5:</strong> Runner’s trusted list now includes its own Lean modules, plus the sentence about child processes.</li>
+<li><strong>F12-6:</strong> “Many runs didn’t.”</li>
+<li><strong>F12-7:</strong> “If no device accesses memory” added.</li>
+<li><strong>F12-8:</strong> Added that Rattle doesn’t invoke the subset theorems and proves its own <code>KeepsToSubset</code>.</li>
+<li><strong>F12-9:</strong> Dropped “mostly undefined flags”; added the sample exclusions and “lower bounds”.</li>
+<li><strong>F12-10:</strong> CLI stack components corrected (FM8502, Piton assembler, Gypsy-subset compiler, KIT separately).</li>
+<li><strong>F12-11:</strong> Citation now names the 2017 chapter and the FMCAD paper.</li>
+<li><strong>F12-12:</strong> All three allocators “choose as Linux may”; the claim is for <code>any</code>; Linux matches no <code>demandPaged</code> allocator.</li>
+<li><strong>F12-13:</strong> Only <code>linux</code> differs (5 minutes).</li>
+<li><strong>F12-14:</strong> Signals row distinguishes <code>SIGKILL</code>/<code>SIGTERM</code> (safety until death) from e.g. <code>SIGQUIT</code> with threads (until the signal is sent).</li>
+</ul>
+<h2 id="resolution-chapter-2"><a class="header" href="#resolution-chapter-2">Resolution (Chapter 2)</a></h2>
+<p>All findings checked against the sources and applied in <code>chapters/ch02.md</code>:</p>
+<ul>
+<li><strong>F2-1 (major): fixed.</strong> §2.6 now quotes all five <code>runs_out</code> cases from <code>Machine.antt</code>, including <code>allocate_stack</code>, <code>find_thread_local</code> and <code>runs_out _ = none</code>, and quotes the README sentence naming them. The table row now covers <code>reserve</code> (frame, scope, tables), stack allocation and thread-local lookup. A new row and paragraph say the heap is <strong>not</strong> a machine choice: library code executes <code>abort heap_overflow</code> (<code>out_of_memory</code> → intrinsic <code>heap_overflow</code>) when the allocator gives up, consistent with Ch. 1 §1.5. §2.5 no longer implies <code>reserve for_frame</code> is the only abort point. The summary is updated.</li>
+<li><strong>F2-2: fixed.</strong> The refusal row now separates <code>map_pages</code>’s <code>MemoryChoice</code> (a <code>map_refused</code> event, <code>Memory.antt</code>), <code>remap_pages</code>’s choice (no event) and <code>spawn_fails</code>.</li>
+<li><strong>F2-3: fixed.</strong> The weak-fairness point and the lock-race quote are separated. The text notes that the losing thread is asleep, so no fairness over “runnable” helps.</li>
+<li><strong>F2-4: fixed.</strong> The text now says “exactly weak fairness, relative to <code>is_runnable</code>”, with the timeout-sleeper caveat. The hedge is removed, per the reviewer’s confirmation.</li>
+<li><strong>F2-5: fixed.</strong> Node-level laws come from <code>node-bind</code>. Only <code>bind-pure</code>, <code>bind_assoc</code> and <code>iterate_unfold</code> use <code>follows_unique</code> (checked in <code>Proofs/Tree.antt</code>).</li>
+<li><strong>F2-6: fixed.</strong> The step list adds <code>exhausts</code>, faulting on a bad request or system call (<code>violates</code>, <code>misuses_platform</code>), <code>cleans_up</code> and <code>spawn_fails</code>.</li>
+<li><strong>F2-7: fixed.</strong> The choice-trees row and the §2.3 prose name stepping versus delayed branches. The constructor names are hedged. The column is renamed “Undefined or stuck”.</li>
+<li><strong>F2-8: fixed.</strong> The text now gives LPS’s own terms (justice / fairness), with “compassion” attributed to Manna and Pnueli.</li>
+<li><strong>F2-9: fixed.</strong> Added the README’s interpreter-only faults (zero-byte access past the address space; reading a pointer as a number in <code>Program::compute</code>).</li>
+<li><strong>F2-10: fixed.</strong> Now reads “no infinite path whenever its body has no loops, including the retry loops the semantics gives some atomics”, quoting the README on <code>fetch</code>.</li>
+<li><strong>F2-11: fixed.</strong> Restored the dropped <code>spawn</code> comment line in the <code>Builtin</code> block, and quoted the full <code>max_interpreted_call_depth</code> sentence.</li>
+<li>The deadlock argument is also firmed up (the hedge is removed, and the text notes that <code>pauses</code> passes over no write). <code>ch02.claims.md</code> has an update section. The prose is now about 5,950 words (excluding code and further reading), within the brief.</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../review/r-ch01-ch05.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../review/r-ch03-ch04.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../review/r-ch01-ch05.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../review/r-ch03-ch04.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="../elasticlunr-ef4e11c1.min.js"></script>
+        <script src="../mark-09e88c2c.min.js"></script>
+        <script src="../searcher-09f2665d.js"></script>
+
+        <script src="../clipboard-1626706a.min.js"></script>
+        <script src="../highlight-abc7f01d.js"></script>
+        <script src="../book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

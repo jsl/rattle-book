@@ -1,0 +1,662 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Who checks the checker - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-14-who-checks-the-checker"><a class="header" href="#chapter-14-who-checks-the-checker">Chapter 14. Who checks the checker</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>A proof checker turns a hard question, “is this proof right?”, into an easier one: “is this program right?” The trick only works if the program is small enough to believe and the question it answers is the one you asked.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> the proved kernel admits no proof of ⊥ that rests on no axiom and nothing on trust. The theorem is in Lean (<code>Main.lean</code>), is unpublished, and covers that kernel’s own rules, not <code>theory.md</code>’s.</li>
+<li><strong>Tested:</strong> the kernels against planted faults (1,537 of 1,553 caught in the old kernel; 4,710 of 7,081 in the main one) and against attacks, which found nearly all of the 591 wrong yeses recorded since Aug 31.</li>
+<li><strong>Trusted:</strong> the elaborator (410,123 lines), which decides what a text means; the cache, unless <code>--no-cache</code>; and Charon, Aeneas, Lean’s kernel and rustc beneath the proof.</li>
+<li><strong>Argued:</strong> that <code>--kernel both</code> guards where the theorem is silent. The two kernels share ancestry, so they may share a fault.</li>
+</ul>
+</div>
+
+<h2 id="141-the-regress"><a class="header" href="#141-the-regress">14.1 The regress</a></h2>
+<p>Every earlier chapter ended at the same door. The borrow checker isn’t trusted, because its answer becomes a derivation that the logic checks (Chapter 7). The optimizer’s heuristics may be clever, because nothing they choose can break the theorem (Chapter 11). Proof generators, proof-writing agents and the authors of <code>proofs/</code> folders may be careless, because their output is checked. “Checked” always means the same thing: AnTT, the proof assistant from Chapter 13, accepted it.</p>
+<p>So everything leans on AnTT. Who checks AnTT?</p>
+<p>The question has no final answer. Any verification eventually rests on something that wasn’t verified: a kernel, a compiler, a processor, a reader’s eyes. What a system can do is make that last thing <em>small</em>, <em>simple</em> and <em>independently checkable</em>, and tell you exactly what it is. This chapter follows that idea’s fifty-year history and how far AnTT and Rattle get with it as of December 2026.</p>
+<p>Four ideas organize the history: make the trusted part small (Robin Milner’s LCF); make the evidence checkable by someone else (N. G. de Bruijn’s Automath); check the statement, not just the proof (Randy Pollack, 1998); and check the checker (independent re-checkers and verified kernels). AnTT uses all four. It also adds two practical problems that the classic story underplays: the <em>elaborator</em> that decides what a text means, and the <em>cache</em> that decides what doesn’t need checking again. As we’ll see, AnTT’s own records show that those two, not the kernel, are where most of its wrong answers came from.</p>
+<h2 id="142-lcf-a-theorem-is-a-value-you-cant-forge"><a class="header" href="#142-lcf-a-theorem-is-a-value-you-cant-forge">14.2 LCF: a theorem is a value you can’t forge</a></h2>
+<p>In 1972, at Stanford, Robin Milner built a proof checker for Dana Scott’s Logic for Computable Functions, and the system took the logic’s name: LCF. Stanford LCF stored the proofs it built, and the stored proofs grew large. When Milner moved to Edinburgh, the second version (Edinburgh LCF, described by Michael Gordon, Milner and Christopher Wadsworth in a 1979 book) dropped stored proofs for a different idea. It’s still the most influential architecture in the field.</p>
+<p>The idea needs a programming language with <em>abstract types</em>, so the Edinburgh team designed one. They called it the Meta Language: ML.</p>
+<p>In LCF, a theorem is a value of an abstract type <code>thm</code>. The module that defines <code>thm</code> exports functions for the logic’s axioms and inference rules, and nothing else. There’s no constructor that takes an arbitrary formula and returns a <code>thm</code>. So the only way to get a <code>thm</code> is to start from axioms and apply rules. Here’s the idea in Rust:</p>
+<div class="snippet-tag">Rust, not Rattle: shown for comparison, not compiled here</div>
+
+<pre><code class="language-rust">mod kernel {
+    pub struct Thm { concl: Term }          // field is private: no forging
+    impl Thm {
+        pub fn concl(&amp;self) -&gt; &amp;Term { &amp;self.concl }
+    }
+    pub fn refl(t: Term) -&gt; Thm { /* ⊢ t = t */ }
+    pub fn trans(a: &amp;Thm, b: &amp;Thm) -&gt; Result&lt;Thm, Error&gt; { /* ⊢ s = t, ⊢ t = u ⟹ ⊢ s = u */ }
+    // ... one function per primitive rule
+}</code></pre>
+<p>Everything outside <code>kernel</code> (tactics, decision procedures, user scripts) can be as large and buggy as you like. A buggy tactic can fail, loop or raise an error, but it can’t produce a <code>Thm</code> for a false statement, because it can only call the rule functions. Soundness reduces to the code inside <code>kernel</code> plus the type safety of the language it’s written in.</p>
+<p>The descendants keep this shape. Gordon’s HOL (1980s) and its successors HOL4 and ProofPower, Lawrence Paulson’s Isabelle, and John Harrison’s HOL Light all are LCF-style. HOL Light is the extreme case: its logical core has ten primitive inference rules and is a few hundred lines of OCaml, short enough for one person to read in an afternoon.</p>
+<p>LCF’s weakness follows from its strength. An LCF system doesn’t keep a proof, only the fact that a proof was carried out. To believe a theorem, you believe that <em>this run</em> of <em>this program</em> applied only legal rules. You can’t hand the proof to someone with a different checker. And the guarantee depends on the metalanguage’s type safety. In OCaml, for example, an unsafe cast or a mutation the kernel didn’t anticipate can get around the abstraction. HOL Light’s community has discussed such loopholes over the years, and that’s one motivation for Candle (§14.5).</p>
+<h2 id="143-automath-and-the-de-bruijn-criterion"><a class="header" href="#143-automath-and-the-de-bruijn-criterion">14.3 Automath and the de Bruijn criterion</a></h2>
+<p>At about the same time, in Eindhoven, N. G. de Bruijn took the other road. His Automath languages (from 1967 onward) represented a proof as an explicit object, a term in a typed lambda calculus, and checking a proof meant type-checking that term. De Bruijn arrived at this propositions-as-types view independently of Howard and at about the same time, which is why it’s sometimes called the Curry–Howard–de Bruijn correspondence (Chapter 13). The most famous Automath project was L. S. van Benthem Jutting’s translation of Edmund Landau’s <em>Grundlagen der Analysis</em>, completed in the late 1970s.</p>
+<p>Proof objects change the trust question. If a proof is a file, then anyone can write a checker for it, and the checker can be small even when the system that <em>found</em> the proof is huge. Henk Barendregt later named this property the <strong>de Bruijn criterion</strong>: a proof assistant satisfies it when its proofs can be checked by a small, independent program that a skeptic could write or read for themselves.</p>
+<p>The criterion is related to LCF but not the same:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>LCF style</th><th>de Bruijn style</th></tr>
+</thead>
+<tbody>
+<tr><td>What is trusted</td><td>the kernel module, and the metalanguage’s type safety, <em>while the proof runs</em></td><td>a checker of finished proof objects</td></tr>
+<tr><td>What survives the run</td><td>a theorem value, not its proof</td><td>a proof term you can ship and recheck</td></tr>
+<tr><td>Second opinions</td><td>rerun the same system</td><td>write another checker for the same format</td></tr>
+<tr><td>Examples</td><td>HOL4, HOL Light, Isabelle</td><td>Automath, Coq/Rocq, Lean, AnTT</td></tr>
+</tbody>
+</table>
+</div>
+<p>Coq (now Rocq) and Lean are de Bruijn-style systems with LCF-like discipline: a large elaborator and tactic engine build terms, and a separate <strong>kernel</strong> type-checks every finished term before it’s admitted. Agda is the odd one out. It has no separate kernel, so its type checker <em>is</em> the trusted base. AnTT’s overview makes this contrast directly: “Unlike Cubical Agda it has a separate kernel, with eliminators alone and no metavariables, which checks every term that the elaborator and the tactics write.”<sup class="footnote-reference" id="fr-c14-unlike-1"><a href="#footnote-c14-unlike">1</a></sup></p>
+<p>Each part of that sentence narrows what the kernel must do:</p>
+<ul>
+<li><em>No metavariables</em> means the kernel never sees a term with blanks to fill in. All unification and inference happen in the untrusted elaborator.</li>
+<li><em>Eliminators alone</em> means recursion arrives as applications of eliminators derived from a data type’s declaration, not as recursive definitions. So the kernel needs no termination checker. The overview says: “Neither kernel has a checker of termination, positivity or coverage: functions arrive as eliminators, and the grammar of signatures allows strictly positive data alone.” The kernel invariants, stated for the old kernel, make this explicit: “I3 No recursion except eliminators” and “I5 Strict positivity is grammatical.”<sup class="footnote-reference" id="fr-c14-invariants-1"><a href="#footnote-c14-invariants">2</a></sup></li>
+</ul>
+<p>Agda and Coq have both had soundness bugs in their termination and positivity checks, which are subtle algorithms. Replacing those checks with a grammar makes the trusted part simpler, though not empty: the overview adds that “In the main kernel the check of signatures and the derivation of eliminators are trusted code.” Those are still simpler than a termination checker. Pattern matching becomes the elaborator’s job: its specification has a chapter on turning clauses into eliminators, citing Goguen, McBride and McKinna’s <em>Eliminating Dependent Pattern Matching</em>.<sup class="footnote-reference" id="fr-c14-matches-1"><a href="#footnote-c14-matches">3</a></sup></p>
+<h2 id="144-pollack-believing-is-more-than-checking"><a class="header" href="#144-pollack-believing-is-more-than-checking">14.4 Pollack: believing is more than checking</a></h2>
+<p>In 1998 Randy Pollack published a short essay, “How to believe a machine-checked proof,” in a volume celebrating twenty-five years of constructive type theory. Its point is easy to state and easy to forget. Suppose a correct kernel accepts a proof. What have you learned? Only that <em>some</em> formal statement has a proof. Whether it’s the statement you meant depends on:</p>
+<ul>
+<li>the <strong>parser</strong> that turned your text into a formal statement;</li>
+<li>the <strong>definitions</strong> that statement mentions, which you must also read;</li>
+<li>the <strong>printer</strong> that shows you the statement, if you check it by reading output;</li>
+<li>the <strong>axioms</strong> in force.</li>
+</ul>
+<p>Pollack also argued for proof objects that independent checkers can read, which is the de Bruijn criterion again. But the lasting point is that the statement is part of the trusted base, and a proof checker can’t check it for you. Freek Wiedijk later gave the failure a name, “Pollack-inconsistency”: a system is Pollack-inconsistent if its parser and printer can be made to <em>display</em> a false statement as proved, even though its logic is sound.</p>
+<p>For a modern dependently typed system, the parser is only the beginning. Between source text and kernel term sits an <strong>elaborator</strong>: implicit arguments, type-class or instance search, coercions, notation, unification, tactics. In Lean, Coq and AnTT, the elaborator is much larger than the kernel. AnTT’s overview counts both (code lines, without comments and tests, as of 2026-12-16):<sup class="footnote-reference" id="fr-c14-lines-1"><a href="#footnote-c14-lines">4</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>for</th><th>it rests on</th><th>lines</th></tr>
+</thead>
+<tbody>
+<tr><td>“this term has this type”, under <code>--no-cache</code></td><td>the main kernel and <code>wire</code> (the row’s other trusted code, such as <code>door</code>, the <code>antt-terms</code> tables, seven unchecked built-in definitions, rustc and the allocator, isn’t in these figures)</td><td>17,238 + 8,233</td></tr>
+<tr><td>“this text means this term”</td><td>the elaborator and any plug-in, as in Lean and Agda</td><td>410,123</td></tr>
+</tbody>
+</table>
+</div>
+<p>The elaborator alone, which decides what a text means, is about <em>sixteen times</em> the size of the kernel and <code>wire</code> together.<sup class="footnote-reference" id="fr-c14-ratio-1"><a href="#footnote-c14-ratio">5</a></sup> The trusted base for “this text has been proved” is the elaborator <em>plus</em> the kernel (plus the cache, unless <code>--no-cache</code>). The overview says what follows: “A fault in the elaborator or a tactic cannot get an ill-typed term past a sound kernel (text under a false face is not typed), but it can change which statement is proved.” And AnTT’s account of what a yes means says that this is a deliberate, acknowledged position:<sup class="footnote-reference" id="fr-c14-position-1"><a href="#footnote-c14-position">6</a></sup></p>
+<blockquote>
+<p>Which term a text means is the elaborator’s word, and no trusted code compares the two. That is AnTT’s position for now: if the elaborator is wrong, what is proved is not what the text was meant to say, and to be certain one prints the core term.</p>
+</blockquote>
+<p>That’s Pollack’s advice, turned into a command: <code>antt print FILE NAME</code> prints “the type and body that the kernel admitted, as core text,” and <code>antt-core --show NAME</code> prints the elaborated statement and everything it depends on, without any elaborator in the loop (§14.6).</p>
+<p>The elaborator’s own design reduces the risk where it can. Its first principle is “<strong>Forced solutions only.</strong> A blank is solved when the constraints leave one candidate; nothing is chosen, defaulted, or put off past the declaration’s end.”<sup class="footnote-reference" id="fr-c14-forced-1"><a href="#footnote-c14-forced">7</a></sup> Tactics are the exception, because they search: “A tactic such as <code>search</code> in a definition of <code>specs/</code> means whatever it found, since the kernel checks only that value’s type.”<sup class="footnote-reference" id="fr-c14-search-1"><a href="#footnote-c14-search">8</a></sup></p>
+<p>How big is the meaning gap in practice? AnTT’s record (§14.8) has a row for it. Since August 31, it lists 167 cases where “a text meant another term than it reads,” 65 still open, with “2 in audits, 1 in everyday use” met by users. That’s five times the number of false statements checked. In my reading, this is the most important number in AnTT’s record for a Rattle user. A wrong kernel is rare and dramatic. A statement that quietly means something else is common and quiet.</p>
+<h2 id="145-checking-the-checker"><a class="header" href="#145-checking-the-checker">14.5 Checking the checker</a></h2>
+<p>Once the trusted part is small, the next step is to check <em>it</em>. There are two ways, and they complement each other.</p>
+<p><strong>Independent re-checkers.</strong> Write a second checker, preferably by different people in a different language, for the same proof format, and require both to agree. This doesn’t prove either one correct, but a wrong yes now needs the same bug in both. Coq has long shipped <code>coqchk</code>, which rechecks compiled <code>.vo</code> files without the elaborator. Lean 4 exports its environment in a documented format, and other people have written checkers for it: Chris Bailey’s nanoda (in Rust) and Mario Carneiro’s Lean4Lean (in Lean, and meant to be verified) are well-known examples. There’s also <code>lean4checker</code>, which replays compiled <code>.olean</code> files through Lean’s own kernel rather than trusting them. That guards against tampered files, not against kernel bugs, so it isn’t independent in this sense. By the AnTT authors’ own count, Lean had in late 2026 “<a href="https://arena.lean-lang.org/">25 other checkers</a>, 14 through Mathlib, two with proofs: the strongest here.”<sup class="footnote-reference" id="fr-c14-25-1"><a href="#footnote-c14-25">9</a></sup></p>
+<p>Independence is worth having, but it can be weaker than it looks. AnTT’s record lists, for Lean’s 2026 soundness fixes, which ones the outside checker nanoda caught and which it didn’t. By the overview’s count, “two also passed a build of the outside checker nanoda”; for one, the record says “a week-old nanoda passed it, by a bug of its own.”<sup class="footnote-reference" id="fr-c14-nanoda-1"><a href="#footnote-c14-nanoda">10</a></sup> A second checker catches only what it doesn’t also get wrong, whether through a shared misreading of the specification or a bug of its own.</p>
+<p><strong>Verified checkers.</strong> Prove the checker correct, in some logic, against a formal semantics of the proof system. Three projects stand out:</p>
+<ul>
+<li><strong>Milawa</strong> (Jared Davis, PhD thesis, 2009). A theorem prover in the style of ACL2 built as a <em>reflective tower</em>: a tiny initial checker verifies a slightly stronger checker, which verifies a stronger one, and so on, until the full prover is admitted. Magnus Myreen and Davis later ran Milawa on Jitawa, a verified Lisp runtime, and proved the result sound down to the machine code (ITP 2011 and ITP 2014).</li>
+<li><strong>Candle</strong> (Oskar Abrahamsson, Magnus Myreen, Ramana Kumar and Thomas Sewell, ITP 2022). A port of HOL Light to CakeML, with a proof in HOL4 that the kernel is sound with respect to a formal semantics of higher-order logic, carried down through the verified CakeML compiler to machine code. It closes LCF’s metalanguage loophole: the abstraction is guaranteed by a verified compiler, not by trusting OCaml.</li>
+<li><strong>MetaCoq</strong> (Matthieu Sozeau and colleagues, including the POPL 2020 paper “Coq Coq Correct!”). A formalization of Coq’s core calculus inside Coq, with a verified type checker and verified erasure. It has a famous caveat: its correctness proof <em>assumes</em> strong normalization of the calculus as an axiom.</li>
+</ul>
+<p>That caveat isn’t sloppiness. It’s Gödel’s second incompleteness theorem: a consistent system strong enough to do arithmetic can’t prove its own consistency. A proof that a checker for logic L is sound must be carried out in some logic M, and you have to trust M (and M’s checker). MetaCoq assumes normalization. Candle’s proof is in HOL4, whose own kernel you trust. Milawa’s tower starts from a base you trust. A verified checker doesn’t end the regress. It moves the regress to a better-understood place.</p>
+<h2 id="146-antts-two-kernels"><a class="header" href="#146-antts-two-kernels">14.6 AnTT’s two kernels</a></h2>
+<p>AnTT has two implementations of the same kernel. Both, as the overview says in bold, are “<strong>only days old</strong>” as of December 2026.<sup class="footnote-reference" id="fr-c14-days-1"><a href="#footnote-c14-days">11</a></sup></p>
+<ul>
+<li><strong>The main kernel</strong> (<code>kernels/judge</code>) “gives the verdicts of <code>antt check</code>.” It’s built for speed: its documentation lists its “devices,” such as sharing of equal terms, flat closures, lazy evaluation and compiling frequently used code to bytecode. Each “saves time or memory, and can change a verdict if it is wrong.” There’s a build configuration that turns off each device that has a plain alternative, while the others stay on, so tests can confirm that a yes or a no doesn’t change.<sup class="footnote-reference" id="fr-c14-judge-1"><a href="#footnote-c14-judge">12</a></sup></li>
+<li><strong>The proved kernel</strong> (<code>kernels/proved</code>) “rechecks finished files in <code>antt-core</code>; it is slower on long computations, and a theorem in Lean, which is not published, says that it accepts no proof of ⊥ that rests on no axiom and nothing on trust.”</li>
+</ul>
+<p>The proved kernel is written in a deliberately restricted Rust, so that the Charon and Aeneas tools can translate its rules to Lean (not all of it is translated; see below). Aeneas (Son Ho and Jonathan Protzenko, ICFP 2022) translates safe Rust into a pure functional model in a proof assistant, using Rust’s ownership discipline to avoid modeling memory explicitly. Charon (also from Ho, Protzenko and colleagues) is the front end that extracts Rust’s MIR for it. The restrictions show in the proved kernel’s style guide: “Use <code>while</code> loops, one to a function where it can be, and no closures, iterators, traits, <code>Option</code>, <code>?</code> or returned borrows. Keep functions short, since paths multiply in the proof.”<sup class="footnote-reference" id="fr-c14-style-1"><a href="#footnote-c14-style">13</a></sup></p>
+<h3 id="what-exactly-is-proved"><a class="header" href="#what-exactly-is-proved">What exactly is proved</a></h3>
+<p>Read this carefully, because it’s narrower than “the kernel is verified.” The theorem, in <code>Main.lean</code>, is stated on Lean’s three axioms: suppose the translated kernel says yes to a sequence of parts, and take a set of items that’s closed under what they mention, “none of it on trust.” Then:<sup class="footnote-reference" id="fr-c14-proved-1"><a href="#footnote-c14-proved">14</a></sup></p>
+<blockquote>
+<ul>
+<li>The set is well formed by the rules in <code>Rules/</code>.</li>
+<li>If it has no axiom and lacks no body, it has a model, and none of its unsealed definitions states as its type a data type with no level, parameter, index or constructor, such as ⊥.</li>
+</ul>
+</blockquote>
+<p>In plainer words: a <em>consistency</em> theorem for the accepted definitions, by constructing a model, for axiom-free developments. The same page lists what isn’t covered:</p>
+<ul>
+<li><strong>The rules of <code>theory.md</code>.</strong> “The proof’s rules are looser in places: universes are cumulative, annotations are dropped, a sealed constant is its definition, and injectivity of most formers is a rule. They are stricter elsewhere, so the consistency of <code>theory.md</code> doesn’t follow.” In other words, the theorem is about the proved kernel’s rules, not about AnTT’s specified type theory.</li>
+<li><strong>Axioms.</strong> “An item that rests on <code>lem</code> or <code>ac</code> is derivable from it by those rules, and no more is shown.” No model is given for classical developments.</li>
+<li><strong>The main kernel.</strong> The theorem “says nothing of sealing, nor of <code>antt-judge</code>.”</li>
+<li><strong>That a no is right.</strong> The theorem is about yeses only.</li>
+<li><strong>A live session, or the build that rechecks.</strong> “the theorem is of a whole recheck,” so a program built by <code>tools/cfg/recheck.toml</code>, which asks the proved kernel after each yes, isn’t covered. Only a whole <code>antt-core</code> recheck is.</li>
+<li><strong>The driver.</strong> “<code>Session.lean</code> and <code>Exchanges.lean</code> describe by hand how <code>kernels/proved/src/lib.rs</code> drives the translated code,” and <code>antt-core</code>’s check that the premises hold (<code>census.rs</code>) “is not proved.”</li>
+</ul>
+<p>Not all of the proved kernel is translated. Its memory store and its big-number code are trusted against hand-written Lean specifications.<sup class="footnote-reference" id="fr-c14-store-1"><a href="#footnote-c14-store">15</a></sup> They contain <code>unsafe</code> Rust that “passes Miri (not over a heap that grows)” and “has had little attack.” A yes from the proved kernel also rests on its unproved “advice” functions being pure, Charon, Aeneas “and its models of std, both with patches of ours,” Lean’s kernel, rustc, and “the statements themselves,” about which the page says: “Read a change to them as a change to the claim.” And the proof isn’t public: “Neither the proof nor our patches of the translators are published, so you have our word for it.”<sup class="footnote-reference" id="fr-c14-unpublished-1"><a href="#footnote-c14-unpublished">16</a></sup></p>
+<h3 id="how-independent-is-it"><a class="header" href="#how-independent-is-it">How independent is it?</a></h3>
+<p>Not very, and the docs say so. “The kernel was written from the main one’s code, so where the theorem is silent it is no independent judge.” And from the documentation of <code>antt-core</code>: “Under <code>both</code> a wrong yes needs a fault in each kernel, or in the rest of those lists, which the two runs share. The proved kernel was ported from the main one, so they may share a fault where its proof is silent.”<sup class="footnote-reference" id="fr-c14-indep-1"><a href="#footnote-c14-indep">17</a></sup></p>
+<p>My interpretation: the proved kernel gives two kinds of protection. Where the theorem speaks (axiom-free consistency under its own rules), it’s a verified checker in the Candle/MetaCoq tradition, though with an unpublished proof. Where the theorem is silent, it’s a second implementation with shared ancestry, weaker than nanoda-style independence. Still, the proved kernel doesn’t share the main kernel’s particular devices for speed (it has a partial evaluator of its own, <code>lower.rs</code>), so a proof crafted against one of the main kernel’s devices would need a matching fault in the proved kernel too. That’s what <code>--kernel both</code> buys.</p>
+<h3 id="antt-core-checking-without-the-elaborator"><a class="header" href="#antt-core-checking-without-the-elaborator"><code>antt-core</code>: checking without the elaborator</a></h3>
+<p>The proved kernel runs inside <code>antt-core</code>, “a checker with no elaborator.”<sup class="footnote-reference" id="fr-c14-core-1"><a href="#footnote-c14-core">18</a></sup> It reads checked module files (<code>.oantt</code>) from a folder, has the kernel check every item again “from an empty kernel,” and, with <code>--show NAME</code>, prints the statement and everything it depends on. “It links no part of the elaborator, its cache or its loader; the gate holds it to that.” This is the de Bruijn criterion and Pollack’s advice in one tool. A third party with the cache folder can recheck the terms and read the statement as the kernel holds it.</p>
+<p>The same page lists what an exit status of 0 <em>doesn’t</em> say, including “that a file is of today’s source, or that a term is what its source means,” “that an allowed axiom states what you mean,” and “that two names differ which look alike.” The last is Pollack again.</p>
+<h2 id="147-caches-the-fastest-way-to-be-wrong"><a class="header" href="#147-caches-the-fastest-way-to-be-wrong">14.7 Caches: the fastest way to be wrong</a></h2>
+<p>Every serious proof assistant caches. Lean has <code>.olean</code> files, Coq has <code>.vo</code> files, and Isabelle has heap images. Mathlib-scale libraries couldn’t be used otherwise. AnTT goes further than most: its cache works per declaration, not just per module, and processes can share it. “Type checking is parallel and cached at the declaration level, taking into account whether or not callees were unfolded.” That’s what lets AnTT check “a translation of nearly all of Mathlib in about six minutes on 16 cores (preliminary).”<sup class="footnote-reference" id="fr-c14-scale-1"><a href="#footnote-c14-scale">19</a></sup></p>
+<p>A cache, though, is a promise from an earlier run, and an item loaded from it is admitted <em>without being checked again</em>. The docs state this in capitals: “The kernel items so loaded or installed are admitted ON TRUST, on the verdicts that the artifact or record holds.”<sup class="footnote-reference" id="fr-c14-ontrust-1"><a href="#footnote-c14-ontrust">20</a></sup> So the cache adds to the trusted base:</p>
+<ul>
+<li>the <strong>integrity of the cache directory</strong> (“an artifact’s or record pack’s integrity line detects damage, not authorship … signing is not built”);<sup class="footnote-reference" id="fr-c14-integrity-1"><a href="#footnote-c14-integrity">21</a></sup></li>
+<li>the serializer, reader and hash functions, and the build stamp that ties an entry to the executable that wrote it;</li>
+<li>the <strong>record of what each check read</strong> and the elaborator’s rules for what may be skipped. If that record misses a dependency, an edit that should have invalidated a cached item won’t.</li>
+</ul>
+<p>The last item is the hard one. Deciding what needs rechecking after an edit is a dependency-tracking problem, like a build system’s, but in a dependently typed language a definition’s meaning can depend on how much of another was <em>unfolded</em>, which instances were in scope, and how a name resolved. AnTT’s docs spell out the rules (an inserted declaration re-elaborates “only the groups whose names it captures,” and more for data types, instances and modules).<sup class="footnote-reference" id="fr-c14-rules-1"><a href="#footnote-c14-rules">22</a></sup> Each clause of such a rule is a place where an incremental checker can be wrong.</p>
+<p>AnTT’s record shows that it has been. Of the 31 false statements checked since August 31 (§14.8), <strong>21 were “over the cache”</strong>: mixes of checked files from two states of the sources, races between processes, “a made collision of a checksum,” stale lists of axioms, and so on. Another 84 rows are “the cache gave a stale yes, or another answer than a fresh check.” The overview’s “Against” paragraph says directly: “the cache is its weakest part.”</p>
+<p>The remedy is simple and costs only time. The overview puts it in bold: “<strong>For a verdict of record, use an empty cache folder of its own (<code>ANTT_CACHE_DIR</code>, an absolute path; never a folder that holds sources, since a check deletes there), or <code>--no-cache</code>: stale yeses over a kept cache are known.</strong> Let nothing change under such a run: no source, project file or output.” <code>antt check --no-cache</code> “elaborates and checks everything from source and rests on nothing on disk.” Even then, a few known paths to a false statement stay open (§14.12).</p>
+<p>Rattle adds a second layer of caching: Bazel, and an option to take prechecked proofs. The threat model’s trusted-components table says that with <code>--define checked=take</code>, whatever produced them could “Make any claim pass, since nothing checks them again.”<sup class="footnote-reference" id="fr-c14-take-1"><a href="#footnote-c14-take">23</a></sup> And the first entry under “Known holes” in Rattle’s threat model is stale AnTT caches:<sup class="footnote-reference" id="fr-c14-holes-1"><a href="#footnote-c14-holes">24</a></sup></p>
+<blockquote>
+<p>AnTT has accepted false statements because of stale files, for example when an allowed axiom changed and files checked before that were still in use. … We have used an earlier fault of this kind to verify a false contract by running the prover’s steps by hand. The ways that we found are now refused or show up in the printed axioms, but there may be others, and we know of none under Bazel.</p>
+</blockquote>
+<p>My interpretation: caching is where the “small trusted kernel” story breaks down in practice. LCF and de Bruijn say the kernel checks everything; a cache says it needn’t recheck what it checked before. AnTT’s response is to make the cache’s trust <em>visible</em> (<code>antt report</code> marks such modules <code>kernel_checked</code> false and reads <code>"clean": false</code>) and to keep the uncached path easy.</p>
+<h2 id="148-the-ledger-of-wrong-yeses"><a class="header" href="#148-the-ledger-of-wrong-yeses">14.8 The ledger of wrong yeses</a></h2>
+<p>AnTT keeps an unusually detailed public record of its own failures. <code>antt/docs/soundness-record.md</code> has the rows. <code>antt/docs/soundness-ledger.md</code> has the kernel invariants (I1 to I18, each “stated so it can be tested”), a map of “where checkers of this kind go wrong,” and what lies “outside every published theorem”; it is explicitly “<strong>of the old kernel</strong> as it stood until December.” The overview summarizes both.</p>
+<p>A <strong>wrong yes</strong> is “a text that was accepted and should not have been, or that meant another term than it reads.” The record sorts rows into kinds: “<strong>F</strong> a false statement was admitted as checked; <strong>S</strong> the item was well typed, but stale or not what the text meant; <strong>N</strong> a rule was not enforced, and nothing false followed; <strong>Q</strong> a query gave a wrong answer, and nothing was admitted.”<sup class="footnote-reference" id="fr-c14-kinds-1"><a href="#footnote-c14-kinds">25</a></sup></p>
+<p>The overview’s headline: “We know of 591 on the trunk since Aug 31 (a lower bound), nearly all found by our own attacks on made-up text.” Its table follows (line counts dated 2026-12-16; nightly figures of 2026-12-07; the table itself is undated):<sup class="footnote-reference" id="fr-c14-table-1"><a href="#footnote-c14-table">26</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>what happened</th><th>since Aug 31</th><th>open</th><th>met by users</th></tr>
+</thead>
+<tbody>
+<tr><td>a false statement was checked</td><td>31</td><td>8</td><td>0</td></tr>
+<tr><td>the cache gave a stale yes, or another answer than a fresh check</td><td>84</td><td>21</td><td>1, as terms that differ and convert</td></tr>
+<tr><td>a text meant another term than it reads</td><td>167</td><td>65</td><td>2 in audits, 1 in everyday use</td></tr>
+<tr><td>a tactic’s choice moved with spelling, order, the cache or an option</td><td>148</td><td>78</td><td>1 in an audit</td></tr>
+<tr><td>a rule wasn’t enforced, and nothing false or misread followed</td><td>161</td><td>82</td><td>0</td></tr>
+</tbody>
+</table>
+</div>
+<p>The 31 false statements break down, per the same table, as “4 in the main kernel (closed proofs of ⊥ …), 1 in the old (32-bit counters that wrap, shown only with narrowed counters); 5 by the elaborator …; 21 over the cache.” The four in the main kernel: “two from core text, one of them also from ordinary source, and two by 32-bit numbers that wrap, both also from ordinary source, given tens of GiB of memory.” Those four are all listed as mended. Of the 31 false statements, though, <strong>8 are still open</strong>, and two of those are whole classes of text (“<strong>8</strong> (above); two of them are classes, and a stale yes is left of one”; §14.12).</p>
+<p>Some context that the record gives:</p>
+<ul>
+<li><strong>Where the finds came from.</strong> Attacks by AI agents “ran daily from Sep 3 to Oct 15, and on risky changes since.” By month: “17, 25, 200 and 349.” In my reading the rise reflects more attacks, not necessarily more bugs; the record adds that “The counts are lower bounds, above all before Nov 2.”</li>
+<li><strong>The old kernel’s record.</strong> “In three months of attack no build with the old kernel has been seen to admit, from text and under a clean trust report, a statement that is false as the kernel holds it.” <em>Clean</em> means nothing from the cache and no axiom, hole or native extension.</li>
+<li><strong>The main kernel’s record is short.</strong> “The main kernel has days of attack behind it, not months, and may have holes.” “No person has read it line by line.”</li>
+<li><strong>The nets have measured holes.</strong> “Of 1,553 faults planted in the old kernel the suite catches 1,537, and of 7,081 planted in the main one, before it had its compiler, 4,710; most of the rest are argued to be harmless.” Outside the kernel it’s worse: “of 112 cases where a bug planted in the elaborator had an effect, nothing in AnTT saw 41, and 25 of them admitted a statement false as written (Nov 11).”</li>
+<li><strong>Estimates of what’s left</strong> in the old code: “150 to 200 (their ranges run from 60 to 600): one to eight false statements through the cache or hosts, none to two faults in the kernel.”</li>
+</ul>
+<p>And the “Against” paragraph in full, because it’s the most useful single paragraph for calibrating trust:<sup class="footnote-reference" id="fr-c14-against-1"><a href="#footnote-c14-against">27</a></sup></p>
+<blockquote>
+<p>AnTT is three months old, both kernels and the elaborator’s core are days old, no checker here was written apart from the main kernel, and there are few users; it was written and attacked by one family of models, and no outside person has audited it; the cache is its weakest part; decidability and canonicity of the rules for V and composite types, η at an empty type, and the combination of the parts lie outside every published theorem, so none says that the whole is consistent; by our argument the model that the rest leans on refutes <code>lem</code>, so that <code>lem</code> and <code>ac</code> are consistent with the rules is expected, not proved.</p>
+</blockquote>
+<h3 id="beside-other-systems"><a class="header" href="#beside-other-systems">Beside other systems</a></h3>
+<p>The overview’s section “Beside other systems” sets AnTT next to Lean, Agda and Verus, cautioning that “The counts are no ranking: projects label differently, and a long list also shows years of scrutiny.” By its reading, Lean had “8 soundness fixes named in the releases of August and September 2026,” of which five “matter to whoever checks untrusted proofs,” and “All eight need metaprogramming or a crafted input, and none comes from ordinary source.” Agda’s 2.9.0 notes list “21 consistency issues” closed, and Verus has “at least 97 issues labeled soundness.” These are the AnTT authors’ readings, not checked here against the projects.<sup class="footnote-reference" id="fr-c14-beside-1"><a href="#footnote-c14-beside">28</a></sup></p>
+<p>My interpretation of the ledger as a whole: the counts don’t mean “AnTT is unsound” or “AnTT is sound.” They map <em>where the risk is</em>. The kernel is the smallest risk and has the strongest defenses (two implementations, one partly proved). The cache and the elaborator are the largest risks. That’s exactly the reverse of where the classic literature focuses its attention. Most of what can go wrong is in <em>getting the right terms to the kernel</em>, not in the kernel’s verdict on them.</p>
+<h2 id="149-rattles-threat-model-who-is-the-adversary"><a class="header" href="#149-rattles-threat-model-who-is-the-adversary">14.9 Rattle’s threat model: who is the adversary?</a></h2>
+<p>A trust story needs an adversary. Rattle names one: “The adversary is the author of <code>proofs/</code>, who may be wrong, lazy or looking for a shortcut within the language.” The summary page puts the goal this way: “Given a correct trusted base, Rattle is designed so that you can trust a program without reading its proofs, even if their author is careless or looking for a shortcut.”<sup class="footnote-reference" id="fr-c14-adversary-1"><a href="#footnote-c14-adversary">29</a></sup></p>
+<p>This adversary fits a world where agents write most of the proofs (Chapter 15): you read the contracts, and nobody needs to read the proofs. To make that safe, Rattle constrains what a proof author can do:<sup class="footnote-reference" id="fr-c14-constraints-1"><a href="#footnote-c14-constraints">30</a></sup></p>
+<ul>
+<li>“Proofs can’t contain holes or add their own axioms, and specifications can’t depend on <code>proofs/</code>.” A proof that cheats by assuming its goal can’t be written.</li>
+<li>Contracts that need laws from <code>proofs/Impls.antt</code> take them “only through opaque definitions, so they hold for any answer.”</li>
+<li>“Our rules for Bazel refuse a crate whose <code>proofs/</code> has any other file” than <code>.antt</code> files.</li>
+</ul>
+<p>The boundaries of the threat model are just as explicit. Out of scope are “A hostile <code>src/</code>, <code>specs/</code>, build file or command line,” “A hostile Bazel module,” and “The build machine. We don’t defend against forged, stale or corrupted files and caches, or races in the file system. Checksums are there to catch accidents.” The person writing the <em>contract</em> is trusted, and you still have to read it: “You still need to review the contracts and specifications, including any <code>lemmas/</code> that they import.”<sup class="footnote-reference" id="fr-c14-scope-1"><a href="#footnote-c14-scope">31</a></sup></p>
+<p>Rattle’s trusted base is much larger than AnTT’s: AnTT (“AnTT’s kernel, elaborator and cache, along with our interface to them”), the front end (“Proofs are about MIR, so a bug in lowering source to MIR or in reading a contract means that we verify the wrong program or statement”), the definitions, the x86 and Linux models (Chapter 12), the driver, the bootstrap and Bazel. Appendix A collects them on one page.</p>
+<p>Two entries in the known holes are AnTT’s, seen from Rattle’s side. One is the stale caches already quoted. The other is axioms whose meaning depends on elaboration: “If AnTT infers part of one of your own axioms or the definitions beneath it, such as with a tactic, an instance, an implicit argument or an <code>unfold</code>, the axiom’s meaning can depend on how its libraries are built and ordered, and its printed type may not show this. We have used a contrived axiom like this to verify a false contract, including under Bazel.” The advice: “Write those parts out explicitly.” This is the meaning gap of §14.4 applied to the one place where it’s most dangerous, an axiom, because an axiom is believed without proof.</p>
+<p>Foreign code is the other way axioms enter: “Each foreign function’s contract becomes an axiom, and one false axiom voids every guarantee, including memory safety.” The verdict writes them to <code>NAME.verdict.axioms</code>.</p>
+<h2 id="1410-contracts-that-mislead"><a class="header" href="#1410-contracts-that-mislead">14.10 Contracts that mislead</a></h2>
+<p>Pollack’s problem, the statement itself, shows up again in Rattle’s contracts. Rattle contracts are written in AnTT syntax inside Rust-like code. That’s two grammars in one file, and the seams between them are where a clause can mean something other than it seems.</p>
+<p>The threat model keeps a long list called “Contracts that mislead,” introduced with: “The compiler accepts each of these with no warning. They are easy to write by accident.” The first entry is the classic:<sup class="footnote-reference" id="fr-c14-mislead-1"><a href="#footnote-c14-mislead">32</a></sup></p>
+<blockquote>
+<p>A constant’s or a parameter’s name in a pattern binds a variable, so <code>Some LIMIT</code> matches any <code>Some</code>. Write <code>result ≡ Some types.LIMIT</code>.</p>
+</blockquote>
+<p>Clauses do match on patterns, as in <code>ensures { elim result [ Some it ↦ it.now ≡ take 2 all.now | None ↦ length all.now &lt; 2 ] }</code>.<sup class="footnote-reference" id="fr-c14-converting-1"><a href="#footnote-c14-converting">33</a></sup> Write <code>LIMIT</code> where <code>it</code> stands and you get a fresh variable, not a comparison. ML programmers know this trap from <code>match</code>. In a contract it’s worse, because nothing runs the contract to show the mistake: the <code>ensures</code> silently says less, and the proof of the weaker claim goes through.</p>
+<p>Other entries from the same list show how varied the gaps are:</p>
+<ul>
+<li>“A literal with a suffix, a sign or quotes also binds a variable, so <code>Some 1u8</code>, <code>Some -1</code> and <code>Some 'a'</code> each match any <code>Some</code>.”</li>
+<li>“A clause is AnTT: <code>--</code> starts a comment, <code>^</code> is a power, <code>-</code> stops at 0 and a division by 0 gives 0.” Natural-number subtraction is truncated, as in most proof assistants, which surprises Rust programmers who expect it to underflow.</li>
+<li>“A type has more values in a clause than in a program. A <code>u8</code> field may be any number, so <code>(s : types.S) → s.a &lt; 256</code> is false, and an enum with no variants has one value, so <code>types.Void → ⊥</code> is too.”</li>
+<li>“A precondition on the locks that a thread holds can contradict itself, and then any body meets the contract.” (This is Chapter 1’s vacuous-guarantee pattern again.)</li>
+<li>“An import’s name can look like another, such as <code>result</code>, by a letter from another alphabet.” That’s Pollack-inconsistency, by homoglyph.</li>
+</ul>
+<p>The list is long, and the docs don’t claim it’s complete: “The compiler refuses many such clauses, and the next section lists others, but neither is complete.”</p>
+<p>Rattle’s remedy for an untrusted contract author is to <em>state the claim yourself and make the kernel compare</em>: “No command prints what a clause resolves to, and an open goal repeats the clause’s own text. So if you don’t trust its author, state what you need yourself.”<sup class="footnote-reference" id="fr-c14-state-1"><a href="#footnote-c14-state">34</a></sup> For a program, you write its claim in AnTT and prove by <code>refl</code> that the program’s <code>main-guarantee</code> is equal to it. The repository’s example is <code>rattle/tests/programs/allowing/frugal/proofs/Guarantee.antt</code>:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/tests/programs/allowing/frugal/proofs/Guarantee.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">-- What the verdict claims. This fails if `main` loses its limit.
+its_claim {𝓁} : main-guarantee {𝓁} ≡ λ _. apart_from_reports (record {
+  always = NoIo;
+  ensures = λ status _. status ≡ 42;
+  may_panic = true;
+  total = none;
+  detaches = true;
+  limit = some (all_but {0} (runs_out_of_heap {0}));
+})
+its_claim = refl
+</code></pre>
+<p>If the program’s guarantee computes to anything else, <code>refl</code> fails, and the error shows what it computes to. The docs add: “Use only the logic’s names, and don’t rely on the author’s copy of that file.” For a library, the advice is to write a program that calls the function with an <code>ensures</code> of your own and get its verdict, which “checks only the uses that you wrote.”</p>
+<p>My interpretation: this is the most practical form of Pollack’s advice I know of. Instead of <em>reading</em> a printed statement and trusting your eyes, you <em>write</em> the statement you care about in the smallest vocabulary available and have the kernel check definitional equality. Elaboration still happens on your text, but it’s your text, written to avoid the known traps.</p>
+<h2 id="1411-a-recipe-for-a-verdict-of-record"><a class="header" href="#1411-a-recipe-for-a-verdict-of-record">14.11 A recipe for a verdict of record</a></h2>
+<p>Here’s what the documentation recommends for a result you intend to rely on or hand to someone else.</p>
+<p><strong>For an AnTT theorem:</strong><sup class="footnote-reference" id="fr-c14-recipe-antt-1"><a href="#footnote-c14-recipe-antt">35</a></sup></p>
+<ol>
+<li>Check from an empty, private cache folder, or with <code>--no-cache</code>. Let nothing change during the run.
+<pre><code class="language-sh">export ANTT_CACHE_DIR=$(mktemp -d)
+antt check src
+antt-core --show NAME $ANTT_CACHE_DIR
+</code></pre>
+Don’t pass <code>--interfaces</code> or <code>--recheck-links</code>. The README says that interface files “act as another sort of cache.”</li>
+<li>Go by the exit status of the <em>whole</em> check. “<code>type</code>, <code>nf</code>, <code>print</code> and a module’s own row may answer beside a refusal.”</li>
+<li>Recheck with <code>antt-core</code>, which uses the proved kernel by default. <code>--kernel both</code> runs both kernels and passes only if both do. Pass any axioms and native extensions explicitly with <code>--allow-axioms</code> and <code>--allow-native-ext</code>, because <code>antt-core</code> “does not read the project file.”</li>
+<li>Read the statement that <code>antt-core --show</code> prints, including the definitions it depends on, and every axiom it lists. “<code>--allow-axioms</code> goes by name, and outside <code>Prim</code> the input chooses the statement. Read it where it is printed.”</li>
+<li>If a stranger’s files are involved, read output by program from standard output: “Control characters in the names of a stranger’s folders can hide or forge lines.”</li>
+</ol>
+<p><strong>For a Rattle program:</strong><sup class="footnote-reference" id="fr-c14-recipe-rattle-1"><a href="#footnote-c14-recipe-rattle">36</a></sup></p>
+<ol>
+<li>Recheck the verdict with AnTT alone using <code>recheck.sh</code>, which “checks it again with only AnTT, and then has the small backend compile the MIR that was proved. So the executable meets its claim even if the compiler that made the proofs was wrong.”</li>
+<li>“If you don’t trust the proofs’ author, or the compiler that made their caches, set <code>KERNEL=both</code>.” The README also says to set it “for a release too,” because by default “proofs or caches that were crafted against a fault in it could pass.”</li>
+<li>Run it so that a hostile compiler can’t alter the checker: “run it in a sandbox, or recheck in a fresh checkout that is given only its caches.” For rechecking the compiler itself, the README says the last step “takes about 35 minutes on 16 cores, and 33 GB. With <code>KERNEL=both</code> it needs about 41 GB.”</li>
+<li>Read <code>NAME.verdict.axioms</code> “after an up-to-date rebuild,” especially foreign functions’ contracts.</li>
+<li>State <code>main</code>’s guarantee yourself and prove it equal by <code>refl</code> (§14.10).</li>
+<li>Check <code>recheck.sh</code>’s exit status. If you rely on the verified compiler itself, its own claim has the same shape: it “says nothing unless the exit status is 0 … A compiler that always fails or never ends meets it,” and “An output that overflows at once counts as compiled.”<sup class="footnote-reference" id="fr-c14-compiler-claim-1"><a href="#footnote-c14-compiler-claim">37</a></sup></li>
+<li>Run the program. “A program that overflows its stack immediately satisfies any contract, so you still need to run it to know that it makes progress” (see Chapter 1).<sup class="footnote-reference" id="fr-c14-overflow-1"><a href="#footnote-c14-overflow">38</a></sup></li>
+</ol>
+<p>The recheck has limits too. “Only a claim at the lowest levels, <code>Claim {0, 0}</code>, can be rechecked, and only of a program with no <code>async</code> code, <code>asm fn</code> or foreign function.” And for the compiler’s own bootstrap, the claim covers the <code>build/verified</code> binary that the recheck produces: “<strong>That doesn’t cover stages 2 to 5.</strong>”</p>
+<p>This is the idea behind translation validation (Chapter 11), applied to a whole toolchain. Rattle doesn’t ask you to trust the compiler that <em>produced</em> the proofs, only a smaller program that <em>rechecks</em> them and a small backend that compiles exactly the MIR that was proved. The producers are untrusted, and only the checkers count.</p>
+<h2 id="1412-what-remains"><a class="header" href="#1412-what-remains">14.12 What remains</a></h2>
+<p>Even with every recipe followed, some things remain: the statement itself (no tool checks that a contract says what you want; Chapter 15); a proved-kernel theorem that is unpublished and covers its own rules, only without axioms; the known open rows, some of them whole classes (“what AnTT fills in, in or beneath an allowed axiom’s statement … can differ,” and contrived texts have given ⊥ “from source under <code>--no-cache</code> too”); the age of the code and the fact that AnTT “was written and attacked by one family of models, and no outside person has audited it”; and everything below AnTT, from rustc and Lean’s kernel to the processor.</p>
+<p>In my reading, AnTT and Rattle don’t escape the regress any more than CompCert, seL4 or Lean do. What’s unusual is how precisely they document it: the trusted base with line counts, the theorem’s limits, the failures by layer and month. That’s what lets you decide <em>how much</em> to believe a verdict, which is the most any checker can offer.</p>
+<h2 id="1413-summary"><a class="header" href="#1413-summary">14.13 Summary</a></h2>
+<ul>
+<li><strong>LCF</strong> (Milner, 1972; Edinburgh LCF, 1979) makes theorems an abstract type that only inference rules can build. HOL, Isabelle and HOL Light follow it.</li>
+<li><strong>The de Bruijn criterion</strong> asks for proof objects that a small, independent program can check. AnTT’s kernel has no metavariables and only eliminators, so it needs no termination or positivity checker.</li>
+<li><strong>Pollack (1998)</strong>: believing a proof also means trusting the parser, printer, definitions and axioms. AnTT’s elaborator alone is about sixteen times its kernel and <code>wire</code>; it can’t make an ill-typed term pass, but it can change which statement is proved.</li>
+<li><strong>Checking the checker</strong>: independent re-checkers (<code>coqchk</code>, nanoda, Lean4Lean) and verified checkers (Milawa, Candle, MetaCoq), each resting on a trusted meta-logic, as Gödel requires.</li>
+<li><strong>AnTT’s two kernels</strong>: the fast main kernel, and a proved kernel whose <em>unpublished</em> Lean theorem gives a model, so no ⊥, for axiom-free accepted definitions under its own rules. Where the theorem is silent, it isn’t independent.</li>
+<li><strong>Caches are the weakest part</strong>: 21 of the 31 false statements recorded since Aug 31 came through the cache. 8 of the 31 are still open, two of them classes. None of the false statements was met by users.</li>
+<li><strong>Rattle’s adversary</strong> is the author of <code>proofs/</code>. Contracts, specs, build files and the build machine are outside the threat model, and contracts can mislead (<code>Some LIMIT</code> matches any <code>Some</code>), so state the claim yourself and prove it equal by <code>refl</code>.</li>
+<li><strong>For a verdict of record</strong>: a fresh cache, the whole check’s exit status, <code>antt-core</code> or <code>recheck.sh</code> with <code>KERNEL=both</code> in a sandbox, a reading of the printed statement and axioms, and then running the program.</li>
+</ul>
+<h2 id="1414-exercises"><a class="header" href="#1414-exercises">14.14 Exercises</a></h2>
+<ol>
+<li>
+<p><strong>Forging a theorem.</strong> Look again at the <code>kernel</code> module sketched in §14.2. Name two small changes to that module that would let code outside it produce a <code>Thm</code> for a false statement, and one change that adds a new rule without weakening the guarantee. For each, say which line of the LCF argument (“the only way to get a <code>Thm</code> is …”) it breaks or keeps.
+<em>Hint:</em> consider the field’s visibility, and a derived rule written only by calling <code>refl</code> and <code>trans</code>.</p>
+</li>
+<li>
+<p><strong>What the proof does not say.</strong> A colleague reads §14.6 and concludes: “AnTT’s proved kernel has a Lean proof, so a verdict from <code>antt check</code> can’t be wrong.” List at least four separate reasons, all from this chapter, why that conclusion doesn’t follow. Then say which of them <code>antt-core --kernel both</code> with an empty cache addresses and which it doesn’t.</p>
+</li>
+<li>
+<p><strong>Reading a guarantee.</strong> Read <code>rattle/tests/programs/allowing/frugal/src/main.rt</code> and the listing of <code>proofs/Guarantee.antt</code> in §14.10. Find what in the program’s source the record’s <code>ensures</code> and <code>limit</code> fields reflect, and say which of the other fields you can or can’t account for from the source alone. The listing’s comment says the proof “fails if <code>main</code> loses its limit”: which field would change, and why would <code>refl</code> then fail rather than prove a weaker claim?</p>
+</li>
+<li>
+<p><strong>The surviving mutant.</strong> In <code>rattle/tests/library/values/converting/src/lib.rt</code>, <code>first_pair</code> has the contract quoted in §14.10. Copy the file, and change the <code>Some it</code> branch so that it compares the result with a named constant written directly in the pattern, the way the threat model’s <code>Some LIMIT</code> entry warns against. Before building, write down what the clause now says. Then write a body for the function that meets your weakened contract but not the original one: that body is a mutant the weak contract lets survive. Finally rewrite the clause in the form the threat model recommends (<code>result ≡ Some …</code>) and explain why your mutant no longer meets it. You can check that your edited file still builds with <code>rattle build --unproved</code>, which skips proofs and so says nothing about whether the mutant would be proved.
+<em>Hint:</em> the threat model says the compiler accepts this kind of clause with no warning, so don’t expect an error to tell you what went wrong.</p>
+</li>
+<li>
+<p><strong>Find another misleading contract.</strong> Read the section “Contracts that mislead” in <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>. Pick two entries that §14.10 doesn’t discuss. For each, write a short contract that a reviewer might misread, say what the reviewer would believe it guarantees, and say what it actually guarantees.</p>
+</li>
+</ol>
+<h2 id="further-reading-for-chapter-14"><a class="header" href="#further-reading-for-chapter-14">Further reading for Chapter 14</a></h2>
+<ul>
+<li>R. Milner, “Implementation and Applications of Scott’s Logic for Computable Functions,” <em>Proceedings of the ACM Conference on Proving Assertions about Programs</em>, 1972.</li>
+<li>M. Gordon, R. Milner, C. Wadsworth, <em>Edinburgh LCF: A Mechanised Logic of Computation</em>, LNCS 78, Springer, 1979.</li>
+<li>M. Gordon, “From LCF to HOL: a short history,” in <em>Proof, Language, and Interaction: Essays in Honour of Robin Milner</em>, MIT Press, 2000.</li>
+<li>J. Harrison, “HOL Light: An Overview,” TPHOLs 2009.</li>
+<li>N. G. de Bruijn, “A Survey of the Project Automath,” in <em>To H. B. Curry: Essays on Combinatory Logic, Lambda Calculus and Formalism</em>, 1980. R. P. Nederpelt, J. H. Geuvers, R. C. de Vrijer (eds.), <em>Selected Papers on Automath</em>, North-Holland, 1994.</li>
+<li>H. Barendregt and F. Wiedijk, “The Challenge of Computer Mathematics,” <em>Philosophical Transactions of the Royal Society A</em>, 2005. (On the de Bruijn criterion.)</li>
+<li>R. Pollack, “How to Believe a Machine-Checked Proof,” in G. Sambin and J. Smith (eds.), <em>Twenty-Five Years of Constructive Type Theory</em>, Oxford University Press, 1998.</li>
+<li>F. Wiedijk, “Pollack-inconsistency,” <em>Electronic Notes in Theoretical Computer Science</em>, 2012.</li>
+<li>J. Davis, <em>A Self-Verifying Theorem Prover</em>, PhD thesis, University of Texas at Austin, 2009. M. O. Myreen and J. Davis, “The Reflective Milawa Theorem Prover is Sound (Down to the Machine Code that Runs It),” ITP 2014.</li>
+<li>R. Kumar, R. Arthan, M. O. Myreen, S. Owens, “HOL with Definitions: Semantics, Soundness, and a Verified Implementation,” ITP 2014.</li>
+<li>O. Abrahamsson, M. O. Myreen, R. Kumar, T. Sewell, “Candle: A Verified Implementation of HOL Light,” ITP 2022.</li>
+<li>M. Sozeau, S. Boulier, Y. Forster, N. Tabareau, T. Winterhalter, “Coq Coq Correct! Verification of Type Checking and Erasure for Coq, in Coq,” POPL 2020.</li>
+<li>M. Carneiro, “Lean4Lean: Towards a Verified Typechecker for Lean, in Lean,” arXiv:2403.14064, 2024.</li>
+<li>S. Ho and J. Protzenko, “Aeneas: Rust Verification by Functional Translation,” ICFP 2022. On Charon, see the Aeneas project’s publications.</li>
+<li>Rattle and AnTT sources: <code>antt/README.md</code> (“Trusted base”); <code>antt/docs/overview.md</code> (“What a verdict rests on,” “How it has been attacked,” “Beside other systems”); <code>antt/docs/what-accepted-says.md</code>; <code>antt/docs/core-checker.md</code>; <code>antt/docs/kernel/proved.md</code>; <code>antt/docs/kernel/judge.md</code>; <code>antt/docs/soundness-ledger.md</code>; <code>antt/docs/soundness-record.md</code> (§§1–6); <code>antt/docs/elaborator/README.md</code>; <code>rattle/docs/THREAT_MODEL.md</code>; <code>rattle/docs/THREAT_MODEL_DETAILS.md</code> (“The adversary,” “Checking what a contract says,” “Contracts that mislead,” “What is trusted”); <code>rattle/bootstrap/recheck/README.md</code>; <code>rattle/tests/programs/allowing/frugal/proofs/Guarantee.antt</code>.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-c14-unlike">
+<p><code>antt/docs/overview.md</code>:11. <a href="#fr-c14-unlike-1">↩</a></p>
+</li>
+<li id="footnote-c14-invariants">
+<p>The first quotation is from <code>antt/docs/overview.md</code>; the invariants I3 and I5 are from <code>antt/docs/soundness-ledger.md</code>. <a href="#fr-c14-invariants-1">↩</a></p>
+</li>
+<li id="footnote-c14-matches">
+<p>The elaborator specification’s <code>matches/</code> chapter, under <code>antt/docs/elaborator/</code>. <a href="#fr-c14-matches-1">↩</a></p>
+</li>
+<li id="footnote-c14-lines">
+<p><code>antt/docs/overview.md</code>, “What a verdict rests on.” The other trusted code in the first row is described in <code>antt/docs/what-accepted-says.md</code>:6. <a href="#fr-c14-lines-1">↩</a></p>
+</li>
+<li id="footnote-c14-ratio">
+<p>410,123 / (17,238 + 8,233) = 410,123 / 25,471 ≈ 16.1. <a href="#fr-c14-ratio-1">↩</a></p>
+</li>
+<li id="footnote-c14-position">
+<p>The first quotation is from <code>antt/docs/overview.md</code>. The block quotation and the quoted description of <code>antt print</code> are from <code>antt/docs/what-accepted-says.md</code>:6. <a href="#fr-c14-position-1">↩</a></p>
+</li>
+<li id="footnote-c14-forced">
+<p><code>antt/docs/elaborator/README.md</code>. <a href="#fr-c14-forced-1">↩</a></p>
+</li>
+<li id="footnote-c14-search">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>. <a href="#fr-c14-search-1">↩</a></p>
+</li>
+<li id="footnote-c14-25">
+<p><code>antt/docs/overview.md</code>:100. This count, and the readings of other projects’ records later in this chapter, are the AnTT authors’ and have not been checked independently. <a href="#fr-c14-25-1">↩</a></p>
+</li>
+<li id="footnote-c14-nanoda">
+<p><code>antt/docs/overview.md</code>:113; <code>antt/docs/soundness-record.md</code>, §6, line 821. <a href="#fr-c14-nanoda-1">↩</a></p>
+</li>
+<li id="footnote-c14-days">
+<p><code>antt/docs/overview.md</code>:12, which is also the source of the quotations in the two bullets that follow. <a href="#fr-c14-days-1">↩</a></p>
+</li>
+<li id="footnote-c14-judge">
+<p>The devices are listed in <code>antt/docs/kernel/judge.md</code>. The build configuration is <code>tools/cfg/plain-way.toml</code>. The device names here are simplified. <a href="#fr-c14-judge-1">↩</a></p>
+</li>
+<li id="footnote-c14-style">
+<p><code>antt/docs/kernel/proved.md</code>. <a href="#fr-c14-style-1">↩</a></p>
+</li>
+<li id="footnote-c14-proved">
+<p><code>antt/docs/kernel/proved.md</code>, which is also the source of every quotation in the list of what isn’t covered. <a href="#fr-c14-proved-1">↩</a></p>
+</li>
+<li id="footnote-c14-store">
+<p>The memory store is <code>raw.rs</code>, <code>pool.rs</code> and <code>life.rs</code>; the big-number code is <code>antt-proved-wide</code> and <code>num-bigint</code>. Their Lean specifications are <code>Refine/Store/Raw.lean</code> and <code>Refine/Std.lean</code>. The quotations about <code>unsafe</code> code are from <code>antt/docs/overview.md</code>. <a href="#fr-c14-store-1">↩</a></p>
+</li>
+<li id="footnote-c14-unpublished">
+<p><code>antt/docs/overview.md</code>. <a href="#fr-c14-unpublished-1">↩</a></p>
+</li>
+<li id="footnote-c14-indep">
+<p>The first quotation is from <code>antt/docs/overview.md</code>; the second from <code>antt/docs/core-checker.md</code>. <a href="#fr-c14-indep-1">↩</a></p>
+</li>
+<li id="footnote-c14-core">
+<p><code>antt/docs/core-checker.md</code>, the source of the quotations in this subsection. <a href="#fr-c14-core-1">↩</a></p>
+</li>
+<li id="footnote-c14-scale">
+<p><code>antt/README.md</code>:14. <a href="#fr-c14-scale-1">↩</a></p>
+</li>
+<li id="footnote-c14-ontrust">
+<p><code>antt/docs/what-accepted-says.md</code>. <a href="#fr-c14-ontrust-1">↩</a></p>
+</li>
+<li id="footnote-c14-integrity">
+<p><code>antt/docs/what-accepted-says.md</code>:14. <a href="#fr-c14-integrity-1">↩</a></p>
+</li>
+<li id="footnote-c14-rules">
+<p><code>antt/docs/what-accepted-says.md</code>:12. <a href="#fr-c14-rules-1">↩</a></p>
+</li>
+<li id="footnote-c14-take">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>, “What is trusted.” <a href="#fr-c14-take-1">↩</a></p>
+</li>
+<li id="footnote-c14-holes">
+<p><code>rattle/docs/THREAT_MODEL.md</code>, “Known holes.” <a href="#fr-c14-holes-1">↩</a></p>
+</li>
+<li id="footnote-c14-kinds">
+<p>The definition of a wrong yes is from <code>antt/docs/overview.md</code>; the kinds are from <code>antt/docs/soundness-record.md</code>. <a href="#fr-c14-kinds-1">↩</a></p>
+</li>
+<li id="footnote-c14-table">
+<p><code>antt/docs/overview.md</code>, “How it has been attacked.” The overview dates its line counts (2026-12-16) and nightly figures (2026-12-07) but gives no separate date for this table, so it is reproduced as it stands at the pinned commit. The quotations in the rest of this section are from the same part of the overview unless noted. The months for “17, 25, 200 and 349” are not named in the overview; they sum to 591. <a href="#fr-c14-table-1">↩</a></p>
+</li>
+<li id="footnote-c14-against">
+<p><code>antt/docs/overview.md</code>:89. <a href="#fr-c14-against-1">↩</a></p>
+</li>
+<li id="footnote-c14-beside">
+<p><code>antt/docs/overview.md</code>, “Beside other systems,” and <code>antt/docs/soundness-record.md</code>, §6, which the AnTT authors read on 2026-11-24 and 2026-11-25. <a href="#fr-c14-beside-1">↩</a></p>
+</li>
+<li id="footnote-c14-adversary">
+<p>The first quotation is from <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>, “The adversary”; the second from <code>rattle/docs/THREAT_MODEL.md</code>. <a href="#fr-c14-adversary-1">↩</a></p>
+</li>
+<li id="footnote-c14-constraints">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>. <a href="#fr-c14-constraints-1">↩</a></p>
+</li>
+<li id="footnote-c14-scope">
+<p>The out-of-scope list is from <code>rattle/docs/THREAT_MODEL_DETAILS.md</code>; the advice to review contracts is from <code>rattle/docs/THREAT_MODEL.md</code>. The quotations in the rest of this section are from these two pages. <a href="#fr-c14-scope-1">↩</a></p>
+</li>
+<li id="footnote-c14-mislead">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>, “Contracts that mislead” (from line 110), the source of the quotations in this list as well. <a href="#fr-c14-mislead-1">↩</a></p>
+</li>
+<li id="footnote-c14-converting">
+<p><code>rattle/tests/library/values/converting/src/lib.rt</code>:34. That writing <code>LIMIT</code> in place of <code>it</code> binds a fresh variable follows from the threat model’s rule; it has not been compiled. <a href="#fr-c14-converting-1">↩</a></p>
+</li>
+<li id="footnote-c14-state">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>, “Checking what a contract says,” also the source of the two quotations after the listing. <a href="#fr-c14-state-1">↩</a></p>
+</li>
+<li id="footnote-c14-recipe-antt">
+<p><code>antt/README.md</code>, <code>antt/docs/overview.md</code> and <code>antt/docs/core-checker.md</code>. <a href="#fr-c14-recipe-antt-1">↩</a></p>
+</li>
+<li id="footnote-c14-recipe-rattle">
+<p><code>rattle/bootstrap/recheck/README.md</code> and <code>rattle/docs/THREAT_MODEL.md</code>. The resource figures are those the README gives for the last step of building a proved compiler from source. <a href="#fr-c14-recipe-rattle-1">↩</a></p>
+</li>
+<li id="footnote-c14-compiler-claim">
+<p><code>rattle/bootstrap/recheck/README.md</code>, “What a compiler’s claim leaves out.” <a href="#fr-c14-compiler-claim-1">↩</a></p>
+</li>
+<li id="footnote-c14-overflow">
+<p><code>rattle/docs/THREAT_MODEL.md</code>. <a href="#fr-c14-overflow-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch13.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch15.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch13.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch15.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

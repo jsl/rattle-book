@@ -1,0 +1,775 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Down to a model of the machine - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-12-down-to-a-model-of-the-machine"><a class="header" href="#chapter-12-down-to-a-model-of-the-machine">Chapter 12. Down to a model of the machine</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>Every proof about software ends at a description of something that isn’t software. The question isn’t whether that description is trusted. It is. The question is what anyone did to deserve the trust.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> the model’s theorems about itself, in Lean and in AnTT, such as <code>RunsAreEx86</code>, <code>Ex86IsTso</code>, <code>ProfileMonotone</code>, <code>InterpreterExact</code> and <code>EncodeDecodes</code>. None says what a particular instruction does.</li>
+<li><strong>Proved:</strong> every state the runner holds is reached by the model’s steps (<code>Reached</code>). Its output and status aren’t proved.</li>
+<li><strong>Tested:</strong> that real chips and Linux 6.18 stay within the model: per-instruction tests on chips, comparison against kernel traces, and real software run on the model.</li>
+<li><strong>Trusted:</strong> that the AnTT model, which Rattle’s theorem uses, means the same as the tested Lean model; and the environment assumptions (no <code>/proc/self/mem</code>, no unexpected signals, and so on), which nothing checks at run time.</li>
+<li><strong>Argued:</strong> the program’s condition on newly mapped memory (L20), proved in parts with an argument that isn’t machine-checked.</li>
+</ul>
+</div>
+
+<h2 id="121-where-the-chain-ends"><a class="header" href="#121-where-the-chain-ends">12.1 Where the chain ends</a></h2>
+<p>Chapter 11 followed Rattle’s backend theorem, <code>IsCompiledFrom</code>, from MIR down to an executable. It’s worth looking at the theorem’s last noun. The theorem’s README says it “carries those contracts down to a process on our model of x86-64 and Linux.”<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup> It doesn’t say “to a process on your computer.” Between the two sits a document that nobody can prove correct, because one side of the comparison is a piece of silicon and a running kernel, and those aren’t mathematical objects.</p>
+<p>This chapter is about that document. In Rattle it’s the separate project <code>x86-model/</code>, which its top-level README describes as “a formal model of x86 processors developed in both Lean and AnTT,” with “a <code>UserMachine</code> model (that provides an idealized operating system interface for user-level processes),” a runner that executes real binaries on the semantics, example programs, and a small verified compiler.<sup class="footnote-reference" id="fr-n2-1"><a href="#footnote-n2">2</a></sup></p>
+<p>Three questions organize the chapter:</p>
+<ol>
+<li><strong>What does it mean to write down an instruction set formally,</strong> and how did people come to do it? (§12.2–12.4)</li>
+<li><strong>What does it mean to write down an operating system</strong> that a process can be proved against? (§12.5)</li>
+<li><strong>Why should anyone believe either description?</strong> This covers the Lean and AnTT versions (§12.6), running real software on the model (§12.7), what “tested, not proved” means (§12.8), and the assumptions that sit outside even the model (§12.9).</li>
+</ol>
+<p>Chapter 4 already covered x86-TSO and memory models in general. Chapter 1 covered why running out of memory doesn’t break a theorem. Here I add only the parts that belong at the bottom of the stack.</p>
+<h2 id="122-a-short-history-of-writing-down-instruction-sets"><a class="header" href="#122-a-short-history-of-writing-down-instruction-sets">12.2 A short history of writing down instruction sets</a></h2>
+<h3 id="notation-before-proof"><a class="header" href="#notation-before-proof">Notation before proof</a></h3>
+<p>Precise, non-prose descriptions of instruction sets are older than mechanized proof. C. Gordon Bell and Allen Newell’s <em>ISP</em> notation (<em>Computer Structures</em>, 1971) described each instruction as a register-transfer program, for people and simulators rather than provers. It set the pattern every later effort follows: an instruction is a function from machine state to machine state, plus the effects that leak out.</p>
+<h3 id="the-cli-stack"><a class="header" href="#the-cli-stack">The CLI stack</a></h3>
+<p>The first sustained attempt to <em>prove</em> things against a processor description came from Austin. Warren Hunt’s PhD work verified a microprocessor, FM8501, in the Boyer–Moore prover in the mid-1980s. Computational Logic, Inc. then assembled the “CLI stack” (Bevier, Hunt, Moore and Young, 1989): a verified microprocessor (FM8502), an assembler for the high-level assembly language Piton, a compiler from a subset of Gypsy to Piton, each layer’s theorem resting on the one below, and, separately, a small verified kernel (KIT). It ended at a gate-level design of its own, not a commercial chip. That shows the trade-off that still defines the field: you can prove all the way down only if you also <em>designed</em> all the way down. For a processor you bought, the bottom layer is a model of someone else’s design.</p>
+<h3 id="arm-in-hol-and-the-move-to-commercial-isas"><a class="header" href="#arm-in-hol-and-the-move-to-commercial-isas">ARM in HOL, and the move to commercial ISAs</a></h3>
+<p>In the 2000s Anthony Fox at Cambridge formalized the ARM instruction set in HOL4. With Magnus Myreen, Fox published a monadic ARMv7 model built to be <em>trustworthy</em>, validated by running it against real ARM hardware and comparing results (ITP 2010). Fox then designed L3, a small language for ISA specifications that can be both exported to HOL4 and run. L3 models of several architectures, x86-64 among them, became the targets of the CakeML compiler (Fox et al., CPP 2017).<sup class="footnote-reference" id="fr-n3-1"><a href="#footnote-n3">3</a></sup> Myreen’s <em>decompilation into logic</em>, which runs machine code symbolically through such a model to get an equivalent HOL function, made these models useful for proving things about binaries.</p>
+<h3 id="acl2s-x86"><a class="header" href="#acl2s-x86">ACL2’s x86</a></h3>
+<p>For x86 the main long-running effort is <code>x86isa</code> in ACL2, by Shilpi Goel, Warren Hunt and Matt Kaufmann. Goel’s thesis work at the University of Texas built an executable model of much of x86-64, with a “system mode” that includes paging and privilege levels, and libraries for proving properties of machine code. One paper (Goel et al., FMCAD 2014) proved properties of programs that make system calls. Rattle’s x86 model cites the 2017 book chapter (Goel et al., <em>Provably Correct Systems</em>) and the FMCAD paper, and notes that <code>x86isa</code> “has been translated to the Sail language.”<sup class="footnote-reference" id="fr-n4-1"><a href="#footnote-n4">4</a></sup> Because the model is <em>executable</em>, its authors could co-simulate, running the same program on the model and on a real processor and comparing states. That was their main source of confidence in it.</p>
+<h3 id="machine-readable-vendor-specifications-arms-asl"><a class="header" href="#machine-readable-vendor-specifications-arms-asl">Machine-readable vendor specifications: Arm’s ASL</a></h3>
+<p>The biggest change in the 2010s came from a vendor. Arm’s reference manual had long contained pseudocode, and Alastair Reid led an effort inside Arm to make that pseudocode an executable specification in ASL (Architecture Specification Language). His FMCAD 2016 paper describes the main tool: running the specification against Arm’s own conformance suites, written to test <em>chips</em>, until it passed them. A follow-up at OOPSLA 2017 (“Who guards the guards?”) formally checked properties of the specification itself. Arm later released it in machine-readable form. Before ASL, every ISA model was a third party’s reading of a manual. Intel and AMD have published nothing equivalent for x86, which is why x86 models are still built by reading manuals and probing chips.</p>
+<h3 id="sail"><a class="header" href="#sail">Sail</a></h3>
+<p>Sail, from Peter Sewell’s group at Cambridge and collaborators (Armstrong et al., POPL 2019), is a language for ISA specifications from which one can generate an emulator and theorem-prover definitions. Its Armv8-A model was translated automatically from Arm’s ASL, and its RISC-V model became the RISC-V community’s reference model. The paper’s most persuasive validation was that the models boot operating systems. Rattle’s <code>x86-model</code> makes the same kind of claim (§12.7).</p>
+<h3 id="compcerts-asm-the-bottom-as-an-abstraction"><a class="header" href="#compcerts-asm-the-bottom-as-an-abstraction">CompCert’s Asm: the bottom as an abstraction</a></h3>
+<p>CompCert’s lowest language, <code>Asm</code>, is an <em>abstract</em> assembly, with pseudo-instructions for stack frames and builtins, CompCert’s block-based memory (Chapter 3) rather than flat bytes, and no encodings, so the assembler and linker sit outside the proof. The README of Rattle’s x86 model puts it plainly: “CompCert (Leroy, CACM 2009) stops at assembly.”<sup class="footnote-reference" id="fr-n5-1"><a href="#footnote-n5">5</a></sup> Later work narrowed the gap: CompCertTSO targeted x86-TSO, CompCertELF went to object files, and CakeML went to bytes.</p>
+<p>That’s a legitimate engineering choice, and the record supports it: when Yang et al. fuzzed C compilers with Csmith (PLDI 2011), the bugs they found in CompCert were in its unverified parts, not the verified passes. But it tells you where the theorem ends. In my reading, the shift Rattle represents is less “a better compiler proof” than “a longer chain”: the proof ends at an executable process under a model of Linux, with the encoder proved against the decoder and the decoder tested against chips.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>System</th><th>Bottom of the proof</th><th>How the bottom is validated</th></tr>
+</thead>
+<tbody>
+<tr><td>CLI stack (1989)</td><td>gate-level design of its own processor</td><td>designed and proved together</td></tr>
+<tr><td>CompCert</td><td>abstract <code>Asm</code>, with assembler and linker trusted</td><td>testing; later CompCertELF</td></tr>
+<tr><td>CakeML</td><td>bytes, on L3-derived ISA models</td><td>co-simulation of the L3 models against hardware</td></tr>
+<tr><td>seL4 binary verification</td><td>ARM binary, on Fox’s ARM model</td><td>the model’s hardware validation</td></tr>
+<tr><td>Rattle</td><td>an ELF process on a model of x86-64 and Linux 6.18</td><td>per-instruction chip testing, kernel trace comparison, running real software</td></tr>
+</tbody>
+</table>
+</div>
+<p>The CakeML and seL4 rows are less certain than the rest.<sup class="footnote-reference" id="fr-n6-1"><a href="#footnote-n6">6</a></sup></p>
+<h2 id="123-learning-instruction-semantics-from-the-chip"><a class="header" href="#123-learning-instruction-semantics-from-the-chip">12.3 Learning instruction semantics from the chip</a></h2>
+<p>Writing a model by reading manuals has a hard limit: the manuals are long, sometimes wrong, and often silent. Intel’s <em>Software Developer’s Manual</em> runs to several thousand pages, and x86-64 has on the order of a thousand instruction mnemonics, many with several operand forms. Hand-written models mostly covered the integer core and the instructions compilers emitted most often.</p>
+<p>Stefan Heule, Eric Schkufza, Rahul Sharma and Alex Aiken attacked the problem from the other direction in “Stratified Synthesis: Automatically Learning the x86-64 Instruction Set” (PLDI 2016). Their system, <em>Strata</em>, grew out of the STOKE superoptimizer. Starting from a small base of hand-specified instructions, it searched for short programs in already-understood instructions that matched each target instruction on many inputs <em>run on a real processor</em>, and used an SMT solver to compare candidates. Each learned instruction joined the base for the next, harder layer: hence <em>stratified</em>. The paper reported formulas for 1,795 instruction variants (the figure Rattle’s x86 model gives),<sup class="footnote-reference" id="fr-n7-1"><a href="#footnote-n7">7</a></sup> and where they disagreed with STOKE’s existing hand-written formulas, for 58 instructions, the hand-written ones turned out to be wrong.</p>
+<p>Sandeep Dasgupta, Daejun Park, Theodoros Kasampalis, Vikram Adve and Grigore Roşu then gave a semantics of the x86-64 user-level ISA in the K framework (PLDI 2019), covering 3,155 variants (again Rattle’s figure). It reused Strata’s formulas where it could, wrote the rest from the manual, and tested against hardware, finding bugs in both Strata’s formulas and the manual.</p>
+<p>The model’s README cites Strata and K, and libLISA (Craaijo et al., OOPSLA 2024), which infers each chip’s semantics “undefined results included”; its own <code>measured</code> level of evidence “fixes such results by hand and by test.”<sup class="footnote-reference" id="fr-n8-1"><a href="#footnote-n8">8</a></sup> Its opcode tables are “derived from Intel XED,” Intel’s open-source encoder–decoder library.<sup class="footnote-reference" id="fr-n9-1"><a href="#footnote-n9">9</a></sup> The point to carry forward is that a modern ISA model is <em>partly empirical</em>: the vendor’s text is one source, measured chip behavior another, and they disagree more often than you’d guess. The model’s claim document, <code>CLAIM.md</code>, puts a number on it. In a sample of 104 million instructions from Ubuntu packages, each run alone, the model found “more than one result for 9% under <code>manual</code> and for at most 0.011% on a named family.” So under the manuals about one sampled instruction in eleven has more than one allowed outcome, and measuring a specific family pins almost all of them down. The sample “leaves out system, far, I/O and segment-prefixed forms,” and the authors call the figures “lower bounds.”<sup class="footnote-reference" id="fr-n10-1"><a href="#footnote-n10">10</a></sup></p>
+<h2 id="124-rattles-machine-instructions-as-trees-of-requests"><a class="header" href="#124-rattles-machine-instructions-as-trees-of-requests">12.4 Rattle’s machine: instructions as trees of requests</a></h2>
+<h3 id="the-shape-of-the-model"><a class="header" href="#the-shape-of-the-model">The shape of the model</a></h3>
+<p>The core is <code>x86-model/x86</code>, “a small-step semantics for x86 machines with any number of processors.”<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup> Its central design choice is the one Chapter 2 introduced for MIR: an instruction’s meaning is a <em>tree</em>. Here is the type, from <code>x86/lean/X86/Machine/Prog.lean</code>:</p>
+<pre><code class="language-lean">inductive Prog (α : Type)
+  | ret (a : α)
+  | exit (x : Exit)
+  | ask (q : Req) (k : q.Ans → Prog α)
+</code></pre>
+<p>A <code>Prog</code> either finishes with a value, exits (an exception, a halt, a switch between host and guest, or <em>stuck</em>), or asks the rest of the machine a question <code>q</code> and continues with one subtree for each possible answer. The requests include <code>translate</code> (map a linear address to a physical one), <code>fetch</code>, <code>load</code>, <code>store</code>, <code>rmw</code> (an atomic read-modify-write), <code>fence</code>, operations on the TLB and the interrupt controller, and two that carry most of the model’s honesty: <code>any bound</code> (“any number up to <code>bound</code>”) and <code>choice d</code> (“whether to behave as <code>d</code> describes. The profile says which answers it admits”).<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup></p>
+<p>“Answering one request is one step, and steps of different processors interleave.”<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> The README names the lineage, “finite interaction trees (Xia et al., POPL 2020),” and a sibling, ArchSem (Pérami et al., POPL 2026), a Rocq framework of the same shape.<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup> Why trees rather than a state-transition function? In my reading, three reasons:</p>
+<ul>
+<li><strong>Nondeterminism is explicit.</strong> Where the manual says a flag is undefined, the instruction asks <code>any</code>. A proof then has to work for every answer, which is the “demonic” reading from Chapter 1.</li>
+<li><strong>Memory is somebody else’s job.</strong> An instruction doesn’t read memory directly. It <em>asks</em> for a load. A separate memory system, with per-processor store buffers, decides what the answer can be. That keeps the instruction semantics independent of the memory model, which is how the model can treat x86-TSO, AMD’s read-ahead, and non-temporal stores in one place.<sup class="footnote-reference" id="fr-n15-1"><a href="#footnote-n15">15</a></sup></li>
+<li><strong>Interleaving is at the granularity of requests, not instructions.</strong> A locked instruction makes a single <code>rmw</code> request. An ordinary instruction may make several, and other processors’ steps can fall between them, so the model doesn’t pretend that every instruction is atomic.</li>
+</ul>
+<h3 id="profiles-choices-and-quirks"><a class="header" href="#profiles-choices-and-quirks">Profiles, choices and quirks</a></h3>
+<p>Real chips differ, and the model has a precise vocabulary for that, defined in its README’s glossary:<sup class="footnote-reference" id="fr-n16-1"><a href="#footnote-n16">16</a></sup></p>
+<ul>
+<li>A <strong>choice</strong> is “a named behaviour that some chips show and others need not.”</li>
+<li>A <strong>profile</strong> says “whether a machine never, sometimes or always shows each choice.”</li>
+<li>A <strong>quirk</strong> is “a rule for Intel only or for AMD only.”</li>
+<li>A <strong>chip result</strong> is “a result that each processor computes by a fixed function of its own,” for things like reciprocal estimates and x87 transcendental functions.</li>
+</ul>
+<p>The configuration <code>cfg</code> fixes the number of processors, the RAM and the profile. The headline theorem <code>ProfileMonotone</code> says “a larger profile only adds steps,” so a proof under a looser profile covers more chips.<sup class="footnote-reference" id="fr-n17-1"><a href="#footnote-n17">17</a></sup> <code>CLAIM.md</code> then defines two <em>levels of evidence</em>. <code>manual</code> allows what the vendor’s manual allows, minus listed assumptions, plus behavior chips were seen to show beyond the manual. <code>measured</code> names the processor family and fixes what tests settled for that family.<sup class="footnote-reference" id="fr-n18-1"><a href="#footnote-n18">18</a></sup></p>
+<p><code>CLAIM.md</code> is unusually specific about what the measurements are worth: “A fixed result is settled for a family on 20 distinct cases and none against… and a race on 10,000 rounds,” and “A fixed result may fail rarely: one, now left free, did so once in 200,000 runs.”<sup class="footnote-reference" id="fr-n19-1"><a href="#footnote-n19">19</a></sup> I know of no other ISA model that publishes this kind of statistical detail about itself.</p>
+<h3 id="what-is-proved-about-the-model"><a class="header" href="#what-is-proved-about-the-model">What is proved about the model</a></h3>
+<p>A model can still have theorems about itself. The model’s README lists them, each “proved in Lean and in AnTT.”<sup class="footnote-reference" id="fr-n20-1"><a href="#footnote-n20">20</a></sup> A selection:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Theorem</th><th>What it says (paraphrasing the README)</th></tr>
+</thead>
+<tbody>
+<tr><td><code>RunsAreEx86</code>, <code>MemoryIsEx86</code></td><td>The machine’s memory accesses are explained by a reference model, Ex86 (Raad et al., POPL 2022)</td></tr>
+<tr><td><code>Ex86IsTso</code></td><td>On whole cells, that reference allows exactly what published x86-TSO does</td></tr>
+<tr><td><code>ProfileMonotone</code></td><td>A larger profile only adds steps</td></tr>
+<tr><td><code>InterpreterExact</code></td><td>The interpreter takes exactly the steps of the machine</td></tr>
+<tr><td><code>EncodeDecodes</code>, <code>EncodeComplete</code></td><td>Bytes the encoder writes decode to the instruction, and it fails only if no bytes would</td></tr>
+<tr><td><code>SubsetMonotone</code></td><td>If no device accesses memory, a machine restricted to fewer instructions, if never stuck, follows the infinite runs of the larger one</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>docs/THEOREMS.md</code> is a whole document about what these <em>don’t</em> say: “None says what a particular instruction does, nor that floating-point rounding is IEEE 754’s.” Also: “No theorem says that the machine reaches what the reference allows,” because all the memory theorems would still hold if the machine were more sequential than real chips. And on the encoder: “The encoder takes its features, W rules and displacement scales from the decoder’s, so a mistake made in both would pass the proofs.”<sup class="footnote-reference" id="fr-n21-1"><a href="#footnote-n21">21</a></sup></p>
+<p>That is a general limit of internal theorems: a proof that two components agree can’t catch a mistake they <em>share</em>. Agreement with the chip has to come from testing; the decoder “is tested against chips, or objdump and XED… where none was run.”<sup class="footnote-reference" id="fr-n22-1"><a href="#footnote-n22">22</a></sup></p>
+<p>Two ideas matter most for this chapter. <code>InterpreterExact</code> says the model’s interpreter takes exactly the machine’s steps, so an interpreted run is a run of the definition. The runners get their guarantee another way: their loops carry a <code>Reached</code> proof (§12.7), so even the default fast engine’s states are reachable in the model. Second, the subset theorems (<code>SubsetMonotone</code> here, <code>SubsetSuffices</code> for processes) describe a pattern Rattle’s backend also follows: its executables “keep to a subset of instructions,”<sup class="footnote-reference" id="fr-n23-1"><a href="#footnote-n23">23</a></sup> and in the backend’s x86 library “only <code>specs/Subset.antt</code>… is trusted.”<sup class="footnote-reference" id="fr-n24-1"><a href="#footnote-n24">24</a></sup> Rattle doesn’t invoke the model’s subset theorems by name; its backend proves its own <code>KeepsToSubset</code>.<sup class="footnote-reference" id="fr-n25-1"><a href="#footnote-n25">25</a></sup> My interpretation is that proving against a small subset keeps the backend’s proofs away from most of the ISA.</p>
+<h2 id="125-above-the-processor-a-model-of-a-linux-process"><a class="header" href="#125-above-the-processor-a-model-of-a-linux-process">12.5 Above the processor: a model of a Linux process</a></h2>
+<h3 id="why-an-os-model-at-all"><a class="header" href="#why-an-os-model-at-all">Why an OS model at all?</a></h3>
+<p>A user program runs on a processor <em>and a kernel</em>. Every <code>syscall</code> hands control to code the program can’t see, which may change the address space, deliver signals, start threads or refuse requests. A compiler theorem that ends at “the ISA” has to say something about that, and most say very little. There are three historical approaches.</p>
+<p><strong>Verify the kernel itself.</strong> seL4 (Klein et al., SOSP 2009) proved a microkernel’s C code correct against an abstract specification, and later work (Sewell, Myreen and Klein, PLDI 2013) carried the proof to the ARM binary by translation validation, removing the C compiler from the trusted base. The original proof assumed the compiler, a few hundred lines of assembly, the boot code, cache and TLB management, and the hardware. Several of those assumptions were later discharged. The hardware one never was, because it can’t be.</p>
+<p><strong>Build the kernel out of verified layers.</strong> CertiKOS (Gu et al., POPL 2015, and a concurrent version at OSDI 2016) built a kernel as a tower of layers, each proved to implement a precise interface (a “deep specification”) on top of the one below. It made the OS interface a formal object that code above it can be proved against.</p>
+<p><strong>Specify the interface and test real systems against it.</strong> This is the least famous approach and the closest to Rattle. Bishop, Fairbairn, Norrish, Sewell, Smith and Wansbrough (SIGCOMM 2005) specified TCP, UDP and sockets in HOL4 and validated the specification by checking that traces recorded from real implementations were allowed by it. SibylFS (Ridge et al., SOSP 2015) did the same for POSIX file systems. Neither proved anything about the implementations: they gave a formal specification plus empirical evidence that real systems stay within it.</p>
+<h3 id="rattles-x86-user"><a class="header" href="#rattles-x86-user">Rattle’s <code>x86-user</code></a></h3>
+<p><code>x86-model/x86-user</code> describes “a process under Linux 6.18.” A process is “a set of threads that run the instruction trees of <code>../x86</code> on its memory system.” Two things are replaced. Address translation is done by an abstract address space, and “a specification of the kernel takes over at a system call, fault, interrupt or signal.”<sup class="footnote-reference" id="fr-n26-1"><a href="#footnote-n26">26</a></sup> The README is blunt about what kind of object this is:<sup class="footnote-reference" id="fr-n27-1"><a href="#footnote-n27">27</a></sup></p>
+<blockquote>
+<p>This is an interface. Programs are proved against it, and an operating system has to be shown separately to match it. Nothing here proves that of any system.</p>
+</blockquote>
+<p>That’s the specify-and-test tradition, not verify-the-kernel. The README also notes a gap a reader could miss: <code>x86-user</code>’s step relation “is not the <code>Step</code> of <code>../x86</code>: no theorem here relates the two.”<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup> The user-level model reuses the instruction trees inside its own machine. Three design choices stand out.</p>
+<p><strong>The world is an automaton.</strong> Everything outside the process is the <em>world</em>, which the README calls “an I/O automaton.” It hears requests, gives replies, answers <code>RDTSC</code> and <code>RDRAND</code>, and acts on its own: signals, timers, resized files. “A world covers only runs with the acts, replies and values that it can give, so a proof says nothing of code for an error, short count or signal that the world never gives.”<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> Assume a world in which every <code>write</code> succeeds, as <code>x86-demo</code> does, and the proof says nothing about failed writes.</p>
+<p><strong>Memory is a parameter.</strong> The kernel <code>Linux.kernel A scope</code> takes an <em>allocator</em> <code>A</code> that decides whether each request for memory is granted. <code>Allocator.any</code>, <code>limited</code> and <code>grantingUpTo</code> all “choose as Linux may”; the last two also bound pages.<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> The claim that Linux matches is made for <code>any</code>: Linux “matches no <code>demandPaged</code> allocator,” and <code>limited</code> is one.<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup> This is <em>one</em> of the bottom-of-the-stack answers to Chapter 1’s question of where memory can run out while the theorem holds: Linux’s refusals happen wherever the allocator says no. The model doesn’t pretend to know how much memory a machine has. Refusal is the environment’s choice, and a proof must handle every refusal the allocator allows (and “a refusal does not prove a lack of memory,” the README warns).<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup> The other ways don’t involve the allocator at all: the executable’s own stack and table checks, library code giving up on the heap by its own choice, and a kill when a page can’t be brought in. §12.9 lists them.</p>
+<p><strong>Correctness is a predicate on files.</strong> The statement a program is proved against is</p>
+<pre><code>Correct x86Isa h allocator scope world file launch post
+</code></pre>
+<p>which says that <code>file</code> can start, and “however Linux loads <code>file</code> on the <code>Host</code> <code>h</code>, and whatever the allocator and the world may do, the processes stay within the model, every fair run ends, and the state of the world, the trace and the status… satisfy <code>post</code>.”<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup> Its parts, <code>Defined</code>, <code>Partial</code> and <code>Total</code>, are Chapter 1’s distinctions applied to an ELF file.</p>
+<p><code>x86-demo</code> is the smallest complete use: a Lean compiler for postfix integer expressions whose theorem, <code>CompilerCorrect</code>, says the emitted binary, “as a process under the model of Linux whose writes succeed, prints the result of the expression evaluation.”<sup class="footnote-reference" id="fr-n34-1"><a href="#footnote-n34">34</a></sup> Its README adds a remark worthy of Chapter 15: “Expressions have no inputs, so the theorem would also hold of a compiler that works out the value itself.”<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup></p>
+<h2 id="126-written-twice-the-lean-and-antt-versions"><a class="header" href="#126-written-twice-the-lean-and-antt-versions">12.6 Written twice: the Lean and AnTT versions</a></h2>
+<p>Both <code>x86</code> and <code>x86-user</code> exist in two proof assistants. The model’s README: “It is written twice: in Lean (<code>lean/</code>, the source of truth) and in AnTT (<code>antt/</code>, the same files and names except as <code>antt/README.md</code> lists).”<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup> At the pinned commit, <code>x86/lean</code> has about 61,000 lines and <code>x86/antt</code> about 107,000; for <code>x86-user</code>, about 18,000 and 30,000.<sup class="footnote-reference" id="fr-n37-1"><a href="#footnote-n37">37</a></sup> (The AnTT side has to define the parts of Lean’s core library the model uses, and my guess is that its more explicit proofs account for much of the rest.)</p>
+<h3 id="why-two"><a class="header" href="#why-two">Why two?</a></h3>
+<ul>
+<li><strong>Lean is executable.</strong> The runner and the boot mode are compiled Lean programs that call the model’s own definitions, and their loops carry proofs that each state is reachable (§12.7), so running Linux on the model exercises <em>the specification</em>. (Boot mode’s default engine caches decoded instructions and translations; the model’s step-by-step interpreter runs only with <code>--interpreter</code>. Process runs use <code>x86-user</code>, whose step relation is its own.) All the empirical evidence in §12.7–12.8 is evidence about the Lean text.</li>
+<li><strong>AnTT is what Rattle uses.</strong> Rattle’s proofs live in AnTT (Chapter 13), and its backend theorem mentions the model’s definitions. Rattle’s build rule for the model “takes files from the model of x86, and only those that a lock has the sums of”:<sup class="footnote-reference" id="fr-n38-1"><a href="#footnote-n38">38</a></sup> the build checks the model’s AnTT files against SHA-256 sums in <code>model.lock</code>, so the model a verdict depends on is pinned byte for byte.</li>
+</ul>
+<h3 id="how-theyre-related"><a class="header" href="#how-theyre-related">How they’re related</a></h3>
+<p>The relationship is a disciplined manual translation. The AnTT side’s README gives the correspondence: Lean’s <code>∃</code> becomes a pair, <code>∨</code> a sum, and nothing is truncated, so “a step is data.” Many files “follow it mechanically.” Then the sentence that matters most:<sup class="footnote-reference" id="fr-n39-1"><a href="#footnote-n39">39</a></sup></p>
+<blockquote>
+<p>No check here shows that a definition means the same as its Lean twin, and the runner uses the Lean.</p>
+</blockquote>
+<p>The logics differ too: in AnTT, <code>Fair</code> is “harder to establish for a given run than in Lean, since it must name each time and choose each side,” though the claims about real systems “are read classically, as in Lean.”<sup class="footnote-reference" id="fr-n40-1"><a href="#footnote-n40">40</a></sup> So the trust chain has a link that is easy to miss. The tested object is the Lean model; the object Rattle’s theorem mentions is the AnTT model; the two are assumed equal. Rattle’s backend says it directly: “We trust the model of x86-64 and Linux, whose Lean version is tested and assumed to match the antt version that we use.”<sup class="footnote-reference" id="fr-n41-1"><a href="#footnote-n41">41</a></sup> Rattle’s threat model repeats it: “We test its Lean version and assume that the AnTT version is equivalent.”<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup></p>
+<p>What does the duplication buy? Every theorem in §12.4’s table is “proved in Lean and in AnTT,” so a mistranslation that broke a proof would be caught; one that leaves every theorem true would not. My interpretation: the theorems act as a regression suite for the translation, much stronger than nothing and much weaker than a proved translation, which nothing in the repository attempts.</p>
+<h2 id="127-running-the-real-thing"><a class="header" href="#127-running-the-real-thing">12.7 Running the real thing</a></h2>
+<h3 id="the-runner"><a class="header" href="#the-runner">The runner</a></h3>
+<p><code>x86-run</code> “runs a Linux executable or script (the guest) as a process of <code>../x86-user</code>, with this machine as the outside world.”<sup class="footnote-reference" id="fr-n43-1"><a href="#footnote-n43">43</a></sup> The obvious question is how anyone knows the runner actually runs the model. The README’s “What is proved” section answers it:<sup class="footnote-reference" id="fr-n44-1"><a href="#footnote-n44">44</a></sup></p>
+<blockquote>
+<p>Every state that the runner holds is reached by <code>Step</code>s of the model: the loop in <code>Run/Main</code> holds a value of type <code>Reached</code>.</p>
+</blockquote>
+<p>In my terms, a <em>certified simulator</em>: the loop carries evidence that its state is reachable in the model, so a runner bug that took a disallowed step wouldn’t type-check. The limits are listed: “<code>Reached</code> does not say what the host is asked or what it answers, so output and status are not proved.” Trusted are parts of the runner’s own Lean code (<code>Run/Main</code>, which passes each request and reply on, and modules under <code>Run/Engine</code> and <code>Run/Host</code> that its README lists), the C shim that forwards file and socket calls to the host kernel, and Lean’s compiler and runtime. Each child process runs in a copy of the runner, and “no theorem relates these runs to one in which the children stay in the model.”<sup class="footnote-reference" id="fr-n45-1"><a href="#footnote-n45">45</a></sup> It runs “about a quarter of a million instructions a second on a Sapphire Rapids server,”<sup class="footnote-reference" id="fr-n46-1"><a href="#footnote-n46">46</a></sup> which by my estimate is four orders of magnitude slower than the chip and still fast enough for real programs.</p>
+<h3 id="booting-linux-from-reset"><a class="header" href="#booting-linux-from-reset">Booting Linux from reset</a></h3>
+<p><code>x86-run --boot KERNEL</code> runs “the whole machine of <code>../../x86</code>, from reset” on a virtual board: processors that are “a subset of Sapphire Rapids with VMX or of Zen 4 with SVM,” firmware of “23 instructions at the reset address,” and three classic devices (an 8259 interrupt controller, an 8254 timer, a 16550 serial port). Because the model has no device memory, “the board has no I/O APIC, and the firmware turns on x2APIC mode, whose registers are MSRs.”<sup class="footnote-reference" id="fr-n47-1"><a href="#footnote-n47">47</a></sup> Again the loop holds a <code>Reached</code> value, from <code>Machine.reset</code>.</p>
+<h3 id="the-examples"><a class="header" href="#the-examples">The examples</a></h3>
+<p>The examples’ README lists what runs:<sup class="footnote-reference" id="fr-n48-1"><a href="#footnote-n48">48</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Example</th><th>What runs</th><th>Steps</th><th>Minutes</th></tr>
+</thead>
+<tbody>
+<tr><td><code>linux</code></td><td>Linux 7.0 boots from reset on four processors, to a shell</td><td>52 million</td><td>9</td></tr>
+<tr><td><code>kvm</code></td><td>The same kernel, on one processor, boots a second Linux in a virtual machine</td><td>48 million</td><td>15</td></tr>
+<tr><td><code>doom</code></td><td>Doom draws 70 frames</td><td>250 million</td><td>15</td></tr>
+<tr><td><code>gcc</code></td><td>GCC builds a ray tracer, which then runs</td><td>230 million</td><td>14</td></tr>
+<tr><td><code>java</code></td><td>OpenJDK, with its JIT compilers and collector</td><td>150 million</td><td>11</td></tr>
+<tr><td><code>lean</code></td><td>Lean checks a proof about the model</td><td>720 million</td><td>50</td></tr>
+<tr><td><code>nginx</code></td><td>A web server answers over TLS 1.3</td><td>43 million</td><td>3</td></tr>
+<tr><td><code>python</code></td><td>CPython with threads, SQLite and NumPy</td><td>340 million</td><td>17</td></tr>
+</tbody>
+</table>
+</div>
+<p>(The top-level README gives 5 minutes for <code>linux</code>.)<sup class="footnote-reference" id="fr-n49-1"><a href="#footnote-n49">49</a></sup> Apart from Lean and the kernel, the programs “are unmodified files of Ubuntu 26.04,” and each run compares its output with a native run’s; Doom hashes its 70 frames.<sup class="footnote-reference" id="fr-n50-1"><a href="#footnote-n50">50</a></sup> This is the Sail tradition: unmodified, complicated software is the most persuasive informal evidence. Booting exercises paging, interrupts and privilege transitions; a JIT exercises code generation at run time; NumPy exercises vector arithmetic. And in the <code>lean</code> example, Lean on the model checks a proof about the model.</p>
+<h3 id="what-the-examples-dont-show"><a class="header" href="#what-the-examples-dont-show">What the examples don’t show</a></h3>
+<p>Here the documentation does something I’ve rarely seen: it reports the weakness of its own best evidence:<sup class="footnote-reference" id="fr-n51-1"><a href="#footnote-n51">51</a></sup></p>
+<blockquote>
+<p>The examples are weak tests of the model’s rules. Each README says what a run uses, but the expected output depends on only part of it. We ran every example but <code>lean</code> on copies of the model with rules broken on purpose, and many runs still passed. None noticed when arithmetic never set the parity flag.</p>
+</blockquote>
+<p>That is <em>mutation testing</em> of a specification: break the model on purpose and see whether the tests notice. Many runs didn’t, because the compared output depends on only a small part of what the model says. The README also notes:<sup class="footnote-reference" id="fr-n52-1"><a href="#footnote-n52">52</a></sup></p>
+<ul>
+<li>“A run shows that the model can run the program, not that the program is correct or <code>Defined</code>, or that every run ends well.”</li>
+<li>“No example exercises memory order: processes store straight to memory, and booted processors take turns and empty their buffers before the next one runs.”</li>
+<li>“The programs that run as processes never fork or call <code>execve</code>, and none of their writes fails.”</li>
+</ul>
+<p>In my reading, whole-system runs are good at finding where the model is too <em>narrow</em> (it gets stuck, or disagrees on something a program depends on) and poor at finding where it is wrong in ways programs rarely notice. That needs per-instruction testing, described next.</p>
+<h2 id="128-what-tested-not-proved-means"><a class="header" href="#128-what-tested-not-proved-means">12.8 What “tested, not proved” means</a></h2>
+<p>The model’s README: “The claim, which is tested and not proved, is that whatever a real system does, some run of <code>x86 cfg</code> does too, up to the first stuck state or failed assumption.”<sup class="footnote-reference" id="fr-n53-1"><a href="#footnote-n53">53</a></sup></p>
+<h3 id="the-shape-of-the-claim"><a class="header" href="#the-shape-of-the-claim">The shape of the claim</a></h3>
+<p>It’s a simulation in one direction: every real run is matched by some model run, not the reverse. Three of the limits that the model’s <code>CLAIM.md</code> lists first shape how Rattle’s theorem should be read.<sup class="footnote-reference" id="fr-n54-1"><a href="#footnote-n54">54</a></sup></p>
+<p><strong>“One-sided.”</strong> “The model also allows runs that no chip has, so a program that refines another in the model need not match it on a chip.” For Rattle the direction is right: <code>IsCompiledFrom</code> says every model run of the executable corresponds to a run of the MIR, the claim says every real run is a model run, and composing them covers every real run. The one-sidedness bites only if you argue the other way, such as “these behave alike on a chip because they behave alike in the model,” or try to show that a behavior <em>can</em> happen on a chip.</p>
+<p><strong>“Silent on side channels.”</strong> “It says nothing of timing, caches, power or speculation, and a processor’s requests do not bound what a chip touches. A value that the model leaves free may depend on secrets.” Spectre-class behavior is outside the model, and Rattle’s threat model lists among what Rattle doesn’t claim: “Anything about side channels, such as timing.”<sup class="footnote-reference" id="fr-n55-1"><a href="#footnote-n55">55</a></sup></p>
+<p><strong>“Not free of errors.”</strong> “Like any model of this size it has bugs and lacks cases, and the claim is false where one shows.”</p>
+<h3 id="how-its-tested"><a class="header" href="#how-its-tested">How it’s tested</a></h3>
+<p>The repository describes several kinds of evidence, and it helps to keep them apart:</p>
+<ol>
+<li><strong>Per-instruction testing on chips.</strong> These are the tests behind <code>measured</code>. “They ran on one to three parts of each family, in KVM guests and, for nine families, on bare metal.” Server parts only: “Haswell, Broadwell, small cores and client parts” are listed as “never tested.” <code>CLAIM.md</code> also says those tests “are not part of this repository, whose checks miss most wrong results of instructions.”<sup class="footnote-reference" id="fr-n56-1"><a href="#footnote-n56">56</a></sup></li>
+<li><strong>Kernel trace comparison.</strong> For <code>x86-user</code>: “We tested loading, single calls, mapped files, threads and processes against builds of 6.18.63 and 6.18.66, often on an emulated processor. A round compares at least 50,000 calls and 90 to 350 cases of each other kind.” This is the Netsem/SibylFS method from §12.5, applied to Linux. It skips “what is not <code>Defined</code> or too large to search, which is about half of the programs with threads.”<sup class="footnote-reference" id="fr-n57-1"><a href="#footnote-n57">57</a></sup></li>
+<li><strong>Running real software</strong> (§12.7).</li>
+<li><strong>Adversarial review.</strong> The model’s top-level README: “This formal model of x86 has been subjected to heavy red-teaming by Claude, as well as large amounts of fuzz testing on real hardware.”<sup class="footnote-reference" id="fr-n58-1"><a href="#footnote-n58">58</a></sup> Rattle’s threat model notes that its own AI-driven audit “didn’t cover AnTT or the machine model.”<sup class="footnote-reference" id="fr-n59-1"><a href="#footnote-n59">59</a></sup></li>
+</ol>
+<p>None of this is proof, and the documents never say it is. My interpretation: “tested, not proved” marks the boundary between <em>mathematics</em> and <em>empirical science</em> inside one guarantee. Everything above the model is deductive: if the model is right, the program is right. The model’s fidelity is inductive, like a physical law: supported by many observations, refutable by one, never finally established. The honest thing is to report how it was tested and where it’s known to fail, and Rattle’s docs do, down to counts of runs.</p>
+<h3 id="where-its-known-to-fail"><a class="header" href="#where-its-known-to-fail">Where it’s known to fail</a></h3>
+<p>Known exceptions include:</p>
+<ul>
+<li><strong>Errata.</strong> The model’s errata list gives published chip bugs “that the model leaves out,” such as HSE105 on Haswell and Broadwell, where “IRET from a nested task does not serialize.”<sup class="footnote-reference" id="fr-n60-1"><a href="#footnote-n60">60</a></sup> Assumption A45 in <code>CLAIM.md</code> covers these. A proof about a kernel “does not cover chips that lack the fix.”</li>
+<li><strong>Narrowings.</strong> Some behaviors that software needs aren’t guaranteed by any valid profile. <code>CLAIM.md</code> names four “narrowings,” for example <code>withCurrentCode</code>, which the JVM and Linux need in order to publish newly written code, and which “fails on” chips of both vendors.<sup class="footnote-reference" id="fr-n61-1"><a href="#footnote-n61">61</a></sup></li>
+<li><strong>Stock Linux.</strong> “No valid profile lets stock Linux be proved correct.” Linux depends on behavior beyond what the model promises, and on a real chip’s configuration it “gets stuck while it boots, at device memory, disabling caches, loading microcode or a hypervisor’s MSRs.”<sup class="footnote-reference" id="fr-n62-1"><a href="#footnote-n62">62</a></sup> That’s why the boot example uses a simplified board.</li>
+<li><strong>Rare runs.</strong> “False in rare runs. A thing that an assumption lets pass unseen may be matched only in another order, state or outcome than the real one, so that later no run matches…. We saw this in the model only.”<sup class="footnote-reference" id="fr-n63-1"><a href="#footnote-n63">63</a></sup> The <code>x86-user</code> claim lists similar cases for Linux, such as a <code>munlockall</code> that fails silently for lack of memory and leaves a wait that “sleeps for good.”</li>
+<li><strong>No release is claimed.</strong> From the <code>x86-user</code> claim: “<code>Linux.kernel .any</code> models what Linux 6.18 intends. No release is claimed to match, and ordinary programs can hit defects of Linux and chips.”</li>
+</ul>
+<p>The model describes Linux’s <em>intended</em> behavior, read “from the stable releases 6.18.63 to 6.18.66,” and a bug in a release is “a failure to match.”<sup class="footnote-reference" id="fr-n64-1"><a href="#footnote-n64">64</a></sup> A Rattle proof assumes a bug-free Linux, as seL4’s assumes bug-free hardware.</p>
+<h2 id="129-the-fine-print-assumptions-about-the-environment"><a class="header" href="#129-the-fine-print-assumptions-about-the-environment">12.9 The fine print: assumptions about the environment</a></h2>
+<p>Even a perfect model describes a process only under conditions. The backend README lists the main ones, Rattle’s threat model restates them under “The machine,” and the detailed threat model and the backend’s <code>DETAILS.md</code> give full versions.<sup class="footnote-reference" id="fr-n65-1"><a href="#footnote-n65">65</a></sup> The right-hand column is my summary of why each is needed.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Assumption</th><th>Why the theorem needs it</th></tr>
+</thead>
+<tbody>
+<tr><td>The processor is x86-64-v3 (with AVX-512 only if the build asks), and the kernel behaves as Linux 6.18 intends, “and neither one has bugs”</td><td>The whole model is about these. Other releases “differ, as in loading, signals and how threads end”<sup class="footnote-reference" id="fr-n66-1"><a href="#footnote-n66">66</a></sup></td></tr>
+<tr><td>The program doesn’t open its own memory through <code>/proc/self/mem</code></td><td>That file is a door around the type system. <code>DETAILS.md</code>: “without it even memory safety is lost: with <code>lseek</code> or <code>pwrite64</code>, a write to that file reaches any address”<sup class="footnote-reference" id="fr-n67-1"><a href="#footnote-n67">67</a></sup></td></tr>
+<tr><td>It doesn’t open special files, or change anything in <code>/proc</code> or <code>/sys</code></td><td>Device files and kernel control files can have arbitrary effects on the process the model doesn’t describe</td></tr>
+<tr><td>No debugger is attached, nothing else modifies the program’s memory, registers or executable, and no uprobe is set</td><td>The model has no way to describe changes from outside the process. Of uprobes, <code>DETAILS.md</code> says “the model then says nothing”<sup class="footnote-reference" id="fr-n68-1"><a href="#footnote-n68">68</a></sup></td></tr>
+<tr><td>Descriptors 0, 1 and 2 are open at startup</td><td>Otherwise “a file that the program opens can take one of those numbers, and a print can land in it”<sup class="footnote-reference" id="fr-n69-1"><a href="#footnote-n69">69</a></sup></td></tr>
+<tr><td>No seccomp filter blocks a call the program can reach, including the runtime’s own</td><td>MIR’s semantics doesn’t include an arbitrary call failing with a seccomp kill or error. <code>DETAILS.md</code> defines exactly which calls (<code>NeedsCall</code>) a filter must pass, and a filter “may ban all others”<sup class="footnote-reference" id="fr-n70-1"><a href="#footnote-n70">70</a></sup></td></tr>
+<tr><td>Only <code>SIGPIPE</code>, subscribed signals, and ordinary fatal ones such as <code>SIGTERM</code> and <code>SIGKILL</code> arrive</td><td>MIR has no signals. A fatal one is the world killing the process, and <code>ensures</code> says nothing of a killed process. Safety holds until death for signals like <code>SIGKILL</code> and <code>SIGTERM</code>, but “only until the signal is sent” for some others, such as <code>SIGQUIT</code> in a program with threads. Other signals would run code at points MIR doesn’t describe</td></tr>
+<tr><td>The vDSO’s <code>clock_gettime</code> “acts like the system call and uses at most 4,088 bytes of stack”</td><td>Reading a clock runs <em>Linux’s</em> code inside the process, on the program’s own stack, outside the proof. Its stack use has to fit in the room the compiler leaves</td></tr>
+<tr><td>A call restarted after a freeze finds its inputs unchanged, apart from a time limit</td><td>Stated as unproven: “We haven’t proven this”</td></tr>
+<tr><td>The program meets the model’s condition on newly mapped memory (L20 in the claim)</td><td>Proved in parts, but “the argument from our proofs to the model’s exact condition isn’t machine-checked”</td></tr>
+<tr><td>No thread is starved</td><td>Needed for termination and deadlock-freedom. Real-time and deadline policies “can starve a thread,” and then only safety holds</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>First, the program can break several of these assumptions itself, and no proof notices.</strong> Rattle’s threat model says “Nothing checks these assumptions at run time, and a program can break some of them itself.”<sup class="footnote-reference" id="fr-n71-1"><a href="#footnote-n71">71</a></sup> <code>/proc/self/mem</code> is the clearest example: “No proof checks this, and any path could be a symlink to such a file.”<sup class="footnote-reference" id="fr-n72-1"><a href="#footnote-n72">72</a></sup> A verified program that opens a user-supplied path could be handed a symlink to its own memory. In my reading this is the most practically important line here for anyone deploying Rattle code: “memory safe” is conditional on an environment the program can be tricked into violating. Sandboxing that hides <code>/proc</code> is the natural mitigation, though the docs don’t prescribe one.</p>
+<p><strong>Second, this is the short list.</strong> The model’s <code>CLAIM.md</code> has rows A1–A49 about chips, and the user-level claim has L1–L21 (chip, hypervisor, kernel, launch, resources, program, platform) and U1–U13 (the world). The short list is what a deployer arranges; the long ones are what the model’s authors assumed of Intel, AMD and Linux.</p>
+<p><strong>Third, compare seL4.</strong> seL4’s theorem is about a kernel that owns the machine. Rattle’s is about a <em>process</em> inside a far less controlled environment: other processes, the file system, a kernel with hundreds of system calls. In my reading, the longer list is the price of a theorem about ordinary programs on an ordinary operating system, not a sign of weaker engineering.</p>
+<h3 id="back-to-running-out-of-memory"><a class="header" href="#back-to-running-out-of-memory">Back to running out of memory</a></h3>
+<p>Chapter 1 (§1.5 and §1.8) gives the full answer to the book’s opening question; here is how it lines up with the layers of this chapter.</p>
+<ul>
+<li><strong>Stack and tables (MIR’s nondeterministic aborts).</strong> Only the operations that <code>runs_out</code> lists in MIR’s machine semantics can run out of room: reserving a frame or a scope, reserving tables, allocating a stack, and finding a thread local.<sup class="footnote-reference" id="fr-n73-1"><a href="#footnote-n73">73</a></sup> At each the machine may stop with a stack or table overflow, and no contract, not even a limit on <code>main</code>, can rule that out. The executable’s matching check is its own stack and table guard, and a full table cache may be counted as a stack overflow on any entry or before <code>main</code>.</li>
+<li><strong>Heap (an explicit abort).</strong> <code>heap_overflow</code> is not chosen by the machine. It is an <code>abort</code> that library code executes, through <code>alloc</code>’s <code>out_of_memory</code> and an intrinsic, when Linux refuses memory (the allocator in the model allows that refusal) or when the allocator gives up by its own choice: “MIR itself may abort for lack of heap though Linux has refused nothing.”<sup class="footnote-reference" id="fr-n74-1"><a href="#footnote-n74">74</a></sup> Unlike the stack aborts, a limit on <code>main</code> <em>can</em> ban it.</li>
+<li><strong>Kills (outside the theorem’s runs).</strong> When Linux can’t bring in a page it touches (L18), the process is “killed from outside,” like a <code>SIGKILL</code> from the OOM killer.<sup class="footnote-reference" id="fr-n75-1"><a href="#footnote-n75">75</a></sup> Safety holds up to the kill, and <code>ensures</code> says nothing of a killed process.</li>
+</ul>
+<p>At no layer does the theorem promise that the program finishes its work. At every layer it promises that whatever the program <em>did</em> was allowed.</p>
+<h2 id="1210-summary"><a class="header" href="#1210-summary">12.10 Summary</a></h2>
+<ul>
+<li>From ISP and the CLI stack through Fox’s ARM models, ACL2’s <code>x86isa</code>, Arm’s ASL and Sail, ISA models have become <em>executable</em> and <em>validated against hardware</em>. CompCert stops at an abstract assembly, CakeML at bytes; Rattle goes to an ELF process under a model of Linux.</li>
+<li>Stratified synthesis (Heule et al., PLDI 2016) and the K semantics (Dasgupta et al., PLDI 2019) made ISA modeling partly empirical. Rattle’s model has two levels of evidence, <code>manual</code> and <code>measured</code>, and says how many cases settle a measured result.</li>
+<li>Rattle’s machine model gives each instruction a tree of requests (an interaction tree), with explicit nondeterminism for undefined results and per-chip choices. Its theorems relate it to Ex86 and x86-TSO, prove the interpreter exact, and prove the encoder against the decoder. They don’t say what any particular instruction does.</li>
+<li><code>x86-user</code> models a Linux 6.18 process: a kernel specification, a world as an I/O automaton, and an allocator parameter that makes Linux’s refusals of memory an explicit environmental choice (stack, table and heap aborts and kills are separate; see Chapter 1). It is “an interface,” in the tradition of Netsem and SibylFS, not a verified kernel.</li>
+<li>The model exists in Lean (executable, tested, the source of truth) and AnTT (what Rattle’s proofs use, pinned by SHA-256). Both prove the same theorems. “No check here shows that a definition means the same as its Lean twin.”</li>
+<li>Linux 7.0 boots on the model, and Doom, GCC, OpenJDK, CPython, nginx and Lean run on it, with the runner carrying a proof that every state is reachable. The docs report that these are weak tests: deliberately broken models still passed, and none exercises memory order.</li>
+<li>“Tested, not proved” means the model’s fidelity is an empirical claim: one-sided, silent on side channels, with known errata and rare false runs. Rattle’s theorem is deductive above that claim.</li>
+<li>The environment assumptions (no <code>/proc/self/mem</code>, no unexpected signals, no seccomp filter blocking needed calls, a well-behaved vDSO) aren’t checked at run time, and a program can break some of them itself.</li>
+</ul>
+<h2 id="1211-exercises"><a class="header" href="#1211-exercises">12.11 Exercises</a></h2>
+<p><strong>1. Which direction?</strong> The model’s claim is one-sided: every real run is matched by some model run. A colleague argues: “Programs P and Q behave alike in the model, so they behave alike on my chip.” Explain what is wrong with this argument. Then explain why composing <code>IsCompiledFrom</code> with the same claim still covers every real run of a Rattle executable.</p>
+<p><strong>2. What the theorems can’t catch.</strong> Read <code>x86-model/x86/docs/THEOREMS.md</code>. Pick two theorems from §12.4’s table. For each, describe a concrete bug in the model that the theorem would still allow, and say what kind of evidence (chip tests, kernel traces, real software) would be most likely to expose it.</p>
+<p><em>Hint:</em> start with the encoder and decoder, which share their tables.</p>
+<p><strong>3. Catch the parity mutant.</strong> The examples’ README reports that no example noticed when arithmetic never set the parity flag. Design a short test program whose output depends on the parity flag, so that this broken model would fail it. Explain why ordinary compiled programs, like those in <code>x86-model/x86-examples</code>, so rarely depend on the flag.</p>
+<p><em>Hint:</em> look for x86 instructions that read the flag, such as conditional jumps, <code>SETcc</code> and <code>CMOVcc</code> on parity, and floating-point comparisons that report “unordered” through it.</p>
+<p><strong>4. Break an assumption from outside the proof.</strong> A verified Rattle program takes a file path from its user and appends a line to that file. Using §12.9’s table, describe how a user could make this program lose memory safety without any proof failing. Propose a deployment change that rules the attack out, and explain why no Rattle contract on the program could.</p>
+<p><strong>5. A theorem that’s too easy to meet.</strong> Read <code>x86-model/x86-demo/README.md</code>. Its theorem “would also hold of a compiler that works out the value itself.” Propose a change to the source language or to the theorem’s statement that would make such a compiler fail the theorem, and say what new assumption about the world your change would need.</p>
+<h2 id="further-reading-for-chapter-12"><a class="header" href="#further-reading-for-chapter-12">Further reading for Chapter 12</a></h2>
+<p><strong>History and ISA models</strong></p>
+<ul>
+<li>C. G. Bell and A. Newell, <em>Computer Structures: Readings and Examples</em>, McGraw-Hill, 1971. (ISP notation.)</li>
+<li>W. R. Bevier, W. A. Hunt Jr., J S. Moore and W. D. Young, “An Approach to Systems Verification,” <em>Journal of Automated Reasoning</em> 5(4), 1989. (The CLI stack.)</li>
+<li>A. Fox and M. O. Myreen, “A Trustworthy Monadic Formalization of the ARMv7 Instruction Set Architecture,” ITP 2010.</li>
+<li>S. Goel, W. A. Hunt Jr., M. Kaufmann and S. Ghosh, “Simulation and Formal Verification of x86 Machine-Code Programs that Make System Calls,” FMCAD 2014.</li>
+<li>S. Goel, W. A. Hunt Jr. and M. Kaufmann, “Engineering a Formal, Executable x86 ISA Simulator for Software Verification,” in <em>Provably Correct Systems</em>, Springer, 2017.</li>
+<li>A. Reid, “Trustworthy Specifications of ARM v8-A and v8-M System Level Architecture,” FMCAD 2016; A. Reid, “Who Guards the Guards? Formal Validation of the ARM v8-M Architecture Specification,” OOPSLA 2017.</li>
+<li>A. Armstrong et al., “ISA Semantics for ARMv8-A, RISC-V, and CHERI-MIPS,” POPL 2019. (Sail.)</li>
+<li>X. Leroy, “Formal Verification of a Realistic Compiler,” <em>CACM</em> 52(7), 2009.</li>
+<li>A. Fox, M. O. Myreen, Y. K. Tan and R. Kumar, “Verified Compilation of CakeML to Multiple Machine-Code Targets,” CPP 2017.</li>
+</ul>
+<p><strong>Learning semantics from chips</strong></p>
+<ul>
+<li>S. Heule, E. Schkufza, R. Sharma and A. Aiken, “Stratified Synthesis: Automatically Learning the x86-64 Instruction Set,” PLDI 2016.</li>
+<li>S. Dasgupta, D. Park, T. Kasampalis, V. S. Adve and G. Roşu, “A Complete Formal Semantics of x86-64 User-Level Instruction Set Architecture,” PLDI 2019.</li>
+<li>libLISA (Craaijo et al., OOPSLA 2024), as cited in <code>x86/README.md</code>.</li>
+</ul>
+<p><strong>Memory models</strong> (see also Chapter 4)</p>
+<ul>
+<li>P. Sewell, S. Sarkar, S. Owens, F. Zappa Nardelli and M. O. Myreen, “x86-TSO: A Rigorous and Usable Programmer’s Model for x86 Multiprocessors,” <em>CACM</em> 53(7), 2010.</li>
+<li>A. Raad et al., “Extending Intel-x86 Consistency and Persistency,” POPL 2022. (Ex86.)</li>
+<li>L. Xia et al., “Interaction Trees,” POPL 2020.</li>
+</ul>
+<p><strong>Operating systems and their interfaces</strong></p>
+<ul>
+<li>G. Klein et al., “seL4: Formal Verification of an OS Kernel,” SOSP 2009; T. Sewell, M. O. Myreen and G. Klein, “Translation Validation for a Verified OS Kernel,” PLDI 2013.</li>
+<li>R. Gu et al., “Deep Specifications and Certified Abstraction Layers,” POPL 2015; R. Gu et al., “CertiKOS: An Extensible Architecture for Building Certified Concurrent OS Kernels,” OSDI 2016.</li>
+<li>S. Bishop, M. Fairbairn, M. Norrish, P. Sewell, M. Smith and K. Wansbrough, “Rigorous Specification and Conformance Testing Techniques for Network Protocols, as applied to TCP, UDP, and Sockets,” SIGCOMM 2005.</li>
+<li>T. Ridge et al., “SibylFS: Formal Specification and Oracle-Based Testing for POSIX and Real-World File Systems,” SOSP 2015.</li>
+</ul>
+<p><strong>Rattle sources used in this chapter</strong> (paths relative to <a href="https://github.com/anthropics/rattle">Rattle’s repository</a>)</p>
+<ul>
+<li><code>x86-model/README.md</code></li>
+<li><code>x86-model/x86/README.md</code>, <code>x86-model/x86/antt/README.md</code>, <code>x86-model/x86/docs/CLAIM.md</code>, <code>THEOREMS.md</code>, <code>COVERAGE.md</code>, <code>MEMORY.md</code>, <code>ERRATA.md</code></li>
+<li><code>x86-model/x86/lean/X86/Machine/Prog.lean</code>, <code>Machine/Request.lean</code></li>
+<li><code>x86-model/x86-user/README.md</code>, <code>x86-model/x86-user/antt/README.md</code>, <code>x86-model/x86-user/docs/CLAIM.md</code>, <code>COVERAGE.md</code></li>
+<li><code>x86-model/x86-run/README.md</code>, <code>x86-model/x86-run/docs/BOOT.md</code>, <code>docs/DETAILS.md</code></li>
+<li><code>x86-model/x86-examples/README.md</code>, <code>x86-model/x86-examples/doom/README.md</code></li>
+<li><code>x86-model/x86-demo/README.md</code></li>
+<li><code>x86-model/lean-toolchain</code></li>
+<li><code>rattle/compiler/backend/refinement/README.md</code>, <code>DETAILS.md</code>, <code>x86/README.md</code>, <code>model/README.md</code></li>
+<li><code>rattle/logic/README.md</code>, <code>rattle/logic/semantics/machine/src/Machine.antt</code> (<code>runs_out</code>), <code>rattle/logic/linux/table/model.bzl</code>, <code>model.lock</code></li>
+<li><code>rattle/compiler/backend/refinement/linux/specs/Subset.antt</code> (<code>KeepsToSubset</code>)</li>
+<li><code>rattle/docs/THREAT_MODEL.md</code> (“The machine”), <code>rattle/docs/THREAT_MODEL_DETAILS.md</code> (“The machine”)</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<p>Paths are relative to Rattle’s repository at commit <code>3237c1496</code>.</p>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-n1">
+<p><code>rattle/compiler/backend/refinement/README.md:3</code>. <a href="#fr-n1-1">↩</a></p>
+</li>
+<li id="footnote-n2">
+<p><code>x86-model/README.md:3</code>. <a href="#fr-n2-1">↩</a></p>
+</li>
+<li id="footnote-n3">
+<p>Cited in <code>x86-model/x86/README.md:150</code> (Related work). The exact list of L3 architectures is left out here. <a href="#fr-n3-1">↩</a></p>
+</li>
+<li id="footnote-n4">
+<p><code>x86-model/x86/README.md:146</code>. <a href="#fr-n4-1">↩</a></p>
+</li>
+<li id="footnote-n5">
+<p><code>x86-model/x86/README.md:150</code>. <a href="#fr-n5-1">↩</a></p>
+</li>
+<li id="footnote-n6">
+<p>That seL4’s binary-level proof used Fox’s ARM model, and that “co-simulation against hardware” fairly summarizes how all of CakeML’s L3 targets were validated, are from the author’s background knowledge, not from Rattle’s repository. Some L3 models may have been validated in other ways. <a href="#fr-n6-1">↩</a></p>
+</li>
+<li id="footnote-n7">
+<p><code>x86-model/x86/README.md:147</code>, for both the Strata and the K figures. <a href="#fr-n7-1">↩</a></p>
+</li>
+<li id="footnote-n8">
+<p><code>x86-model/x86/README.md:148</code>. <a href="#fr-n8-1">↩</a></p>
+</li>
+<li id="footnote-n9">
+<p><code>x86-model/x86/README.md:72</code>. <a href="#fr-n9-1">↩</a></p>
+</li>
+<li id="footnote-n10">
+<p><code>x86-model/x86/docs/CLAIM.md:105</code>. “Each run alone” paraphrases the document’s “each taken alone in 64-bit mode.” <a href="#fr-n10-1">↩</a></p>
+</li>
+<li id="footnote-n11">
+<p><code>x86-model/x86/README.md:3</code>. <a href="#fr-n11-1">↩</a></p>
+</li>
+<li id="footnote-n12">
+<p><code>x86-model/x86/lean/X86/Machine/Request.lean</code>. <a href="#fr-n12-1">↩</a></p>
+</li>
+<li id="footnote-n13">
+<p><code>x86-model/x86/README.md:5</code>. <a href="#fr-n13-1">↩</a></p>
+</li>
+<li id="footnote-n14">
+<p><code>x86-model/x86/README.md:145</code>. <a href="#fr-n14-1">↩</a></p>
+</li>
+<li id="footnote-n15">
+<p><code>x86-model/x86/lean/X86/Machine/Memory</code>. <a href="#fr-n15-1">↩</a></p>
+</li>
+<li id="footnote-n16">
+<p><code>x86-model/x86/README.md:125–128</code>. <a href="#fr-n16-1">↩</a></p>
+</li>
+<li id="footnote-n17">
+<p><code>x86-model/x86/README.md:38</code>. <a href="#fr-n17-1">↩</a></p>
+</li>
+<li id="footnote-n18">
+<p><code>x86-model/x86/docs/CLAIM.md:95–97</code>. <a href="#fr-n18-1">↩</a></p>
+</li>
+<li id="footnote-n19">
+<p><code>x86-model/x86/docs/CLAIM.md:113–114</code>. <a href="#fr-n19-1">↩</a></p>
+</li>
+<li id="footnote-n20">
+<p><code>x86-model/x86/README.md:31</code>. <a href="#fr-n20-1">↩</a></p>
+</li>
+<li id="footnote-n21">
+<p><code>x86-model/x86/docs/THEOREMS.md:5, 9, 23</code>. <a href="#fr-n21-1">↩</a></p>
+</li>
+<li id="footnote-n22">
+<p><code>x86-model/x86/README.md:149</code>. <a href="#fr-n22-1">↩</a></p>
+</li>
+<li id="footnote-n23">
+<p><code>rattle/compiler/backend/refinement/DETAILS.md:38</code>. <a href="#fr-n23-1">↩</a></p>
+</li>
+<li id="footnote-n24">
+<p><code>rattle/compiler/backend/refinement/x86/README.md:3</code>. <a href="#fr-n24-1">↩</a></p>
+</li>
+<li id="footnote-n25">
+<p><code>rattle/compiler/backend/refinement/linux/specs/Subset.antt</code>. <a href="#fr-n25-1">↩</a></p>
+</li>
+<li id="footnote-n26">
+<p><code>x86-model/x86-user/README.md:3, 5</code>. <a href="#fr-n26-1">↩</a></p>
+</li>
+<li id="footnote-n27">
+<p><code>x86-model/x86-user/README.md:11</code>. <a href="#fr-n27-1">↩</a></p>
+</li>
+<li id="footnote-n28">
+<p><code>x86-model/x86-user/README.md:5</code>. The quotation is truncated. <a href="#fr-n28-1">↩</a></p>
+</li>
+<li id="footnote-n29">
+<p><code>x86-model/x86-user/README.md:43, 47</code>. <a href="#fr-n29-1">↩</a></p>
+</li>
+<li id="footnote-n30">
+<p><code>x86-model/x86-user/README.md:49–58</code>. <a href="#fr-n30-1">↩</a></p>
+</li>
+<li id="footnote-n31">
+<p><code>x86-model/x86-user/docs/CLAIM.md</code>; on <code>limited</code> being <code>demandPaged</code>, <code>x86-model/x86-user/README.md:58</code>. <a href="#fr-n31-1">↩</a></p>
+</li>
+<li id="footnote-n32">
+<p><code>x86-model/x86-user/README.md:52</code>. <a href="#fr-n32-1">↩</a></p>
+</li>
+<li id="footnote-n33">
+<p><code>x86-model/x86-user/README.md:64</code>. <a href="#fr-n33-1">↩</a></p>
+</li>
+<li id="footnote-n34">
+<p><code>x86-model/README.md:37</code>. <a href="#fr-n34-1">↩</a></p>
+</li>
+<li id="footnote-n35">
+<p><code>x86-model/x86-demo/README.md:13</code>. <a href="#fr-n35-1">↩</a></p>
+</li>
+<li id="footnote-n36">
+<p><code>x86-model/x86/README.md:3</code>. <a href="#fr-n36-1">↩</a></p>
+</li>
+<li id="footnote-n37">
+<p>Counted with <code>wc -l</code> over the <code>*.lean</code> and <code>*.antt</code> files in each directory. The counts include comments and proofs. That the AnTT side defines parts of Lean’s core library (<code>Init</code>, <code>Std</code>) is from <code>x86-model/x86/antt/README.md</code>; the rest of the parenthesis is a guess. <a href="#fr-n37-1">↩</a></p>
+</li>
+<li id="footnote-n38">
+<p><code>rattle/logic/linux/table/model.bzl:4</code>. That the sums are SHA-256 is inferred from their length (64 hex characters) and from the threat model’s mention of SHA-256. <a href="#fr-n38-1">↩</a></p>
+</li>
+<li id="footnote-n39">
+<p><code>x86-model/x86/antt/README.md:11, 30</code>. <a href="#fr-n39-1">↩</a></p>
+</li>
+<li id="footnote-n40">
+<p><code>x86-model/x86/antt/README.md:11, 14</code>. <a href="#fr-n40-1">↩</a></p>
+</li>
+<li id="footnote-n41">
+<p><code>rattle/compiler/backend/refinement/README.md:21</code>. <a href="#fr-n41-1">↩</a></p>
+</li>
+<li id="footnote-n42">
+<p><code>rattle/docs/THREAT_MODEL.md:41</code>. <a href="#fr-n42-1">↩</a></p>
+</li>
+<li id="footnote-n43">
+<p><code>x86-model/x86-run/README.md:3</code>. <a href="#fr-n43-1">↩</a></p>
+</li>
+<li id="footnote-n44">
+<p><code>x86-model/x86-run/README.md:23</code>. <a href="#fr-n44-1">↩</a></p>
+</li>
+<li id="footnote-n45">
+<p><code>x86-model/x86-run/README.md:23–42</code>. The estimate of four orders of magnitude compares 250,000 instructions a second with roughly 10⁹ or more natively. <a href="#fr-n45-1">↩</a></p>
+</li>
+<li id="footnote-n46">
+<p><code>x86-model/x86-run/README.md:11</code>. <a href="#fr-n46-1">↩</a></p>
+</li>
+<li id="footnote-n47">
+<p><code>x86-model/x86-run/docs/BOOT.md:3, 16, 20</code>. <a href="#fr-n47-1">↩</a></p>
+</li>
+<li id="footnote-n48">
+<p><code>x86-model/x86-examples/README.md</code>. <a href="#fr-n48-1">↩</a></p>
+</li>
+<li id="footnote-n49">
+<p><code>x86-model/README.md</code>. <a href="#fr-n49-1">↩</a></p>
+</li>
+<li id="footnote-n50">
+<p><code>x86-model/x86-examples/README.md:36</code>. <a href="#fr-n50-1">↩</a></p>
+</li>
+<li id="footnote-n51">
+<p><code>x86-model/x86-examples/README.md:26</code>. Calling this mutation testing is the author’s label. <a href="#fr-n51-1">↩</a></p>
+</li>
+<li id="footnote-n52">
+<p><code>x86-model/x86-examples/README.md:25, 28, 27</code>. <a href="#fr-n52-1">↩</a></p>
+</li>
+<li id="footnote-n53">
+<p><code>x86-model/x86/README.md:18</code>. <a href="#fr-n53-1">↩</a></p>
+</li>
+<li id="footnote-n54">
+<p><code>x86-model/x86/docs/CLAIM.md:17–19</code>. <a href="#fr-n54-1">↩</a></p>
+</li>
+<li id="footnote-n55">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:260</code> (“What isn’t claimed”). <a href="#fr-n55-1">↩</a></p>
+</li>
+<li id="footnote-n56">
+<p><code>x86-model/x86/docs/CLAIM.md:16, 85, 109</code>. <a href="#fr-n56-1">↩</a></p>
+</li>
+<li id="footnote-n57">
+<p><code>x86-model/x86-user/docs/CLAIM.md:331</code>. <a href="#fr-n57-1">↩</a></p>
+</li>
+<li id="footnote-n58">
+<p><code>x86-model/README.md:57</code>. <a href="#fr-n58-1">↩</a></p>
+</li>
+<li id="footnote-n59">
+<p><code>rattle/docs/THREAT_MODEL.md:67</code>. <a href="#fr-n59-1">↩</a></p>
+</li>
+<li id="footnote-n60">
+<p><code>x86-model/x86/docs/ERRATA.md:12</code>. <a href="#fr-n60-1">↩</a></p>
+</li>
+<li id="footnote-n61">
+<p><code>x86-model/x86/docs/CLAIM.md:178</code>. <a href="#fr-n61-1">↩</a></p>
+</li>
+<li id="footnote-n62">
+<p><code>x86-model/x86/docs/CLAIM.md:189</code>. <a href="#fr-n62-1">↩</a></p>
+</li>
+<li id="footnote-n63">
+<p><code>x86-model/x86/docs/CLAIM.md:23</code>. <a href="#fr-n63-1">↩</a></p>
+</li>
+<li id="footnote-n64">
+<p><code>x86-model/x86-user/docs/CLAIM.md:327, 329</code>. <a href="#fr-n64-1">↩</a></p>
+</li>
+<li id="footnote-n65">
+<p><code>rattle/compiler/backend/refinement/README.md</code>, <code>rattle/docs/THREAT_MODEL.md:31</code> (“The machine”), <code>rattle/docs/THREAT_MODEL_DETAILS.md:236</code> (“The machine”), and <code>rattle/compiler/backend/refinement/DETAILS.md</code>. <a href="#fr-n65-1">↩</a></p>
+</li>
+<li id="footnote-n66">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:242</code>. <a href="#fr-n66-1">↩</a></p>
+</li>
+<li id="footnote-n67">
+<p><code>rattle/compiler/backend/refinement/DETAILS.md:62</code>. <a href="#fr-n67-1">↩</a></p>
+</li>
+<li id="footnote-n68">
+<p><code>rattle/compiler/backend/refinement/DETAILS.md:45</code>. <a href="#fr-n68-1">↩</a></p>
+</li>
+<li id="footnote-n69">
+<p><code>rattle/compiler/backend/refinement/DETAILS.md:63</code>. <a href="#fr-n69-1">↩</a></p>
+</li>
+<li id="footnote-n70">
+<p><code>rattle/compiler/backend/refinement/DETAILS.md:66</code>. <a href="#fr-n70-1">↩</a></p>
+</li>
+<li id="footnote-n71">
+<p><code>rattle/docs/THREAT_MODEL.md:33</code>. <a href="#fr-n71-1">↩</a></p>
+</li>
+<li id="footnote-n72">
+<p><code>rattle/compiler/backend/refinement/README.md:26</code>. <a href="#fr-n72-1">↩</a></p>
+</li>
+<li id="footnote-n73">
+<p><code>rattle/logic/semantics/machine/src/Machine.antt:58</code> (<code>runs_out</code>). <a href="#fr-n73-1">↩</a></p>
+</li>
+<li id="footnote-n74">
+<p><code>rattle/compiler/backend/refinement/DETAILS.md:9</code>. <a href="#fr-n74-1">↩</a></p>
+</li>
+<li id="footnote-n75">
+<p>L18 is in <code>x86-model/x86-user/docs/CLAIM.md:280</code>. Equating it with the OOM killer is an interpretation, supported by the detailed threat model’s description of a process “killed at any time by <code>SIGKILL</code>, as when memory runs out” (<code>rattle/docs/THREAT_MODEL_DETAILS.md:238</code>). <a href="#fr-n75-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch11.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch13.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch11.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch13.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

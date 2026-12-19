@@ -1,0 +1,806 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Threads and what each one has seen - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-4-threads-and-what-each-one-has-seen"><a class="header" href="#chapter-4-threads-and-what-each-one-has-seen">Chapter 4. Threads and what each one has seen</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>With one thread, memory is a place. With many threads it’s closer to a rumor: each thread has heard some writes and not others, and what it can do safely depends on which ones it has heard.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Tested:</strong> litmus tests over every schedule (<code>store_buffering</code>, <code>readers_disagree</code>, <code>mixing_is_weaker</code> and others): acquire/release allows the weak outcomes, and <code>SeqCst</code> rules them out.</li>
+<li><strong>Tested:</strong> that <code>SeqCst</code> accesses are sequentially consistent. No theorem says so.</li>
+<li><strong>Proved:</strong> <code>ThreadsAreCorrect</code>: compiled code that uses x86’s usual mapping stays within MIR’s machine, for fault-free sources.</li>
+<li><strong>Trusted:</strong> the x86 model’s <code>Subset</code>, on which that theorem depends, and the definition of MIR’s machine itself.</li>
+<li><strong>Argued:</strong> that the machine has no out-of-thin-air values, and that dropping <code>Relaxed</code> costs nothing at the instruction level on x86.</li>
+</ul>
+</div>
+
+<h2 id="41-two-flags-and-a-surprise"><a class="header" href="#41-two-flags-and-a-surprise">4.1 Two flags and a surprise</a></h2>
+<p>Here is the smallest program that shows why concurrent memory is hard. Two threads share two flags, <code>x</code> and <code>y</code>, both zero at the start:</p>
+<div class="snippet-tag">Excerpt: not compiled on its own</div>
+
+<pre><code class="language-rust">// Thread A                  // Thread B
+x.store(1, Release);         y.store(1, Release);
+let a = y.load(Acquire);     let b = x.load(Acquire);</code></pre>
+<p>Can both threads read zero, so that <code>a == 0</code> and <code>b == 0</code>?</p>
+<p>If you imagine the four operations taking turns in some order, the answer is no. Whichever store comes first in that order, the other thread’s load comes after it and sees a 1. Yet on every x86 processor you can buy, both loads can return zero, and so can C++, Rust and Java programs with these orderings. The pattern is called <strong>store buffering</strong> (SB), and it’s a standard entry in catalogues of <em>litmus tests</em>, the tiny programs that people use to pin down what a memory model allows.</p>
+<p>Rattle’s semantics allows the outcome too. Its test library checks this directly. A test file, <code>Litmus.antt</code>, runs every schedule of the program above and lists the outcomes, and its theorem <code>store_buffering</code> is an instance of a property whose comment reads: “Acquire and release allow the outcome, and <code>SeqCst</code> doesn’t.”<sup class="footnote-reference" id="fr-1-1"><a href="#footnote-1">1</a></sup> A second file, <code>Threads.antt</code>, runs a variant in which each thread puts a fence between its store and its load. The schedule that produced zero and zero is then refused (<code>fences_refuse_that</code>).<sup class="footnote-reference" id="fr-2-1"><a href="#footnote-2">2</a></sup></p>
+<p>This chapter explains how Rattle’s semantics arrives at those answers. It covers the history first, from Lamport’s sequential consistency through x86-TSO and C11 to the problems that followed, and then Rattle’s machine: views, races as faults, atomics that always acquire and release, a global view for <code>SeqCst</code>, compare-exchange loops that may never end, and a logic that moves ownership by release and acquire. Chapters 2 and 3 cover what a single function and memory mean; Chapters 9 and 10 cover separation logic and termination, which this chapter touches only where threads force the issue.</p>
+<h2 id="42-sequential-consistency-the-model-everyone-assumes"><a class="header" href="#42-sequential-consistency-the-model-everyone-assumes">4.2 Sequential consistency: the model everyone assumes</a></h2>
+<p>In 1979 Leslie Lamport published a two-page paper in <em>IEEE Transactions on Computers</em>, “How to Make a Multiprocessor Computer That Correctly Executes Multiprocess Programs.” It defined the property that most programmers still assume without naming it. Paraphrased: a multiprocessor is <strong>sequentially consistent</strong> (SC) if every execution gives the same result as some interleaving of all the processors’ operations into one sequence, in which each processor’s operations appear in the order its program gives them.</p>
+<p>SC is the “taking turns” model from the previous section. Under it, a concurrent program is just a nondeterministic sequential one, and classic mutual-exclusion algorithms such as Dekker’s and Peterson’s are correct.</p>
+<p>Lamport’s paper was already a warning. Its point was that a multiprocessor can fail to be SC even when each processor, taken on its own, executes its program correctly; the paper’s conditions for avoiding that include servicing memory requests in the order they’re issued. Hardware went on to relax exactly that kind of ordering. Two mechanisms are responsible:</p>
+<ul>
+<li><strong>Store buffers.</strong> A processor that writes to memory doesn’t wait for the write to reach the cache. It puts the write in a private queue and carries on. A later read of another address can complete before the queued write becomes visible to anyone else. That’s how SB returns zero and zero.</li>
+<li><strong>Compilers.</strong> An optimizer that sees <code>x = 1; a = y</code> in one thread, with no dependency between them, may swap them, hoist the read out of a loop, or keep <code>x</code> in a register. Each is correct for a single thread. Each can break SC.</li>
+</ul>
+<p>Since then, the history of memory models has been a series of attempts to say precisely what weaker guarantee you get instead, and how to get SC back when you need it.</p>
+<h2 id="43-what-the-hardware-does-x86-tso"><a class="header" href="#43-what-the-hardware-does-x86-tso">4.3 What the hardware does: x86-TSO</a></h2>
+<p>For most of the 1990s and 2000s, processor vendors described their memory ordering in prose, with examples. The prose was ambiguous, and in places it disagreed with what the chips did. In 2009 and 2010 Peter Sewell’s group at Cambridge, with Scott Owens, Susmit Sarkar, Francesco Zappa Nardelli and Magnus Myreen, published <strong>x86-TSO</strong> (the best-known version is in <em>Communications of the ACM</em>, 2010). It’s an operational model short enough to state in a few sentences, and it was tested against real hardware.</p>
+<p>Rattle’s x86 model quotes the machine’s rules in its memory notes, <code>MEMORY.md</code>:<sup class="footnote-reference" id="fr-3-1"><a href="#footnote-3">3</a></sup></p>
+<blockquote>
+<ul>
+<li>A store joins its processor’s buffer, and the oldest entry may move to memory at any time.</li>
+<li>A load looks in its processor’s buffer first, newest entry first, and reads memory if nothing there matches.</li>
+<li>MFENCE waits for an empty buffer.</li>
+<li>A locked instruction runs with no other processor reading or writing memory, and ends with an empty buffer.</li>
+</ul>
+</blockquote>
+<p>The same file sums up the consequence: “two things differ from simple interleaving: a load may pass an older store to another address, and a processor reads its own buffered stores before others can.”<sup class="footnote-reference" id="fr-4-1"><a href="#footnote-4">4</a></sup></p>
+<p>TSO stands for <em>total store order</em>, a name inherited from SPARC: every buffer drains into one shared memory, so all processors agree on the order in which stores become visible. So on x86-TSO, <strong>message passing</strong> (MP) works: a thread that sees a flag also sees the data written before it, since buffers are first in, first out. <strong>Store buffering</strong> is visible. Two readers of two independent writes can’t disagree about which came first (the test called <strong>IRIW</strong>). And in <strong>2+2W</strong>, where two threads write <code>x</code> and <code>y</code> in opposite orders, both first writes can’t end up as the final values.</p>
+<p>IBM’s POWER and older ARM are weaker still: IRIW can disagree there, and loads and stores reorder in many more ways (Sarkar et al., PLDI 2011; Alglave, Maranget and Tautschnig’s “Herding Cats,” 2014). Rattle targets only x86-64 today.</p>
+<p>Real x86 chips are also messier than x86-TSO. <code>MEMORY.md</code> lists 42 numbered ways, plus a group on memory types, in which Intel’s or AMD’s processors “may behave differently from plain x86-TSO on ordinary memory,”<sup class="footnote-reference" id="fr-5-1"><a href="#footnote-5">5</a></sup> such as misaligned accesses that tear and non-temporal stores. Some of them only a kernel can observe. The model’s reference memory model follows Ex86, by Raad, Maranget and Vafeiadis (POPL 2022), and its theorem <code>Ex86IsTso</code> says that “on whole cells, the reference allows just what the published x86-TSO machine does.”<sup class="footnote-reference" id="fr-6-1"><a href="#footnote-6">6</a></sup> Chapter 12 covers how the model relates to real silicon.</p>
+<h2 id="44-what-languages-promise-data-race-freedom"><a class="header" href="#44-what-languages-promise-data-race-freedom">4.4 What languages promise: data-race freedom</a></h2>
+<p>Compilers reorder too, so languages need their own model, which compiler and hardware must implement together. The key idea came from hardware architects. In 1990 Sarita Adve and Mark Hill defined <strong>data-race-free</strong> models (their “DRF0”), and Kourosh Gharachorloo and colleagues defined <em>release consistency</em>, both at ISCA that year. The contract they proposed is:</p>
+<ol>
+<li>The programmer marks the accesses that are used to synchronize.</li>
+<li>A <strong>data race</strong> is two accesses to the same location from different threads, at least one a write, neither a synchronization access, and not ordered by synchronization.</li>
+<li>If no SC execution of the program has a data race, every execution of the program is SC.</li>
+</ol>
+<p>This is the <strong>DRF-SC</strong> guarantee: hardware and compilers may reorder ordinary accesses freely, and programmers who avoid races get SC back.</p>
+<p>The guarantee has to be paired with an answer to “and if there <em>is</em> a race?” Two answers emerged.</p>
+<ul>
+<li><strong>Java</strong> (Manson, Pugh and Adve’s 2005 model) gave racy programs <em>some</em> semantics, because Java must stay memory-safe even when buggy. That proved very hard to get right: Ševčík and Aspinall (2008) showed that the model forbade some optimizations it meant to allow.</li>
+<li><strong>C and C++</strong> chose the other answer. Hans Boehm’s 2005 paper “Threads Cannot Be Implemented as a Library” argued that a language must define its memory model itself. Boehm and Adve’s design, adopted in C++11 and C11, makes a data race <strong>undefined behavior</strong>. A racy program has no meaning at all.</li>
+</ul>
+<p>C11 then added a second layer: atomics with <strong>memory orderings</strong>. An atomic access never races, but how much it synchronizes depends on its ordering:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Ordering</th><th>What it gives</th></tr>
+</thead>
+<tbody>
+<tr><td><code>relaxed</code></td><td>Atomicity, and a single modification order per location. No synchronization.</td></tr>
+<tr><td><code>release</code> (stores) / <code>acquire</code> (loads)</td><td>A load that reads a release store <em>synchronizes with</em> it. Everything the writer did before the store <em>happens before</em> everything the reader does after the load.</td></tr>
+<tr><td><code>acq_rel</code></td><td>Both, for read-modify-writes.</td></tr>
+<tr><td><code>seq_cst</code></td><td>Acquire/release, plus a single total order over all <code>seq_cst</code> operations.</td></tr>
+<tr><td><code>consume</code></td><td>A weaker acquire that follows data dependencies. Compilers implement it as acquire.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Batty, Owens, Sarkar, Sewell and Weber formalized the standard in “Mathematizing C++ Concurrency” (POPL 2011), finding errors in it. Rust adopted the C++ model; its documentation says its orderings are those of C++20.</p>
+<h2 id="45-the-hard-corners-out-of-thin-air-and-seq_cst"><a class="header" href="#45-the-hard-corners-out-of-thin-air-and-seq_cst">4.5 The hard corners: out of thin air, and <code>seq_cst</code></a></h2>
+<h3 id="values-out-of-thin-air"><a class="header" href="#values-out-of-thin-air">Values out of thin air</a></h3>
+<p>The C11 model is <em>axiomatic</em>. It describes an execution as a graph of events with relations between them, such as “reads from” and “modification order,” and it lists the conditions a graph must meet. A relaxed atomic barely constrains that graph. Consider this C++ or Rust program:</p>
+<div class="snippet-tag">Excerpt: not compiled on its own</div>
+
+<pre><code class="language-rust">// Thread A                       // Thread B
+let r1 = x.load(Relaxed);         let r2 = y.load(Relaxed);
+y.store(r1, Relaxed);             x.store(r2, Relaxed);</code></pre>
+<p>Everything starts at zero. Can <code>r1 == r2 == 42</code>? Intuitively, no: no thread ever writes 42 unless it first reads 42. But the graph in which each load reads the other thread’s store of 42 is self-consistent. Each value is justified by the other, in a cycle. Results like this are called <strong>out-of-thin-air</strong> (OOTA) values. The C11 axioms, read literally, allow them; the standards discourage them only with a non-binding recommendation.</p>
+<p>The obvious fix is to forbid cycles in program order together with reads-from. But then a <em>different</em> relaxed pattern, called load buffering, which ARM and POWER really can show, becomes forbidden, and compilers would have to add fences or dependencies on those processors. Boehm and Brian Demsky described the trade-off in “Outlawing Ghosts” (2014). Mark Batty, Kayvan Memarian, Kyndylan Nienhuis, Jean Pichon-Pharabod and Peter Sewell laid out why no simple fix exists in “The Problem of Programming Language Concurrency Semantics” (ESOP 2015).</p>
+<p>The most developed answer is the <strong>promising semantics</strong> of Kang, Hur, Lahav, Vafeiadis and Dreyer (POPL 2017): a thread may <em>promise</em> a future write, but only if it can show it would keep the promise on its own. That rules out thin-air cycles while allowing load buffering. It’s elaborate, and as far as I know no mainstream language standard has adopted it.</p>
+<h3 id="repairing-seq_cst"><a class="header" href="#repairing-seq_cst">Repairing <code>seq_cst</code></a></h3>
+<p>The C11 rules for mixing <code>seq_cst</code> with weaker accesses turned out to be wrong for POWER and ARM: the standard compilation schemes didn’t implement them. <strong>RC11</strong> (Lahav, Vafeiadis, Kang, Hur and Dreyer, “Repairing Sequential Consistency in C/C++11,” PLDI 2017) weakens <code>seq_cst</code> in mixed cases just enough to make those mappings correct, and also forbids program-order-plus-reads-from cycles. C++20 adopted the <code>seq_cst</code> repair, in a proposal by Boehm, Giroux and Vafeiadis, but not the ban on cycles.</p>
+<p>So more than thirty years after Lamport, the most precise model of a widely used language was still being repaired, and its relaxed fragment still has an open problem. Languages designed later have often been more conservative. Go’s memory model, revised in 2022, offers only sequentially consistent atomics. OCaml 5 (Dolan, Sivaramakrishnan and Madhavapeddy, PLDI 2018) has only SC atomics and doesn’t make races undefined at all: their effects are bounded to the racing location. Section 4.11 compares these choices with Rattle’s.</p>
+<h2 id="46-rattles-machine-views-messages-and-races"><a class="header" href="#46-rattles-machine-views-messages-and-races">4.6 Rattle’s machine: views, messages and races</a></h2>
+<p>MIR’s semantics has a short entry on threads in its list of big ideas:<sup class="footnote-reference" id="fr-7-1"><a href="#footnote-7">7</a></sup></p>
+<blockquote>
+<p><strong>One machine interleaves the threads’ trees.</strong> Each thread has a view, which is the set of accesses that it has seen. An access that conflicts with an unseen one is a race.</p>
+</blockquote>
+<p>That’s an <em>operational</em> model: instead of checking axioms on a finished execution graph, it runs the program one step of one thread’s tree (Chapter 2) at a time. Shared state lives in a record called the history, in <code>History.antt</code>. Its header comment: “Every access gets a fresh number. A thread’s view is the set of accesses that happen before its next one.”<sup class="footnote-reference" id="fr-8-1"><a href="#footnote-8">8</a></sup> Each access records its location (a block and a range of bytes), whether it writes, and whether it’s atomic. Any write, plain or atomic, first replaces the messages it overlaps. An atomic write then leaves a new <strong>message</strong> at its location (a compare-exchange that fails writes nothing and leaves none), holding the bytes and the writer’s view (“what a reader acquires”)<sup class="footnote-reference" id="fr-9-1"><a href="#footnote-9">9</a></sup>, and each location keeps its messages latest first. A thread’s view grows when it makes an access, when it acquires, and at a few other events.</p>
+<p>Here is the definition of a conflict, verbatim from <code>History.antt</code>:<sup class="footnote-reference" id="fr-10-1"><a href="#footnote-10">10</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/History.antt</code></div>
+
+<pre><code class="language-antt">-- Overlapping accesses conflict if one writes, unless both are atomics on the same bytes.
+abbrev pub conflict : Access → Access → Bool
+conflict a b =
+    collide a.location b.location
+    &amp;&amp; (a.writes || b.writes)
+    &amp;&amp; not (a.is_atomic &amp;&amp; b.is_atomic &amp;&amp; same_location a.location b.location)
+</code></pre>
+<p>And the check, from the same file: “An access races unless its thread has seen every earlier one that it conflicts with.”<sup class="footnote-reference" id="fr-11-1"><a href="#footnote-11">11</a></sup> <code>record_access</code> requires this before it records the access. If it fails, the result is <code>undefined</code>, which the machine turns into a <strong>fault</strong>.</p>
+<p>That makes a race a fault in Chapter 1’s sense: undefined behavior that a proof must rule out, just as in C++. Rattle doesn’t try to give racy programs meaning, as Java and OCaml do. A program that has been proved free of faults has therefore been proved free of races. In my reading, that’s why the strict C++ choice is affordable here. In C++, undefined behavior is a trap for programmers who make mistakes. In Rattle, it’s a proof obligation, and a program built without proofs (<code>--unproved</code>) gets no theorem in the first place, so there’s no guarantee for a race to void.</p>
+<p>The test file <code>Races.antt</code> lists which pairs race between two threads that have both seen a block’s allocation and nothing since. Two plain writes race, as do a plain write and a read, and an atomic store and a plain read. Two reads don’t, nor do two 4-byte atomic stores to the same bytes. But a 4-byte and an 8-byte atomic store to overlapping bytes do: “Atomics of different sizes on the same bytes race unless they are ordered.”<sup class="footnote-reference" id="fr-12-1"><a href="#footnote-12">12</a></sup> C++ has no mixed-size atomics; x86 hardware allows them, with a complicated semantics. Rattle allows the program but makes an unordered mix a fault.</p>
+<p>Other actions take part too:</p>
+<ul>
+<li><strong>Allocation and freeing</strong> are accesses too. A thread that writes to a block whose allocation it hasn’t seen races (<code>an_unseen_allocation_races</code>), and so does a thread that frees a page without having seen another thread’s last use of it (<code>early_free_races</code>).<sup class="footnote-reference" id="fr-13-1"><a href="#footnote-13">13</a></sup></li>
+<li><strong>Spawning</strong> passes the parent’s view to the child: “The new thread has seen all that its parent has.”<sup class="footnote-reference" id="fr-14-1"><a href="#footnote-14">14</a></sup></li>
+<li><strong>System calls</strong> don’t synchronize: “A system call makes plain accesses as the calling thread, and synchronizes with nothing. So a conflicting access during it races with the request or with the reply.”<sup class="footnote-reference" id="fr-15-1"><a href="#footnote-15">15</a></sup></li>
+</ul>
+<h2 id="47-acquire-and-release-and-nothing-weaker"><a class="header" href="#47-acquire-and-release-and-nothing-weaker">4.7 Acquire and release, and nothing weaker</a></h2>
+<p>The semantics README states the central restriction in one line:<sup class="footnote-reference" id="fr-16-1"><a href="#footnote-16">16</a></sup></p>
+<blockquote>
+<p>Every atomic acquires or releases, so there is no <code>Relaxed</code>, and the only fence is <code>SeqCst</code>.</p>
+</blockquote>
+<p>MIR’s atomic operations come in two orderings only, <code>acquire_release</code> and <code>seq_cst</code>. An atomic read <em>acquires</em>: the reading thread’s view absorbs the view stored in the message it reads. An atomic write <em>releases</em>: its message stores the writer’s view. A read-modify-write does both.</p>
+<p>Source code keeps Rust’s <code>Ordering</code> enum, and <code>core</code>’s atomics module says what it means: “Every read acquires and every write releases, so only <code>SeqCst</code> differs from the rest.”<sup class="footnote-reference" id="fr-17-1"><a href="#footnote-17">17</a></sup> Rattle’s language reference says the same in one line: “A <code>Relaxed</code> atomic acts as an acquire or a release.”<sup class="footnote-reference" id="fr-18-1"><a href="#footnote-18">18</a></sup> The standard fence follows:<sup class="footnote-reference" id="fr-19-1"><a href="#footnote-19">19</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/core/src/sync/atomic.rt</code></div>
+
+<pre><code class="language-rust">/// Reads already acquire and writes release, so only a `SeqCst` fence does anything.
+#[inline]
+pub fn fence(order: Ordering) {
+    if let Ordering::SeqCst = order {
+        // In the memory model, a `SeqCst` swap at any address acts as a fence.
+        AtomicU32::new(0).swap(0, order);
+    }
+}</code></pre>
+<p>Section 4.8 explains why a swap on a fresh local can act as a fence.</p>
+<h3 id="which-writes-a-read-may-see"><a class="header" href="#which-writes-a-read-may-see">Which writes a read may see</a></h3>
+<p>Message order matters because an acquire read doesn’t have to see the latest write. In the history, a read picks an <strong>age</strong>: how many of the latest messages it passes over. The rule is that it may pass over only messages whose writes its thread hasn’t seen:<sup class="footnote-reference" id="fr-20-1"><a href="#footnote-20">20</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/History.antt</code></div>
+
+<pre><code class="language-antt">-- An atomic access may pass over any latest messages that its thread hasn't seen. Its age is how
+-- many it passes over.
+abbrev pub message_at_age : View → (age : ℕ) → List Message → Result Message
+</code></pre>
+<p>The age is the machine’s choice (Chapter 2), so a proof must cover every age. This rule gives <strong>coherence</strong>: once a thread has seen a write to a location, it can never read an older value of that location. It also gives message passing. In <code>Threads.antt</code>, a child stores data and then sets a flag, both with atomic release stores. If <code>main</code> acquires the flag, it has seen the data store, so it can’t pass over that message. The test <code>new_flag_and_old_data_is_refused</code> checks that the schedule reading the new flag and the old data is impossible.<sup class="footnote-reference" id="fr-21-1"><a href="#footnote-21">21</a></sup></p>
+<p>Writes are subtler. A write doesn’t always go to the front of the list. It may be inserted behind messages that its thread hasn’t seen, as long as it doesn’t come between a read-modify-write and the message that operation read (<code>insert_message</code>).<sup class="footnote-reference" id="fr-22-1"><a href="#footnote-22">22</a></sup> That’s how two threads’ writes to the same location can end up in either order.</p>
+<p>My interpretation: this is a close relative of the view-based operational models of release/acquire that Rattle’s <code>RELATED_WORK.md</code> cites, Kaiser et al.’s “Strong Logic for Weak Memory” (ECOOP 2017) and Dang, Jourdan, Kaiser and Dreyer’s “RustBelt Meets Relaxed Memory” (POPL 2020). Those models use timestamps on messages, and a thread’s view records the latest timestamp it has seen at each location. Rattle’s version records sets of access numbers instead. <code>RELATED_WORK.md</code> lists them under the semantics for “acquire and release as messages and views.”<sup class="footnote-reference" id="fr-23-1"><a href="#footnote-23">23</a></sup></p>
+<h3 id="what-the-restriction-buys"><a class="header" href="#what-the-restriction-buys">What the restriction buys</a></h3>
+<p>Dropping <code>Relaxed</code> costs some expressiveness. In my reading, it buys the removal of the hardest problem in 4.5. In Rattle’s machine, a read can only return a message that some earlier step has already written. There’s no way to read a write that hasn’t happened yet, and there are no promises. So the thin-air example from 4.5 can’t produce 42: the first load to run finds only the initial zero. The same holds for load buffering. More generally, because every atomic read of another thread’s write acquires, every reads-from edge between threads is also a happens-before edge. A cycle through reads-from and program order would then be a cycle in happens-before, which can’t occur in a machine that builds the order one step at a time.</p>
+<p>C++ couldn’t take this route, because <code>relaxed</code> exists so that code on ARM and POWER can avoid the cost of acquire and release instructions. Rattle’s only target is x86-64, where x86-TSO already gives every plain load acquire semantics and every plain store release semantics, so both are ordinary <code>MOV</code> instructions. For the hardware Rattle compiles to today, the restriction costs nothing at the instruction level. It does cost the optimizer some freedom, since it may not move ordinary accesses across an atomic (4.10). On ARM, acquire and release need dedicated instructions (<code>LDAR</code>, <code>STLR</code>), so a future ARM backend would pay for the stronger orderings; the docs don’t discuss that cost.</p>
+<h3 id="weaker-than-the-hardware-on-purpose"><a class="header" href="#weaker-than-the-hardware-on-purpose">Weaker than the hardware, on purpose</a></h3>
+<p>Under acquire/release, Rattle’s machine allows outcomes that x86 never shows. For each of the first four rows below, <code>Litmus.antt</code> proves that acquire/release accesses allow the outcome and <code>SeqCst</code> accesses don’t. The last row is from <code>Threads.antt</code>.<sup class="footnote-reference" id="fr-24-1"><a href="#footnote-24">24</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Test</th><th>Outcome</th><th>x86-TSO</th><th>Rattle, acquire/release</th><th>Rattle, <code>SeqCst</code></th></tr>
+</thead>
+<tbody>
+<tr><td>SB (<code>store_buffering</code>)</td><td>both loads read 0</td><td>allowed</td><td>allowed</td><td>forbidden</td></tr>
+<tr><td>SB by swap and failed compare-exchange (<code>buffering_by_updates</code>)</td><td>both read 0</td><td>forbidden (locked instructions)</td><td>allowed</td><td>forbidden</td></tr>
+<tr><td>2+2W (<code>both_first_writes_win</code>)</td><td>both first writes are final</td><td>forbidden</td><td>allowed</td><td>forbidden</td></tr>
+<tr><td>IRIW (<code>readers_disagree</code>)</td><td>the readers disagree on the order</td><td>forbidden</td><td>allowed</td><td>forbidden</td></tr>
+<tr><td>MP (<code>new_flag_and_old_data_is_refused</code>, in <code>Threads.antt</code>)</td><td>new flag, old data</td><td>forbidden</td><td>forbidden</td><td>forbidden (inferred; not tested)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The x86-TSO column is my summary of the published model, not something Rattle’s tests state. Each <code>Litmus.antt</code> test checks one named weak outcome, not every <code>SeqCst</code> outcome.<sup class="footnote-reference" id="fr-25-1"><a href="#footnote-25">25</a></sup></p>
+<p>Allowing extra outcomes is safe for verification: proofs then cover cases that never happen, which costs effort but not soundness. The compiler’s correctness theorem (Chapter 11) needs the opposite inclusion: everything the executable does must be something MIR allows. A more permissive MIR machine makes that easier to establish.</p>
+<p>So Rattle’s <em>language</em> is more conservative than C++ (no relaxed atomics), while its <em>machine</em> is more permissive than x86. Both keep proofs sound and the model simple, at the cost of some programs that the hardware would run correctly but no proof can justify.</p>
+<p>What doesn’t follow is DRF-SC. A race-free program in Rattle isn’t necessarily sequentially consistent. The SB program in 4.1 has no race, since its accesses are all atomic, and it still shows a non-SC outcome. C++ gives DRF-SC only for programs whose atomics are all <code>seq_cst</code>. In Rattle the corresponding statement would be about <code>SeqCst</code> too, and that’s the subject of the next section.</p>
+<h2 id="48-seqcst-one-global-view-tested-rather-than-proved"><a class="header" href="#48-seqcst-one-global-view-tested-rather-than-proved">4.8 <code>SeqCst</code>: one global view, tested rather than proved</a></h2>
+<p>A Rattle <code>SeqCst</code> access does more than acquire and release. The semantics README describes it:<sup class="footnote-reference" id="fr-26-1"><a href="#footnote-26">26</a></sup></p>
+<blockquote>
+<p><code>SeqCst</code> accesses share one global view, so they can order accesses that would race under acquire and release alone. Mixed with release stores, tests show them to be weaker than C++20’s.</p>
+</blockquote>
+<p>The global view is a field of the history named <code>fenced</code>, described as “what any thread had seen at a fence or a <code>SeqCst</code> write.”<sup class="footnote-reference" id="fr-27-1"><a href="#footnote-27">27</a></sup> Three rules use it, all in the machine’s <code>World.antt</code>:<sup class="footnote-reference" id="fr-28-1"><a href="#footnote-28">28</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/semantics/machine/src/World.antt</code></div>
+
+<pre><code class="language-antt">-- A `SeqCst` read acquires what fences have published, and a write publishes as a fence does.
+-- A read publishes nothing, since x86's plain load can overtake the thread's release stores.
+</code></pre>
+<ol>
+<li>Before a <code>SeqCst</code> access that reads, the thread’s view absorbs the global view.</li>
+<li>After a <code>SeqCst</code> access that writes, the thread’s view is added to the global view.</li>
+<li>A <code>SeqCst</code> access may not pass over any message that the global view has seen (<code>skips_nothing_fenced</code>).<sup class="footnote-reference" id="fr-29-1"><a href="#footnote-29">29</a></sup></li>
+</ol>
+<p>A fence does the first two unconditionally: it learns the global view and then publishes its own. That’s why the library can implement <code>fence(SeqCst)</code> as a <code>SeqCst</code> swap on a fresh local atomic. A swap both reads and writes, so it learns and publishes, and the location doesn’t matter.</p>
+<p>The comment’s second sentence shows the target shaping the semantics. On x86, the usual compilation of a <code>SeqCst</code> store is a locked instruction (<code>XCHG</code>), which drains the store buffer, and a <code>SeqCst</code> load is a plain <code>MOV</code>. Rattle’s quick backend follows this: it maps a <code>SeqCst</code> atomic store to its swap operation.<sup class="footnote-reference" id="fr-30-1"><a href="#footnote-30">30</a></sup> That isn’t a free choice by the backend. The per-function statement that every backend must prove, <code>Implements</code>, requires it (see “What isn’t proved” below). A plain <code>MOV</code> load drains nothing, so the thread’s earlier release stores may still be buffered when it runs. A <code>SeqCst</code> read that published the thread’s view would claim those stores were globally visible, so it doesn’t publish.</p>
+<h3 id="whats-tested"><a class="header" href="#whats-tested">What’s tested</a></h3>
+<p><code>Litmus.antt</code> checks this design against small programs by exhaustive search over schedules and ages:</p>
+<ul>
+<li>With <code>SeqCst</code> accesses, the characteristic weak outcome of each of SB, 2+2W and IRIW is unreachable (the table above). Each test checks that one outcome, not every outcome.</li>
+<li><code>mixing_is_weaker</code>: with one release store among <code>SeqCst</code> accesses, “the machine allows this and C++20 doesn’t.” The program has three threads: one makes a release store to <code>x</code>; a second makes <code>SeqCst</code> loads of <code>x</code> and then <code>y</code>; a third makes a <code>SeqCst</code> store to <code>y</code> and then a <code>SeqCst</code> load of <code>x</code>. The test proves that an outcome C++20 forbids is reachable.</li>
+<li><code>only_seq_cst_always_wakes</code>: a futex handshake in which one thread sets an “asleep” flag and waits, and another sets a word and wakes the sleeper if it sees the flag. With acquire/release accesses, some run loses the wake-up and leaves a thread asleep forever. With <code>SeqCst</code> accesses, no run does. This is a Dekker-style pattern, and it shows why <code>SeqCst</code> exists at all: besides a fence, it’s the only way in Rattle to rule out SB-style outcomes.</li>
+</ul>
+<p>The logic has its own rule for <code>SeqCst</code> accesses, “an atomic step that respects a view which is known to be published, and that publishes the thread’s own view if it writes,”<sup class="footnote-reference" id="fr-31-1"><a href="#footnote-31">31</a></sup> and a contract test proves store buffering with <code>SeqCst</code> accesses and no fence.<sup class="footnote-reference" id="fr-32-1"><a href="#footnote-32">32</a></sup></p>
+<h3 id="what-isnt-proved"><a class="header" href="#what-isnt-proved">What isn’t proved</a></h3>
+<p>The logic’s README is direct about the limit:<sup class="footnote-reference" id="fr-33-1"><a href="#footnote-33">33</a></sup></p>
+<blockquote>
+<p>No theorem says that <code>SeqCst</code> accesses are sequentially consistent, or that x86’s usual mapping stays within the machine. Both are only tested on small programs. By such tests they are at least as strong as RC11’s, but weaker than C++20’s text when mixed with release stores.</p>
+</blockquote>
+<p>So the global view is a <em>definition</em> that programs are proved against. That it matches “<code>SeqCst</code> operations form one total order” is an empirical claim, checked on litmus tests.</p>
+<p>For the code Rattle emits, the second half of that sentence is out of step with the backend. The backend states <code>ThreadsAreCorrect</code>: if every function in a linked program meets <code>Implements</code>, the target is x86-64, the start is valid and the MIR source is safe (<code>IsSafe</code>, so free of faults and races), then the process on a machine with store buffers follows its MIR.<sup class="footnote-reference" id="fr-34-1"><a href="#footnote-34">34</a></sup> It is proved (<code>threads_are_correct</code>),<sup class="footnote-reference" id="fr-35-1"><a href="#footnote-35">35</a></sup> and the backend’s notes say “None of this is trusted, except <code>x86</code>’s <code>Subset</code>.”<sup class="footnote-reference" id="fr-36-1"><a href="#footnote-36">36</a></sup> <code>Implements</code> fixes the mapping:<sup class="footnote-reference" id="fr-37-1"><a href="#footnote-37">37</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/backend/refinement/function/src/Operations.antt</code></div>
+
+<pre><code class="language-antt">-- A release store needn't be locked.
+abbrev pub atomic_access : Ordering → AtomicOp → (is_locked : Bool) → Range → Access
+atomic_access _ atomic_load _ = reads
+atomic_access acquire_release (atomic_store _) false = writes
+atomic_access _ _ _ = updates
+</code></pre>
+<p>Every atomic load, <code>SeqCst</code> included, is a plain load. A release store may be a plain store. A <code>SeqCst</code> store and every read-modify-write is an <code>updates</code> access, which the backend’s processor model defines as “a locked read and write, which is also a full fence,”<sup class="footnote-reference" id="fr-38-1"><a href="#footnote-38">38</a></sup> and a fence is a locked update of a private byte. That is x86’s usual mapping. So for compiled programs, the mapping <em>is</em> proved to stay within MIR’s machine. The caveats are that the theorem needs a fault-free source, and that it’s stated on the <code>threads</code> store-buffer machine, whose link to the x86 model trusts that model’s <code>Subset</code>.<sup class="footnote-reference" id="fr-39-1"><a href="#footnote-39">39</a></sup> What remains unproved is the first half: no theorem says that MIR’s <code>SeqCst</code> accesses are sequentially consistent.</p>
+<p>The logic README adds a consequence for compilers:<sup class="footnote-reference" id="fr-40-1"><a href="#footnote-40">40</a></sup> “The global view orders some accesses that would otherwise race, such as <code>SeqCst</code> updates of different sizes. So a backend can’t drop an unused <code>SeqCst</code> access, or assume that C++’s mappings hold on other processors.”</p>
+<h2 id="49-read-modify-writes-and-loops-that-may-never-end"><a class="header" href="#49-read-modify-writes-and-loops-that-may-never-end">4.9 Read-modify-writes and loops that may never end</a></h2>
+<p>A <strong>read-modify-write</strong> (RMW), such as swap, compare-exchange or fetch-and-add, reads and writes in one indivisible step. Like any atomic write, an RMW goes directly in front of the message at its age, which for an RMW is the message it read. It is marked <code>is_update</code>, so no later write may be inserted between the two.<sup class="footnote-reference" id="fr-41-1"><a href="#footnote-41">41</a></sup></p>
+<p>On x86, <code>LOCK XADD</code> does fetch-and-add in one instruction and returns the old value. No instruction does a bitwise fetch-or and returns the old value (<code>LOCK OR</code> discards it). So <code>fetch_or</code> and its relatives become a loop: read, compute, try a compare-exchange, and retry if another thread got in first. C++ and Rust compilers do the same on x86 when the result is used. Rattle puts the loop into the semantics itself. The README says:<sup class="footnote-reference" id="fr-42-1"><a href="#footnote-42">42</a></sup></p>
+<blockquote>
+<p>A <code>fetch</code> that adds or subtracts is one step. Any other is a compare-exchange loop, unless the target has an instruction for it, and need never end while other threads keep changing the value. The loop can read older writes than one step can, so it may race where one step wouldn’t.</p>
+</blockquote>
+<p>The library implements it as a plain loop, in <code>core</code>’s <code>sync/atomic/updates.rt</code>:<sup class="footnote-reference" id="fr-43-1"><a href="#footnote-43">43</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/core/src/sync/atomic/updates.rt</code></div>
+
+<pre><code class="language-rust">#[inline]
+#[partial]
+pub fn $name(&amp;self, operand: $T, order: Ordering) -&gt; $T
+    panics_only_if { ⊥ }
+{
+    let $operand = operand;
+    let mut $old = self.load(Ordering::Relaxed);
+    loop {
+        let found = self.exchange($old, $new, order);
+        if found == $old {
+            return found;
+        }
+        $old = found;
+    }
+}</code></pre>
+<p>Here <code>exchange</code> is the one-step compare-exchange, which returns what it found. The macro instantiates the loop as <code>fetch_and</code>, <code>fetch_nand</code>, <code>fetch_or</code> and <code>fetch_xor</code>. The function is <code>#[partial]</code>, so its contract says nothing about termination. Its first <code>load</code> says <code>Relaxed</code>, which in Rattle means acquire, and like any read it may return an older value. Rattle’s docs don’t say which race the loop can have that one step can’t. The test file <code>Fetching.antt</code> tests the loop step by step.<sup class="footnote-reference" id="fr-44-1"><a href="#footnote-44">44</a></sup> In <code>a_failed_try_is_repeated</code>, the child’s addition lands between <code>main</code>’s load and its first try, and the loop goes around again. In <code>one_instruction_is_already_done</code>, a target whose <code>has_fetch</code> says yes does the same operation in one step.</p>
+<h3 id="starvation-and-what-fairness-does-and-doesnt-say"><a class="header" href="#starvation-and-what-fairness-does-and-doesnt-say">Starvation, and what fairness does and doesn’t say</a></h3>
+<p>The loop “need never end while other threads keep changing the value.” This isn’t a deadlock, since some thread is always making progress, but one particular thread can lose every race. That’s called <strong>starvation</strong>, and it’s a liveness problem (Chapter 1’s distinction between safety and liveness).</p>
+<p>Rattle’s machine defines a <strong>fair</strong> run with two conditions: “No thread stays runnable without moving,” and “From some time on, no write that has been made by now is passed over.”<sup class="footnote-reference" id="fr-45-1"><a href="#footnote-45">45</a></sup> The second condition is about weak memory specifically. Without it, a thread could keep reading a stale value forever, for instance spinning on a flag that another thread set long ago, and the semantics would allow it. Ori Lahav, Egor Namakonov, Jonas Oberhauser, Anton Podkopaev and Viktor Vafeiadis studied this in “Making Weak Memory Models Fair” (OOPSLA 2021), which Rattle’s related-work list cites for “fairness to writes.”<sup class="footnote-reference" id="fr-46-1"><a href="#footnote-46">46</a></sup></p>
+<p>Fairness still doesn’t stop starvation of a retry loop. A comment in the same file says so: “A fair run may still have endless spurious wake-ups, and a wake may pick any sleeper. So a thread can lose the race for a lock forever.”<sup class="footnote-reference" id="fr-47-1"><a href="#footnote-47">47</a></sup> In my reading, the same goes for a compare-exchange loop: each failed try can read a write it hasn’t passed over, so the run stays fair and the try still fails.</p>
+<p>The logic draws the consequence:<sup class="footnote-reference" id="fr-48-1"><a href="#footnote-48">48</a></sup></p>
+<blockquote>
+<p>A <code>fetch</code> that the target lacks is a compare-exchange loop, which has a safety rule and no liveness rule. So only partial code that owes nothing can use one on such a target, while adding and subtracting are one step everywhere. The loop’s rule covers only acquire and release, and is tested only at <code>u32</code> with one thread.</p>
+</blockquote>
+<p>“Owes nothing” refers to Rattle’s promise accounting, covered in Chapter 10: a thread that owes another thread a wake-up (for instance, because it holds a lock) may only call code with a termination measure. The same README explains how a lock or compare-exchange loop can be total anyway: “a futex lock or a compare-exchange loop is total only with a credit for each rival’s turn, drawn before the lock’s bound is fixed.”<sup class="footnote-reference" id="fr-49-1"><a href="#footnote-49">49</a></sup> Credits are ghost tokens that bound how many times a rival can make a thread retry. A futex lock test proves “a three-state futex lock is total, given a credit each time it is taken.”<sup class="footnote-reference" id="fr-50-1"><a href="#footnote-50">50</a></sup></p>
+<p>The “Not modeled” list names the missing piece: “A bitwise <code>fetch</code> that is one step on every target, so that it can’t starve.”<sup class="footnote-reference" id="fr-51-1"><a href="#footnote-51">51</a></sup> The design leaves room for a target that has such an instruction.</p>
+<p>C++ and Rust specify <code>fetch_or</code> as one atomic operation and leave the loop as an implementation detail. In Rattle, starvation is part of what a proof must handle.</p>
+<h2 id="410-how-the-logic-moves-ownership-between-threads"><a class="header" href="#410-how-the-logic-moves-ownership-between-threads">4.10 How the logic moves ownership between threads</a></h2>
+<p>The semantics says when a program faults. The logic (Chapter 9) gives the rules for proving that it doesn’t. Under weak memory, the logic needs one more idea, which the logic README puts as its sixth big idea:<sup class="footnote-reference" id="fr-52-1"><a href="#footnote-52">52</a></sup></p>
+<blockquote>
+<p><strong>Assertions depend on what a thread has seen.</strong> So memory changes hands only through a release and an acquire, even at the end of a lifetime.</p>
+</blockquote>
+<h3 id="view-dependent-assertions"><a class="header" href="#view-dependent-assertions">View-dependent assertions</a></h3>
+<p>In ordinary separation logic, “I own the 8 bytes at <code>p</code>, and they hold 42” is true or false of a heap. Under weak memory, a thread may own <code>p</code> and still not have <em>seen</em> the write of 42, so its load would race. Rattle’s assertions therefore take the thread’s view as an extra argument. The logic defines them this way:<sup class="footnote-reference" id="fr-53-1"><a href="#footnote-53">53</a></sup></p>
+<blockquote>
+<p>An assertion is about some ghost resources and a thread’s view, and stays true as the thread sees more.</p>
+</blockquote>
+<p>That last clause, monotonicity in the view, is what makes them work. Learning about more writes never makes an assertion false.</p>
+<p>Ownership moves between threads through messages. The logic’s ownership library describes “an atomic whose messages carry resources.”<sup class="footnote-reference" id="fr-54-1"><a href="#footnote-54">54</a></sup> Each message carries <strong>cargo</strong>, in two parts:<sup class="footnote-reference" id="fr-55-1"><a href="#footnote-55">55</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/ownership/src/Word.antt</code></div>
+
+<pre><code class="language-antt">-- What a message with each value carries, at the view of the thread that wrote it.
+pub record Cargo : Type (𝓁 + 1) where
+  -- For the one read-modify-write that follows the message.
+  pub passed : Value → Formula
+  -- This stays with the message, and any reader may use it.
+  pub kept : Value → Formula
+</code></pre>
+<p>A release write attaches resources, interpreted at the writer’s view. An acquire read that finds the message gets the writer’s view, so it can use those resources at its own, now larger, view. The <code>passed</code> part goes only to the one RMW that directly follows the message, which is how a lock or a counter hands exclusive ownership to exactly one successor. This is the idea of Viktor Vafeiadis and Chinmay Narayan’s <em>Relaxed Separation Logic</em> (OOPSLA 2013), which Rattle’s <code>RELATED_WORK.md</code> cites for “an atomic whose messages carry resources.”<sup class="footnote-reference" id="fr-56-1"><a href="#footnote-56">56</a></sup> The view-indexed assertions follow Kaiser et al. (2017), who built logics for release/acquire in Iris, and Dang et al. (2020), who carried them into RustBelt.</p>
+<h3 id="an-arc-step-by-step"><a class="header" href="#an-arc-step-by-step">An <code>Arc</code>, step by step</a></h3>
+<p>The clearest example in the test suite is a reference-counted pointer. The contract test <code>Counting.antt</code> begins:<sup class="footnote-reference" id="fr-57-1"><a href="#footnote-57">57</a></sup></p>
+<blockquote>
+<p>An <code>Arc</code>. Each decrement gives away the token that it needs, and the last one collects them all. So the thread that frees the block has seen every other owner’s reads, and its decrement too.</p>
+</blockquote>
+<p>That’s why Rust’s <code>Arc::drop</code> follows its release decrement with an acquire fence before freeing: the freeing thread must have seen every other owner’s last use. In Rattle, getting this wrong is a fault in the semantics. A broken twin, <code>drop_then_read</code>,<sup class="footnote-reference" id="fr-58-1"><a href="#footnote-58">58</a></sup> has “an owner that isn’t the last” read after its decrement, and a test finds a schedule where that read races with the free (<code>late_read_races</code>).<sup class="footnote-reference" id="fr-59-1"><a href="#footnote-59">59</a></sup> So the twin has no proof.</p>
+<h3 id="lifetimes-under-weak-memory"><a class="header" href="#lifetimes-under-weak-memory">Lifetimes under weak memory</a></h3>
+<p>The phrase “even at the end of a lifetime” refers to borrows. When a lifetime ends, its lender may write to the memory again, which would race with a borrower’s read on another thread that the lender hasn’t seen. The logic’s lifetime library says: “Whoever ends a lifetime must have seen all that its borrowers did.”<sup class="footnote-reference" id="fr-60-1"><a href="#footnote-60">60</a></sup> Each borrower leaves part of the lifetime’s token behind at its view, so the whole token, needed to end the lifetime, can only be reassembled at a view that includes everything the borrowers saw. This is how a scoped <code>join</code> of two closures that borrow a local can be proved: a contract test has a thread write a borrowed local, after which “its parent acquires <code>join</code>’s flag, reads the local and frees both.”<sup class="footnote-reference" id="fr-61-1"><a href="#footnote-61">61</a></sup></p>
+<h3 id="send-and-sync-as-facts-about-formulas"><a class="header" href="#send-and-sync-as-facts-about-formulas"><code>Send</code> and <code>Sync</code> as facts about formulas</a></h3>
+<p>RustBelt (Jung et al., POPL 2018) gave Rust’s marker traits a semantic meaning: roughly, a type is <code>Send</code> if its ownership predicate doesn’t depend on which thread holds it. Rattle’s logic says:<sup class="footnote-reference" id="fr-62-1"><a href="#footnote-62">62</a></sup></p>
+<blockquote>
+<p><strong>Each thread reads a formula as its own.</strong> Only a type’s definition says “this thread”, as <code>Cell</code>’s sharing does. An impl of <code>Send</code> or <code>Sync</code> owes that every thread reads the definition alike, and a spawn passes only such formulas.</p>
+</blockquote>
+<p>One difference from Rust, per the logic README: “A <code>Sync</code> type is <code>Send</code> too … So only the type checker keeps a lock’s guard on its thread.”<sup class="footnote-reference" id="fr-63-1"><a href="#footnote-63">63</a></sup> In Rust, <code>MutexGuard</code> is <code>Sync</code> but not <code>Send</code>; in Rattle, that distinction is enforced by the type checker, not proved.</p>
+<h3 id="the-compilers-side-one-thread-at-a-time"><a class="header" href="#the-compilers-side-one-thread-at-a-time">The compiler’s side: one thread at a time</a></h3>
+<p>The logic reasons about many threads; the backend’s proofs reason about one. The backend’s refinement notes say a backend’s proof “runs MIR and the code side by side, each with ordinary memory. It never sees a store buffer, a view, Linux or a callee’s code,” and that “the two memories agree where the thread synchronizes”: at each call, atomic, fence, thread local and integer-to-pointer cast. Between those points, the optimizer may “move, merge, split and drop accesses,”<sup class="footnote-reference" id="fr-64-1"><a href="#footnote-64">64</a></sup> because in a race-free program no other thread can observe the difference. This is the approach of Minki Cho, Sung-Hwan Lee, Chung-Kil Hur and Ori Lahav’s “Sequential Reasoning for Optimizing Compilers under Weak Memory Concurrency” (PLDI 2022), which Rattle’s top-level README cites.<sup class="footnote-reference" id="fr-65-1"><a href="#footnote-65">65</a></sup> The separate <code>threads</code> library then lifts these per-function results to the whole program on a store-buffer machine. The optimizer’s passes README puts it plainly: “A pass never sees threads.”<sup class="footnote-reference" id="fr-66-1"><a href="#footnote-66">66</a></sup> And when a program starts no thread, the build makes its atomics plain.<sup class="footnote-reference" id="fr-67-1"><a href="#footnote-67">67</a></sup></p>
+<p>In my reading, this is the main payoff of making races faults: the compiler can use single-threaded reasoning almost everywhere, and the concurrent part of its proof is done once, for all backends.</p>
+<h2 id="411-rattle-among-its-relatives"><a class="header" href="#411-rattle-among-its-relatives">4.11 Rattle among its relatives</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th>Races</th><th>Weakest atomic</th><th><code>seq_cst</code></th><th>Thin air</th><th>RMW loops</th></tr>
+</thead>
+<tbody>
+<tr><td>C11/C++11</td><td>undefined</td><td><code>relaxed</code></td><td>total order; original mixing rules broken on POWER/ARM</td><td>allowed by the axioms, discouraged by a note</td><td>hidden in the implementation</td></tr>
+<tr><td>C++20</td><td>undefined</td><td><code>relaxed</code></td><td>repaired along RC11’s lines</td><td>still only a non-binding recommendation</td><td>hidden</td></tr>
+<tr><td>RC11 (a proposal)</td><td>undefined</td><td>relaxed</td><td>repaired</td><td>forbids po ∪ rf cycles</td><td>hidden</td></tr>
+<tr><td>Rust</td><td>undefined</td><td><code>Relaxed</code></td><td>as C++20</td><td>as C++20</td><td>hidden</td></tr>
+<tr><td>Go (2022)</td><td>partly defined</td><td>none, all SC</td><td>all atomics SC</td><td>not applicable</td><td>hidden</td></tr>
+<tr><td>OCaml 5</td><td>bounded to the location</td><td>none, all SC</td><td>all atomics SC</td><td>not applicable</td><td>hidden</td></tr>
+<tr><td>Rattle</td><td>a fault, which proofs rule out</td><td>acquire/release</td><td>one global view; tested, not proved, to be SC</td><td>none, in my reading: a read only sees messages already written</td><td>in the semantics; may starve</td></tr>
+</tbody>
+</table>
+</div>
+<p>The rows other than Rattle’s are my simplified summaries.</p>
+<h2 id="412-summary"><a class="header" href="#412-summary">4.12 Summary</a></h2>
+<ul>
+<li>Lamport defined sequential consistency in 1979. Store buffers and compiler reordering both break it.</li>
+<li>x86-TSO (Sewell et al., 2009–2010) models x86 with per-processor FIFO store buffers. Rattle’s x86 model follows Ex86 and lists 42 numbered ways, plus a group on memory types, in which real chips may differ from plain TSO.</li>
+<li>Languages promise DRF-SC. C and C++ make races undefined. C11’s relaxed atomics brought the out-of-thin-air problem, and its <code>seq_cst</code> needed repair (RC11, adopted in C++20).</li>
+<li>In Rattle’s operational machine, each thread has a <strong>view</strong>, the set of accesses it has seen. An access that conflicts with an unseen one is a <strong>race</strong>, and a race is a <strong>fault</strong>, so a proved program is race-free.</li>
+<li>Every atomic acquires or releases; <code>Relaxed</code> in source means acquire or release, and the only fence is <code>SeqCst</code>. In my reading, this avoids thin-air values, and it costs nothing at the instruction level on x86. Under acquire/release, the machine is more permissive than x86 (it allows IRIW and 2+2W), which is safe for proofs.</li>
+<li><code>SeqCst</code> adds a single global view. Litmus tests show it rules out the characteristic weak outcomes of SB, 2+2W and IRIW, and that it’s at least as strong as RC11’s but weaker than C++20’s when mixed with release stores. No theorem says it’s sequentially consistent. A proved backend theorem does cover the x86 mapping of compiled code, for fault-free sources.</li>
+<li>Bitwise fetches on x86 are compare-exchange loops in the semantics itself. They’re <code>#[partial]</code>, have no liveness rule, and can starve even on a fair run. Totality needs credits for each rival’s turn.</li>
+<li>The logic’s assertions depend on the thread’s view, and messages carry resources, so ownership moves only by release and acquire, even at the end of a lifetime. The backend, in turn, reasons about one thread at a time.</li>
+</ul>
+<h2 id="413-exercises"><a class="header" href="#413-exercises">4.13 Exercises</a></h2>
+<p><strong>1. Count the interleavings.</strong> List all six interleavings of the store-buffering program in §4.1 that keep each thread’s program order. Check that none gives <code>a == 0</code> and <code>b == 0</code>. Then explain, in terms of views and message ages, how Rattle’s machine reaches that outcome anyway under acquire/release, and which of the three <code>SeqCst</code> rules in §4.8 blocks it.</p>
+<p><em>Hint:</em> A read may pass over a message only if its thread hasn’t seen the write.</p>
+<p><strong>2. Find the flaw.</strong> A colleague writes: “Rattle makes data races faults, as C++ does, so Rattle gets DRF-SC: a proved program behaves as if its threads took turns.” Find the flaw in the argument, and give a race-free program from this chapter that shows it.</p>
+<p><strong>3. Read the race table.</strong> Open <code>rattle/logic/semantics/machine/tests/src/Races.antt</code> and <code>rattle/logic/semantics/machine/src/History.antt</code>. For each pair of accesses that §4.6 lists, say which clause of <code>conflict</code> decides whether it races. Why do a 4-byte and an 8-byte atomic store to overlapping bytes race when two 4-byte stores to the same bytes don’t?</p>
+<p><strong>4. The broken <code>Arc</code>.</strong> Read <code>drop_then_read</code> in <code>rattle/logic/contracts/tests/src/Threads/Sync/BrokenCode.antt</code> and the test <code>late_read_races</code> in <code>Broken.antt</code> beside it. Describe the schedule in which the read races with the free, in terms of what the freeing thread has and hasn’t seen. Then write a small Rattle program in the same shape, with a reference count kept in an <code>AtomicU32</code>, and build it with <code>rattle build --unproved</code>. Explain why the build succeeding tells you nothing about the race, and which change to the code would let a proof go through.</p>
+<p><em>Hint:</em> What does the last decrement have to acquire before freeing?</p>
+<p><strong>5. Why the loop is partial.</strong> Read the <code>retrying</code> macro in <code>rattle/library/core/src/sync/atomic/updates.rt</code>. Explain why <code>fetch_or</code> is a loop marked <code>#[partial]</code> on x86-64, while the semantics treats <code>fetch_add</code> as one step. Then, using the definition of a fair run in <code>rattle/logic/semantics/machine/src/Fairness.antt</code>, describe a fair run in which one thread’s <code>fetch_or</code> never returns.</p>
+<h2 id="further-reading-for-chapter-4"><a class="header" href="#further-reading-for-chapter-4">Further reading for Chapter 4</a></h2>
+<ul>
+<li>L. Lamport, “How to Make a Multiprocessor Computer That Correctly Executes Multiprocess Programs,” <em>IEEE Transactions on Computers</em>, 1979.</li>
+<li>S. V. Adve and M. D. Hill, “Weak Ordering: A New Definition,” ISCA 1990. K. Gharachorloo et al., “Memory Consistency and Event Ordering in Scalable Shared-Memory Multiprocessors,” ISCA 1990.</li>
+<li>S. V. Adve and K. Gharachorloo, “Shared Memory Consistency Models: A Tutorial,” <em>IEEE Computer</em>, 1996.</li>
+<li>J. Manson, W. Pugh and S. V. Adve, “The Java Memory Model,” POPL 2005. J. Ševčík and D. Aspinall, “On Validity of Program Transformations in the Java Memory Model,” ECOOP 2008.</li>
+<li>H.-J. Boehm, “Threads Cannot Be Implemented as a Library,” PLDI 2005. H.-J. Boehm and S. V. Adve, “Foundations of the C++ Concurrency Memory Model,” PLDI 2008.</li>
+<li>S. Owens, S. Sarkar and P. Sewell, “A Better x86 Memory Model: x86-TSO,” TPHOLs 2009. P. Sewell, S. Sarkar, S. Owens, F. Zappa Nardelli and M. O. Myreen, “x86-TSO: A Rigorous and Usable Programmer’s Model for x86 Multiprocessors,” <em>CACM</em> 53(7), 2010.</li>
+<li>M. Batty, S. Owens, S. Sarkar, P. Sewell and T. Weber, “Mathematizing C++ Concurrency,” POPL 2011.</li>
+<li>J. Alglave, L. Maranget and M. Tautschnig, “Herding Cats,” <em>TOPLAS</em>, 2014.</li>
+<li>H.-J. Boehm and B. Demsky, “Outlawing Ghosts: Avoiding Out-of-Thin-Air Results,” MSPC 2014. M. Batty et al., “The Problem of Programming Language Concurrency Semantics,” ESOP 2015.</li>
+<li>J. Kang, C.-K. Hur, O. Lahav, V. Vafeiadis and D. Dreyer, “A Promising Semantics for Relaxed-Memory Concurrency,” POPL 2017.</li>
+<li>O. Lahav, V. Vafeiadis, J. Kang, C.-K. Hur and D. Dreyer, “Repairing Sequential Consistency in C/C++11,” PLDI 2017.</li>
+<li>S. Dolan, KC Sivaramakrishnan and A. Madhavapeddy, “Bounding Data Races in Space and Time,” PLDI 2018.</li>
+<li>V. Vafeiadis and C. Narayan, “Relaxed Separation Logic,” OOPSLA 2013.</li>
+<li>J.-O. Kaiser, H.-H. Dang, D. Dreyer, O. Lahav and V. Vafeiadis, “Strong Logic for Weak Memory,” ECOOP 2017.</li>
+<li>H.-H. Dang, J.-H. Jourdan, J.-O. Kaiser and D. Dreyer, “RustBelt Meets Relaxed Memory,” POPL 2020.</li>
+<li>O. Lahav et al., “Making Weak Memory Models Fair,” OOPSLA 2021.</li>
+<li>M. Cho, S.-H. Lee, C.-K. Hur and O. Lahav, “Sequential Reasoning for Optimizing Compilers under Weak Memory Concurrency,” PLDI 2022.</li>
+<li>A. Raad, L. Maranget and V. Vafeiadis, “Extending Intel-x86 Consistency and Persistency: Formalising the Semantics of Intel-x86 Memory Types and Non-temporal Stores” (Ex86), POPL 2022.</li>
+<li>Rattle sources:
+<ul>
+<li><code>rattle/logic/semantics/README.md</code> (big ideas; “Details and limits” on fetches, <code>Relaxed</code>, mixed sizes and <code>SeqCst</code>; “Not modeled”)</li>
+<li><code>rattle/logic/semantics/machine/src/History.antt</code>, <code>World.antt</code>, <code>Machine.antt</code>, <code>Fairness.antt</code></li>
+<li><code>rattle/logic/semantics/machine/tests/src/Litmus.antt</code>, <code>Races.antt</code>, <code>Threads.antt</code>, <code>Fetching.antt</code></li>
+<li><code>rattle/logic/README.md</code> (big ideas on views and on <code>Send</code>/<code>Sync</code>; “Types and the machine” on fetch loops, <code>SeqCst</code> and credits)</li>
+<li><code>rattle/logic/sep/src/Assertion.antt</code>, <code>sep/src/Operations/SeqCst.antt</code>, <code>ownership/src/Word.antt</code>, <code>ownership/src/Alive.antt</code></li>
+<li><code>rattle/logic/contracts/tests/src/Threads/Sync/</code> (<code>Counting.antt</code>, <code>Borrowing.antt</code>, <code>Buffering.antt</code>, <code>SeqCst.antt</code>, <code>FutexProtocol.antt</code>, <code>Broken.antt</code>, <code>BrokenCode.antt</code>)</li>
+<li><code>rattle/library/core/src/sync/atomic.rt</code> and <code>sync/atomic/updates.rt</code></li>
+<li><code>rattle/docs/GUIDE.md</code> and <code>docs/REFERENCE.md</code> (threads), <code>rattle/RELATED_WORK.md</code></li>
+<li><code>rattle/compiler/backend/refinement/function/README.md</code>, <code>function/src/Operations.antt</code> and <code>Processor.antt</code>, <code>refinement/README.md</code>, <code>refinement/DETAILS.md</code>, <code>refinement/threads/src/Theorem.antt</code>, <code>threads/src/Proofs/Theorem.antt</code> and <code>threads/src/Machine.antt</code></li>
+<li><code>rattle/compiler/backend/codegen/optimizing/passes/README.md</code>, <code>backend/build/README.md</code>, <code>codegen/quick/src/scalars/intrinsics.rt</code></li>
+<li><code>x86-model/x86/README.md</code> and <code>x86-model/x86/docs/MEMORY.md</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-1">
+<p>rattle/logic/semantics/machine/tests/src/Litmus.antt:96 (the comment) and 108–112 (<code>store_buffering</code>). <a href="#fr-1-1">↩</a></p>
+</li>
+<li id="footnote-2">
+<p>rattle/logic/semantics/machine/tests/src/Threads.antt:172–177. <a href="#fr-2-1">↩</a></p>
+</li>
+<li id="footnote-3">
+<p>x86-model/x86/docs/MEMORY.md:11–14. <a href="#fr-3-1">↩</a></p>
+</li>
+<li id="footnote-4">
+<p>x86-model/x86/docs/MEMORY.md:16. <a href="#fr-4-1">↩</a></p>
+</li>
+<li id="footnote-5">
+<p>x86-model/x86/docs/MEMORY.md:3. The count is of the numbered <code>###</code> entries; the memory-type group is unnumbered. <a href="#fr-5-1">↩</a></p>
+</li>
+<li id="footnote-6">
+<p>x86-model/x86/README.md:37. <a href="#fr-6-1">↩</a></p>
+</li>
+<li id="footnote-7">
+<p>rattle/logic/semantics/README.md:16. <a href="#fr-7-1">↩</a></p>
+</li>
+<li id="footnote-8">
+<p>rattle/logic/semantics/machine/src/History.antt:6–7. <a href="#fr-8-1">↩</a></p>
+</li>
+<li id="footnote-9">
+<p>rattle/logic/semantics/machine/src/History.antt:61. <a href="#fr-9-1">↩</a></p>
+</li>
+<li id="footnote-10">
+<p>rattle/logic/semantics/machine/src/History.antt:50–55. <a href="#fr-10-1">↩</a></p>
+</li>
+<li id="footnote-11">
+<p>rattle/logic/semantics/machine/src/History.antt:107. <a href="#fr-11-1">↩</a></p>
+</li>
+<li id="footnote-12">
+<p>rattle/logic/semantics/machine/tests/src/Races.antt has the tests. The quoted sentence is from rattle/logic/semantics/README.md:74. <a href="#fr-12-1">↩</a></p>
+</li>
+<li id="footnote-13">
+<p>rattle/logic/semantics/machine/tests/src/Races.antt:84–88 and rattle/logic/semantics/machine/tests/src/Threads.antt:243–244. <a href="#fr-13-1">↩</a></p>
+</li>
+<li id="footnote-14">
+<p>rattle/logic/semantics/machine/src/Machine.antt:134. <a href="#fr-14-1">↩</a></p>
+</li>
+<li id="footnote-15">
+<p>rattle/logic/semantics/machine/src/World.antt:211–212. <a href="#fr-15-1">↩</a></p>
+</li>
+<li id="footnote-16">
+<p>rattle/logic/semantics/README.md:73. <a href="#fr-16-1">↩</a></p>
+</li>
+<li id="footnote-17">
+<p>rattle/library/core/src/sync/atomic.rt:12. <a href="#fr-17-1">↩</a></p>
+</li>
+<li id="footnote-18">
+<p>rattle/docs/REFERENCE.md:463. <a href="#fr-18-1">↩</a></p>
+</li>
+<li id="footnote-19">
+<p>rattle/library/core/src/sync/atomic.rt:24–31. <a href="#fr-19-1">↩</a></p>
+</li>
+<li id="footnote-20">
+<p>rattle/logic/semantics/machine/src/History.antt:134. <a href="#fr-20-1">↩</a></p>
+</li>
+<li id="footnote-21">
+<p>rattle/logic/semantics/machine/tests/src/Threads.antt:144–146. <a href="#fr-21-1">↩</a></p>
+</li>
+<li id="footnote-22">
+<p>rattle/logic/semantics/machine/src/History.antt:140. <a href="#fr-22-1">↩</a></p>
+</li>
+<li id="footnote-23">
+<p>rattle/RELATED_WORK.md:78. <a href="#fr-23-1">↩</a></p>
+</li>
+<li id="footnote-24">
+<p>rattle/logic/semantics/machine/tests/src/Litmus.antt:108–136 and rattle/logic/semantics/machine/tests/src/Threads.antt:144–146. <a href="#fr-24-1">↩</a></p>
+</li>
+<li id="footnote-25">
+<p>Each test checks that its outcome is reachable under acquire/release and unreachable under <code>SeqCst</code>. The MP test uses acquire/release only, so its <code>SeqCst</code> cell is inferred from <code>SeqCst</code> being stronger. <a href="#fr-25-1">↩</a></p>
+</li>
+<li id="footnote-26">
+<p>rattle/logic/semantics/README.md:75. <a href="#fr-26-1">↩</a></p>
+</li>
+<li id="footnote-27">
+<p>rattle/logic/semantics/machine/src/History.antt:69. <a href="#fr-27-1">↩</a></p>
+</li>
+<li id="footnote-28">
+<p>rattle/logic/semantics/machine/src/World.antt:179–180. <a href="#fr-28-1">↩</a></p>
+</li>
+<li id="footnote-29">
+<p>rattle/logic/semantics/machine/src/World.antt:129. <a href="#fr-29-1">↩</a></p>
+</li>
+<li id="footnote-30">
+<p>rattle/compiler/backend/codegen/quick/src/scalars/intrinsics.rt:338. That a <code>SeqCst</code> load is a plain <code>MOV</code> is inferred from the comment in <code>World.antt</code>. <a href="#fr-30-1">↩</a></p>
+</li>
+<li id="footnote-31">
+<p>rattle/logic/sep/src/Operations/SeqCst.antt:4–5. <a href="#fr-31-1">↩</a></p>
+</li>
+<li id="footnote-32">
+<p>rattle/logic/contracts/tests/src/Threads/Sync/SeqCst.antt. <a href="#fr-32-1">↩</a></p>
+</li>
+<li id="footnote-33">
+<p>rattle/logic/README.md:211. <a href="#fr-33-1">↩</a></p>
+</li>
+<li id="footnote-34">
+<p>rattle/compiler/backend/refinement/threads/src/Theorem.antt:46. <a href="#fr-34-1">↩</a></p>
+</li>
+<li id="footnote-35">
+<p>rattle/compiler/backend/refinement/threads/src/Proofs/Theorem.antt:119. <a href="#fr-35-1">↩</a></p>
+</li>
+<li id="footnote-36">
+<p>rattle/compiler/backend/refinement/DETAILS.md:125. <a href="#fr-36-1">↩</a></p>
+</li>
+<li id="footnote-37">
+<p>rattle/compiler/backend/refinement/function/src/Operations.antt:134–138. <a href="#fr-37-1">↩</a></p>
+</li>
+<li id="footnote-38">
+<p>rattle/compiler/backend/refinement/function/src/Processor.antt:58. <a href="#fr-38-1">↩</a></p>
+</li>
+<li id="footnote-39">
+<p>The logic README and the backend arrived in Rattle’s repository in the same initial commit, so the history doesn’t show which sentence came first. <a href="#fr-39-1">↩</a></p>
+</li>
+<li id="footnote-40">
+<p>rattle/logic/README.md:212. <a href="#fr-40-1">↩</a></p>
+</li>
+<li id="footnote-41">
+<p>rattle/logic/semantics/machine/src/World.antt:146–168 (<code>perform_atomic</code>) and <code>insert_message</code> in rattle/logic/semantics/machine/src/History.antt:140. <a href="#fr-41-1">↩</a></p>
+</li>
+<li id="footnote-42">
+<p>rattle/logic/semantics/README.md:72. <a href="#fr-42-1">↩</a></p>
+</li>
+<li id="footnote-43">
+<p>rattle/library/core/src/sync/atomic/updates.rt:136–149, inside the <code>retrying</code> macro. <a href="#fr-43-1">↩</a></p>
+</li>
+<li id="footnote-44">
+<p>rattle/logic/semantics/machine/tests/src/Fetching.antt:35–44. <a href="#fr-44-1">↩</a></p>
+</li>
+<li id="footnote-45">
+<p>rattle/logic/semantics/machine/src/Fairness.antt:79–81. <a href="#fr-45-1">↩</a></p>
+</li>
+<li id="footnote-46">
+<p>rattle/RELATED_WORK.md:86. <a href="#fr-46-1">↩</a></p>
+</li>
+<li id="footnote-47">
+<p>rattle/logic/semantics/machine/src/Fairness.antt:76–77. <a href="#fr-47-1">↩</a></p>
+</li>
+<li id="footnote-48">
+<p>rattle/logic/README.md:207. <a href="#fr-48-1">↩</a></p>
+</li>
+<li id="footnote-49">
+<p>rattle/logic/README.md:151. <a href="#fr-49-1">↩</a></p>
+</li>
+<li id="footnote-50">
+<p>rattle/logic/contracts/tests/src/Threads/Sync/FutexProtocol.antt:4. <a href="#fr-50-1">↩</a></p>
+</li>
+<li id="footnote-51">
+<p>rattle/logic/semantics/README.md:100. <a href="#fr-51-1">↩</a></p>
+</li>
+<li id="footnote-52">
+<p>rattle/logic/README.md:34. <a href="#fr-52-1">↩</a></p>
+</li>
+<li id="footnote-53">
+<p>rattle/logic/sep/src/Assertion.antt:4–5. <a href="#fr-53-1">↩</a></p>
+</li>
+<li id="footnote-54">
+<p>rattle/logic/ownership/src/Word.antt:4. <a href="#fr-54-1">↩</a></p>
+</li>
+<li id="footnote-55">
+<p>rattle/logic/ownership/src/Word.antt:23. <a href="#fr-55-1">↩</a></p>
+</li>
+<li id="footnote-56">
+<p>rattle/RELATED_WORK.md:104. <a href="#fr-56-1">↩</a></p>
+</li>
+<li id="footnote-57">
+<p>rattle/logic/contracts/tests/src/Threads/Sync/Counting.antt:4. <a href="#fr-57-1">↩</a></p>
+</li>
+<li id="footnote-58">
+<p>rattle/logic/contracts/tests/src/Threads/Sync/BrokenCode.antt:44–46. <a href="#fr-58-1">↩</a></p>
+</li>
+<li id="footnote-59">
+<p>rattle/logic/contracts/tests/src/Threads/Sync/Broken.antt:105–106. <a href="#fr-59-1">↩</a></p>
+</li>
+<li id="footnote-60">
+<p>rattle/logic/ownership/src/Alive.antt:6. <a href="#fr-60-1">↩</a></p>
+</li>
+<li id="footnote-61">
+<p>rattle/logic/contracts/tests/src/Threads/Sync/Borrowing.antt:4. <a href="#fr-61-1">↩</a></p>
+</li>
+<li id="footnote-62">
+<p>rattle/logic/README.md:36. <a href="#fr-62-1">↩</a></p>
+</li>
+<li id="footnote-63">
+<p>rattle/logic/README.md:182. <a href="#fr-63-1">↩</a></p>
+</li>
+<li id="footnote-64">
+<p>rattle/compiler/backend/refinement/function/README.md:7–9. <a href="#fr-64-1">↩</a></p>
+</li>
+<li id="footnote-65">
+<p>README.md:100, the repository’s top-level README. rattle/RELATED_WORK.md:85 cites it too. <a href="#fr-65-1">↩</a></p>
+</li>
+<li id="footnote-66">
+<p>rattle/compiler/backend/codegen/optimizing/passes/README.md:10. <a href="#fr-66-1">↩</a></p>
+</li>
+<li id="footnote-67">
+<p>rattle/compiler/backend/build/README.md:8. <a href="#fr-67-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch03.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch05.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch03.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch05.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

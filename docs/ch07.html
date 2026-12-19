@@ -1,0 +1,761 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>The untrusted borrow checker - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-7-the-untrusted-borrow-checker"><a class="header" href="#chapter-7-the-untrusted-borrow-checker">Chapter 7. The untrusted borrow checker</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>The hard part of borrow checking is finding lifetimes that work. Checking that a given set of lifetimes works is easy. Rattle keeps those two jobs apart, and only trusts the easy one.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> the logic’s checker, once, from the typing lemmas in <code>logic/typing</code>; each body’s ownership proof is a run of it.</li>
+<li><strong>Proved:</strong> every id in the borrow checker’s tables is in range, so its lookups can’t panic.</li>
+<li><strong>Tested:</strong> that everything passing the borrow check, outside the listed corner cases, has a derivation.</li>
+<li><strong>Trusted:</strong> the logic’s definitions and theorem statements, and the front end that lowers source to MIR.</li>
+<li><strong>Argued:</strong> a borrow-checker bug costs “a good program or a missing proof, never a false theorem”; the code needn’t follow <code>specs/Loans.antt</code>. Exception: a returned closure’s lifetime bounds.</li>
+</ul>
+</div>
+
+<h2 id="71-a-program-that-rust-refuses"><a class="header" href="#71-a-program-that-rust-refuses">7.1 A program that Rust refuses</a></h2>
+<p>Here’s a function from Rattle’s borrow-checker tests:<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup></p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/compiler/borrowck/tests/loans.rt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">struct Pair { a: u8, b: u8 }
+
+fn returned_on_one_path(p: &amp;mut Pair, c: bool) -&gt; &amp;mut u8 {
+    let a = &amp;mut p.a;
+    if c { return a; }
+    p.a = 1;
+    &amp;mut p.b
+}</code></pre>
+<p>It borrows <code>p.a</code>. On one path it hands that borrow to the caller. On the other path it drops the borrow, writes to <code>p.a</code>, and returns a different borrow. The program is safe: on the path that writes <code>p.a</code>, nobody holds <code>a</code> anymore.</p>
+<p>Stable Rust rejects this shape. Its borrow checker sees that <code>a</code> is returned, so the loan of <code>p.a</code> must last as long as the caller’s lifetime. That lifetime covers the whole function body, including the line <code>p.a = 1</code>. So the write conflicts with the loan, and stable rustc reports E0506, “cannot assign to <code>p.a</code> because it is borrowed.”<sup class="footnote-reference" id="fr-n2-1"><a href="#footnote-n2">2</a></sup> Rattle’s test file lists the errors the compiler must print for each function, and it lists none for this one. It does list one for a neighbour, which really is wrong:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/compiler/borrowck/tests/loans.rt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">fn bad_returned_on_both(p: &amp;mut Pair, c: bool) -&gt; &amp;mut u8 {
+    let a = &amp;mut p.a;
+    if c { p.a = 1; }      // error: this is assigned while it is borrowed
+    a
+}</code></pre>
+<p>Strictly, the claim is that a test requires Rattle to accept the first and refuse the second. It rests on the test’s expected output, not on a run of the compiler.<sup class="footnote-reference" id="fr-n3-1"><a href="#footnote-n3">3</a></sup></p>
+<p>That’s the first half of this chapter: a borrow checker that’s more precise than Rust’s. The second half is stranger. Rattle’s borrow checker README starts like this:<sup class="footnote-reference" id="fr-n4-1"><a href="#footnote-n4">4</a></sup></p>
+<blockquote>
+<p>It checks one typed body’s moves, mutability, loans and lifetimes, and changes nothing. It isn’t trusted: a mistake here costs a good program or a missing proof, never a false theorem. <code>specs/</code> has the rules, which the code isn’t proved to follow, and <code>src/lib.rt</code> the interface.</p>
+</blockquote>
+<p>In Rust, the borrow checker is the core of memory safety. If it accepts a bad program, you get a use-after-free in safe code. In Rattle, the borrow checker is treated as an <em>advisor</em>. Its answer is turned into a proof that something else checks. If the advisor is wrong, the proof fails.</p>
+<p>This chapter covers both halves and where they come from. Chapter 5 covered the <em>move</em> side of the borrow checker. This chapter is about <em>loans</em>.</p>
+<h2 id="72-regions-before-rust"><a class="header" href="#72-regions-before-rust">7.2 Regions before Rust</a></h2>
+<p>A <strong>lifetime</strong> (older papers say <strong>region</strong>) is a name for a stretch of a program’s execution during which some memory is valid. A type that mentions a region, such as <code>&amp;'a u8</code>, says “a pointer that is only good while <code>'a</code> lasts.” The type checker’s job is to make sure no pointer is used outside its region.</p>
+<p><strong>Effect systems, late 1980s.</strong> The groundwork came from effect systems. John Lucassen and David Gifford (POPL 1988, “Polymorphic Effect Systems”) gave types an extra part that says <em>which</em> regions of the store an expression reads, writes or allocates in. Regions there were a way to reason about side effects, not yet a way to free memory.</p>
+<p><strong>Tofte and Talpin, 1994.</strong> Mads Tofte and Jean-Pierre Talpin turned regions into a memory manager. Their POPL 1994 paper, and the longer <em>Information and Computation</em> version in 1997, describe a typed call-by-value lambda calculus where every value lives in a region, and regions form a stack. A construct <code>letregion ρ in e</code> creates region <code>ρ</code>, runs <code>e</code>, and frees everything in <code>ρ</code> at once. The key move was <strong>region inference</strong>: the compiler adds the regions and <code>letregion</code>s itself, and a type-and-effect system proves that no value is used after its region is gone. The ML Kit compiler implemented this for Standard ML.</p>
+<p>Two lessons matter here. First, <strong>regions were lexical</strong>: a region lives for a syntactic block, so some programs keep memory alive long after its last use. Second, <strong>inference and checking are different jobs</strong>. Inference <em>finds</em> a region assignment, and a type system with a soundness proof <em>checks</em> it.</p>
+<p><strong>Cyclone, 2002.</strong> Cyclone, a safe dialect of C from Greg Morrisett, Dan Grossman, Trevor Jim, Michael Hicks and others, brought regions to a low-level language with programmer-visible pointers. Grossman et al., “Region-Based Memory Management in Cyclone” (PLDI 2002), gave each pointer type a region, with stack frames as lexical regions, a heap region that lives forever, and dynamic regions. It had <strong>region subtyping</strong>: if region <code>ρ1</code> outlives <code>ρ2</code>, a pointer into <code>ρ1</code> can be used where a pointer into <code>ρ2</code> is expected. Functions were polymorphic in regions, and the compiler filled in most annotations. Rust’s <code>'a</code> and its “outlives” bounds (<code>'a: 'b</code>, <code>T: 'a</code>) descend from this design.</p>
+<p>What neither system had was Rust’s <em>exclusive</em> borrow: a <code>&amp;mut</code> that, while it exists, makes its lender unusable. Cyclone had unique pointers as a separate feature (Chapter 5). Rust fused them. A lifetime in Rust says both “this pointer is valid” and “this place is lent out, so leave it alone.”</p>
+<h2 id="73-rusts-three-borrow-checkers"><a class="header" href="#73-rusts-three-borrow-checkers">7.3 Rust’s three borrow checkers</a></h2>
+<p>Rust has had three ideas of what a lifetime is. Each one accepted more correct programs than the one before.</p>
+<h3 id="lexical-lifetimes-2015"><a class="header" href="#lexical-lifetimes-2015">Lexical lifetimes (2015)</a></h3>
+<p>Rust 1.0 shipped with a borrow checker in which a borrow’s lifetime was a lexical scope, roughly a block of the source. This programmer complaint was typical:</p>
+<div class="snippet-tag">Rust, not Rattle: shown for comparison, not compiled here</div>
+
+<pre><code class="language-rust">let mut v = vec![1, 2, 3];
+let first = &amp;v[0];
+println!("{}", first);
+v.push(4);          // rejected in 2015: `first`'s borrow lasts to the end of the block</code></pre>
+<p>Programmers learned to add braces to end borrows early.</p>
+<h3 id="non-lexical-lifetimes-2018"><a class="header" href="#non-lexical-lifetimes-2018">Non-lexical lifetimes (2018)</a></h3>
+<p>Rust RFC 2094, <em>Non-lexical lifetimes</em> (NLL), written by Niko Matsakis and accepted in 2017, redefined a lifetime as a <strong>set of points in the control-flow graph</strong> of the function’s MIR. A borrow’s lifetime needs to include only the points where the reference might still be used later. That’s a <em>liveness</em> question, the same one a register allocator asks. NLL shipped with the Rust 2018 edition.</p>
+<p>The RFC organized its motivation as numbered “problem cases.” NLL fixed most of them, but it explicitly left problem case #3 unsolved:</p>
+<div class="snippet-tag">Rust, not Rattle: shown for comparison, not compiled here</div>
+
+<pre><code class="language-rust">fn get_default&lt;'m&gt;(map: &amp;'m mut HashMap&lt;u32, String&gt;, key: u32) -&gt; &amp;'m mut String {
+    match map.get_mut(&amp;key) {
+        Some(value) =&gt; value,                 // the borrow escapes to the caller here
+        None =&gt; {
+            map.insert(key, String::new());   // NLL: second mutable borrow of `*map`
+            map.get_mut(&amp;key).unwrap()
+        }
+    }
+}</code></pre>
+<p>The reason is the same as for <code>returned_on_one_path</code>. In NLL, a lifetime is <em>one</em> set of points. The loan from <code>map.get_mut</code> flows into the result on the <code>Some</code> path, so its lifetime has to include everything the caller’s <code>'m</code> includes. For a lifetime that comes from the caller, that is every point in the body, including the <code>None</code> arm. NLL can’t say “this loan is live here <em>if</em> we came by the <code>Some</code> path.” It merges what is true on different paths.</p>
+<h3 id="polonius-2018-onward"><a class="header" href="#polonius-2018-onward">Polonius (2018 onward)</a></h3>
+<p>In April 2018 Niko Matsakis wrote “An alias-based formulation of the borrow checker,” which became the Polonius project. Polonius changes the question. Instead of asking “which points does this lifetime cover?”, it asks “which <strong>loans</strong> might this reference have come from?” A lifetime, renamed an <strong>origin</strong>, is a <em>set of loans</em>, and that set may differ from point to point. A loan is a problem only at a point where some <em>live</em> variable’s origin still contains it, and the program does something the loan forbids.</p>
+<p>That fixes problem case #3. At the <code>None</code> arm, the loan from <code>get_mut</code> is in no live origin. The value that held it was the <code>None</code> itself. The fact that the same loan escapes to the caller <em>on another path</em> doesn’t matter here, because flow along the <code>Some</code> path never reaches the <code>None</code> arm.</p>
+<p>Polonius was written as a set of <strong>Datalog</strong> rules. Datalog is a logic-programming language with no function symbols, so every program terminates and can be evaluated bottom-up to a fixed point. The Rust compiler emits <em>input facts</em> about the function. The Polonius engine (built on Frank McSherry’s <code>datafrog</code> library) derives <em>output facts</em>, including errors. The prototype also had a fast, location-insensitive variant: first check every loan as if it might be anywhere, and only redo the precise, point-by-point analysis if that cheap check reports an error.</p>
+<p>Polonius has been slow to reach stable Rust. The Datalog prototype was costly on some large functions, and later work moved to a reimplementation inside rustc. As of Rust 1.98 (September 2026), stable Rust still uses NLL: it rejects both examples above, and Polonius is available only on nightly.</p>
+<p>Rattle doesn’t wait. The project README says “our borrow checker follows Polonius,”<sup class="footnote-reference" id="fr-n5-1"><a href="#footnote-n5">5</a></sup> and Rattle’s related-work notes credit “Rust RFC 2094, <em>Non-lexical lifetimes</em>, and Polonius: origins, loans and kills.”<sup class="footnote-reference" id="fr-n6-1"><a href="#footnote-n6">6</a></sup></p>
+<h2 id="74-rattles-rules-as-facts"><a class="header" href="#74-rattles-rules-as-facts">7.4 Rattle’s rules, as facts</a></h2>
+<p>Rattle’s borrow checker has a written specification in AnTT, <code>compiler/borrowck/specs/Loans.antt</code>.<sup class="footnote-reference" id="fr-n7-1"><a href="#footnote-n7">7</a></sup> Its core is short enough to show nearly whole. First, the facts the walk over a body produces:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/borrowck/specs/Loans.antt</code></div>
+
+<pre><code class="language-antt">-- What the walk over a typed body finds. An origin is a lifetime in a type, and a loan is a borrow.
+pub record Facts (Step Origin Loan : Type 0) : Type 1 where
+  pub IsFollowedBy : Step → Step → Type 0
+  pub Issues : Step → Loan → Origin → Type 0
+  -- A value goes from a type with the first origin to one with the second.
+  pub Flows : Step → (from to : Origin) → Type 0
+  -- A variable with the origin is still to be used, or the origin is the caller's.
+  pub IsLive : Origin → Step → Type 0
+  pub IsInvariant : Origin → Type 0
+  -- The step overwrites a reference that the loan was taken through.
+  pub Kills : Step → Loan → Type 0
+  -- The step uses the borrowed place in a way that the loan forbids.
+  pub Conflicts : Step → Loan → Type 0
+</code></pre>
+<p>Readers who know Polonius will recognize the shape. Polonius’s fact names have changed over time, so take the middle column as approximate.<sup class="footnote-reference" id="fr-n8-1"><a href="#footnote-n8">8</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Rattle (<code>Loans.antt</code>)</th><th>Polonius input fact (roughly)</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>IsFollowedBy</code></td><td><code>cfg_edge</code></td><td>Control flow</td></tr>
+<tr><td><code>Issues step loan origin</code></td><td><code>loan_issued_at</code></td><td>A borrow expression creates a loan into an origin</td></tr>
+<tr><td><code>Flows step from to</code></td><td><code>subset_base</code></td><td>A value moves from one type’s origin to another’s, so <code>from ⊆ to</code></td></tr>
+<tr><td><code>IsLive origin step</code></td><td><code>origin_live_on_entry</code></td><td>Some variable with this origin is used later</td></tr>
+<tr><td><code>Kills step loan</code></td><td><code>loan_killed_at</code></td><td>The reference the loan went through is overwritten</td></tr>
+<tr><td><code>Conflicts step loan</code></td><td><code>loan_invalidated_at</code></td><td>The step does what the loan forbids</td></tr>
+</tbody>
+</table>
+</div>
+<p>Then the rules. A loan <strong>is held by</strong> an origin at a step if it was issued into it, if it flowed in, or if it was held at the previous step and the origin is still live (<code>issued</code>, <code>flowed</code>, <code>kept</code>). A loan <strong>is alive</strong> at a step if some live origin holds it. A loan <strong>is out</strong> at a step if it was issued earlier, hasn’t been killed, and stays alive along the way. Finally:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/borrowck/specs/Loans.antt</code></div>
+
+<pre><code class="language-antt">  abbrev pub IsRespected : Type 0
+  IsRespected = (step : Step) → IsOut step → ¬ (facts.Conflicts step loan)
+</code></pre>
+<p>A loan is <em>respected</em> if no step where it is out conflicts with it. That’s the whole idea: one record of facts, three inductive definitions and one line.</p>
+<p>One rule has no direct Polonius counterpart that I know of:<sup class="footnote-reference" id="fr-n9-1"><a href="#footnote-n9">9</a></sup></p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/compiler/borrowck/specs/Loans.antt</code></div>
+
+<pre><code class="language-antt">    -- An invariant origin can't change, so it had the loan all along.
+    foreseen : {origin : Origin} {step next : Step}
+        → IsHeldBy origin next
+        → facts.IsFollowedBy step next
+        → facts.IsLive origin next
+        → facts.IsInvariant origin
+        → IsHeldBy origin step
+</code></pre>
+<p>It runs <em>backward</em>. If an invariant origin, such as the <code>'b</code> in <code>&amp;'a mut &amp;'b T</code>, holds a loan at the next step, it held it at this one too. In my reading, this is how the spec handles invariance. A covariant origin can grow as values flow into it. An invariant one is fixed for its whole life, so whatever it ends up holding, it held from the start.</p>
+<p>One caveat from the README: “the code isn’t proved to follow” these rules. As §7.6 shows, nothing in Rattle’s soundness argument needs it to.</p>
+<p><strong>Origins in the answer.</strong> When the check passes, the borrow checker produces a <code>Solution</code>, documented as “The lifetimes that make a body well typed, for the proof generator.”<sup class="footnote-reference" id="fr-n10-1"><a href="#footnote-n10">10</a></sup> Each loan gets a <code>LocalLifetime</code>, “a lifetime that the function begins and ends.” An origin is described by <strong>atoms</strong>, and the doc comment says: “An origin ends with the first of its atoms.” The atoms are <code>Call</code> (lasts for the call, and the type parameters outlive it), <code>Reaches</code> (in a generic function, for an origin that outlives one of the caller’s lifetimes without equalling any), <code>Parameter</code> (one of the caller’s lifetimes), and <code>Local</code> (one loan’s own lifetime). So an origin is literally a set of loans plus some caller lifetimes. Rattle’s related-work notes put it in one line: “a lifetime as a set of loans, which may differ from point to point.”<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup></p>
+<h2 id="75-programs-that-show-their-work"><a class="header" href="#75-programs-that-show-their-work">7.5 Programs that show their work</a></h2>
+<p>Before looking at how Rattle uses that <code>Solution</code>, it helps to see the older idea it relies on.</p>
+<p><strong>Certifying algorithms.</strong> Ross McConnell, Kurt Mehlhorn, Stefan Näher and Pascal Schweitzer surveyed the idea in “Certifying Algorithms” (<em>Computer Science Review</em>, 2011), building on experience with the LEDA algorithms library. A <strong>certifying algorithm</strong> returns, along with its answer, a <strong>witness</strong> that the answer is right. A simple <strong>checker</strong> can then verify the witness. The standard examples:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Question</th><th>“Yes” witness</th><th>“No” witness</th></tr>
+</thead>
+<tbody>
+<tr><td>Is this graph bipartite?</td><td>A 2-coloring</td><td>An odd cycle</td></tr>
+<tr><td>Is this graph planar?</td><td>A planar embedding</td><td>A Kuratowski subgraph</td></tr>
+<tr><td>Is this flow maximum?</td><td>A cut of equal capacity</td><td>An augmenting path</td></tr>
+</tbody>
+</table>
+</div>
+<p>The point is the asymmetry. The algorithm may be long, clever and buggy. The checker is short and simple. If you trust the checker, you don’t need to trust the algorithm, <em>for this run</em>. A buggy algorithm can’t fool the checker. It can only fail to produce a witness. Manuel Blum and Sampath Kannan’s work on programs that check their work (late 1980s) is an earlier relative.</p>
+<p><strong>LCF and the de Bruijn criterion.</strong> Proof assistants found the same idea from another direction. Robin Milner’s Stanford LCF (1972) was an interactive proof checker. Edinburgh LCF, later in the 1970s, introduced the language ML and made “theorem” an abstract type whose only constructors were the inference rules. Any tactic, however complicated, could only produce theorems by calling those rules, so tactics didn’t need to be trusted. Around the same time, N. G. de Bruijn’s Automath produced explicit proof objects that a small checker could verify. Requiring that a system’s proofs can be checked by a small, independent program later came to be called the <strong>de Bruijn criterion</strong>. Chapter 14 tells this story properly.</p>
+<p><strong>Proof-carrying code and typed assembly.</strong> George Necula and Peter Lee applied the idea to untrusted code (OSDI 1996; Necula, POPL 1997). A code producer ships a binary with a proof that it obeys a safety policy. The consumer checks the proof and runs the code without trusting the producer or its compiler. Greg Morrisett, David Walker, Karl Crary and Neal Glew’s Typed Assembly Language (POPL 1998) did something similar with types: a compiler emits annotated assembly that a simple type checker verifies.</p>
+<p><strong>The compiler’s version.</strong> Compilers have used this structure for a long time, often without the name:</p>
+<ul>
+<li><strong>GHC</strong> elaborates Haskell into Core, an explicitly typed language (System FC). Its type inference is large and complicated. A much smaller pass, Core Lint, re-checks the Core. Core Lint isn’t proved correct, but it is a separate, simpler checker for the output of an untrusted inference engine.</li>
+<li><strong>CompCert</strong> doesn’t verify its graph-coloring register allocator. It runs the allocator as untrusted code and verifies its output with a validator that <em>is</em> proved correct. Chapter 11 covers this kind of translation validation.</li>
+<li><strong>SAT solvers</strong> emit proofs of unsatisfiability in formats such as DRAT, which a small checker verifies.</li>
+</ul>
+<p><strong>Proof by reflection.</strong> One more ingredient. In a proof assistant, you can write a <em>decision procedure</em> as a function inside the logic, prove once that whenever it returns <code>true</code> the property holds, and then prove each instance by <em>running</em> the function. Samuel Boutin described this for Coq in 1997, and it was central to Georges Gonthier’s Coq proof of the four colour theorem. The cost of a proof becomes the cost of a computation, and the trusted part is the kernel’s evaluator plus one soundness lemma.</p>
+<p><strong>Where borrow checkers stand.</strong> Most borrow checkers aren’t built like this. rustc’s borrow checker is a large, unverified analysis, and a bug in it is a soundness bug in Rust. RustBelt (Jung et al., POPL 2018) proved Rust’s type system sound in a <em>semantic</em> model, but that is a proof about an idealized type system, not about rustc’s implementation. Verifiers built on rustc, such as Prusti, Creusot and Verus, generally take rustc’s verdict on lifetimes as given.<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup> Some research tools move toward checking instead. The Aeneas project, for example, has its own symbolic semantics for borrows. Ho, Fromherz and Protzenko (ICFP 2024) proved that semantics sound with respect to a lower-level memory model. But a borrow checker for a full Rust-like language whose every answer is re-checked by a proved checker is, as far as I know, unusual. Rattle has one.</p>
+<h2 id="76-from-an-answer-to-a-proof"><a class="header" href="#76-from-an-answer-to-a-proof">7.6 From an answer to a proof</a></h2>
+<p>Here’s the pipeline for one function body, as the Rattle docs describe it.<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup></p>
+<pre><code>typed body ──► borrow checker ──► Solution ──► derivation chooser ──► Derivation
+ (MIR)         (untrusted)         (origins,     (untrusted)            (list of rules,
+                                    atoms,                                as data)
+                                    liveness)                                │
+                                                                             ▼
+                                         AnTT runs the checker on it ◄── proof terms
+                                         (the checker is proved once)
+                                                     │
+                                                     ▼
+                                         ownership discharged; named goals
+                                         about values left for the author
+</code></pre>
+<h3 id="the-derivation"><a class="header" href="#the-derivation">The derivation</a></h3>
+<p>The derivation crate’s README opens:<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup></p>
+<blockquote>
+<p>A derivation lists the typing rules that prove a typed body. This crate chooses one from the borrow checker’s answer, and <code>../proof-terms</code> turns it into goals and a proof. A function’s theorem mentions neither, so nothing here is trusted.</p>
+</blockquote>
+<p>A <strong>derivation</strong> is the term a type theorist would expect: a tree (here, a sequence) of typing-rule applications. The chooser walks the body once, keeps a context, and picks a rule for each statement. Its doc comment states the fallback: “If a rule’s condition fails and a ghost step would fix that, the step goes first. If none would, the statement is proved by hand.”<sup class="footnote-reference" id="fr-n15-1"><a href="#footnote-n15">15</a></sup></p>
+<h3 id="the-checker"><a class="header" href="#the-checker">The checker</a></h3>
+<p>The derivation is data. A checker in the logic library, <code>logic/checker</code>, reads it:<sup class="footnote-reference" id="fr-n16-1"><a href="#footnote-n16">16</a></sup></p>
+<blockquote>
+<p>A generated proof gives this checker a derivation, as data. The checker tests that each rule applies, and reads off the goals that are left for the author. It is proved once, from the lemmas in <code>../typing</code>. So a function’s theorem is an ordinary triple that doesn’t mention it, and each rule can still be used by hand.</p>
+</blockquote>
+<p>This is proof by reflection, applied to typing. The checker is an AnTT function. Its soundness is one theorem, proved once. Each function body’s proof is mostly a <em>computation</em>: AnTT evaluates the checker on that body’s derivation. The checker README states the design: “<strong>The state is the lemmas’ own.</strong> A variable’s loans are the tree that the typing rules use, and the checker runs their conditions on it. Nothing is symbolic.”<sup class="footnote-reference" id="fr-n17-1"><a href="#footnote-n17">17</a></sup></p>
+<p>Two details close off the obvious ways an untrusted derivation could lie.</p>
+<ol>
+<li><strong>It can’t describe a different program.</strong> “<strong>The steps give the code.</strong> <code>Lowering</code> turns them into MIR, which has to compute to the function’s own. The checker never parses MIR.” The derivation’s steps are turned back into MIR, and that has to match the real function’s MIR. A derivation for some other, safer program won’t match.<sup class="footnote-reference" id="fr-n18-1"><a href="#footnote-n18">18</a></sup></li>
+<li><strong>It can’t sneak in a value claim.</strong> “<strong>Values are apart from ownership.</strong> <code>Checking</code> never sees a model, and <code>Goals</code> never sees a loan.” Ownership is decided by computation. Anything about values becomes an explicit, named goal that the author has to prove, and the derivation can’t hide one.<sup class="footnote-reference" id="fr-n19-1"><a href="#footnote-n19">19</a></sup></li>
+</ol>
+<h3 id="the-context-is-the-borrow-checkers-state"><a class="header" href="#the-context-is-the-borrow-checkers-state">The context is the borrow checker’s state</a></h3>
+<p>The most interesting design choice is in the typing rules themselves:<sup class="footnote-reference" id="fr-n20-1"><a href="#footnote-n20">20</a></sup></p>
+<blockquote>
+<p><strong>A context is the borrow checker’s state.</strong> Each variable has a tree of the loans that <em>may</em> be out, and of what may be moved (<code>Loans</code>). A rule’s condition is the borrow checker’s, and it computes. A join only adds to the tree, so it needs no cases.</p>
+</blockquote>
+<p>In a textbook type system, a context maps variables to types. Here it also records, for each part of each variable, which loans <em>may</em> be outstanding. The data type is plain:<sup class="footnote-reference" id="fr-n21-1"><a href="#footnote-n21">21</a></sup> a node has <code>Marks</code> (writers, readers, whether it may be moved, whether it may be broken) and three children, <code>left</code>, <code>right</code> and <code>behind</code> (behind a pointer). The comment above it says “It is the borrow checker’s state, as a tree.”</p>
+<p>The word <em>may</em> does the work. At a join of two branches, the context is the union of the two incoming ones. A loan that is out on either path is treated as possibly out. That’s a sound over-approximation, and because a union never needs a case split, “it needs no cases.” This is the same “may” information a dataflow analysis computes, but now it’s the context of a typing judgment with a semantic meaning in separation logic.</p>
+<p>Three more ideas from the same README make this work for Rust-shaped code:</p>
+<ul>
+<li>“<strong>Between statements no borrow is open.</strong> A <code>&amp;mut</code> whose parts are lent is <em>parked</em>: closed with contents that will be whole by the time its lifetime ends. So lifetimes end in any order, and a context is a formula that a coroutine can store.”<sup class="footnote-reference" id="fr-n22-1"><a href="#footnote-n22">22</a></sup> Lifetimes ending “in any order” matters. Rattle’s older rules were simpler here: the logic’s README notes that they “end lifetimes only in stack order,” and that <code>typing</code> supersedes them.<sup class="footnote-reference" id="fr-n23-1"><a href="#footnote-n23">23</a></sup> Polonius-style code doesn’t end borrows in stack order, so the logic can’t require it.</li>
+<li>“<strong>Shared loans are pushed down to the leaves.</strong> Each leaf is lent to an atom of its own, which lasts as long as any loan of it does. So a whole and a part can be shared at once, and either loan can end first.”<sup class="footnote-reference" id="fr-n24-1"><a href="#footnote-n24">24</a></sup></li>
+</ul>
+<h3 id="where-problem-case-3-lives-in-the-logic"><a class="header" href="#where-problem-case-3-lives-in-the-logic">Where problem case #3 lives in the logic</a></h3>
+<p>The borrow checker’s <code>Solution</code> has a field documented as “Where the caller has a loan that it gets only on some paths.”<sup class="footnote-reference" id="fr-n25-1"><a href="#footnote-n25">25</a></sup> The typing library has a module for exactly that case, <code>logic/typing/src/Rules/Escapes.antt</code>, whose header comment reads:<sup class="footnote-reference" id="fr-n26-1"><a href="#footnote-n26">26</a></sup></p>
+<blockquote>
+<p>A loan that reaches the caller on only some paths. There its atom never ends, so types can drop it.</p>
+</blockquote>
+<p>My interpretation: on the path where the loan escapes, its atom is the caller’s and never ends inside this function. On the other path, the derivation is free to end the loan locally, and the context, being a “may” tree, records only what can still be out <em>there</em>. The logic supports Polonius’s precision with a rule that is local to each path. It doesn’t have to reason about a single global lifetime.<sup class="footnote-reference" id="fr-n27-1"><a href="#footnote-n27">27</a></sup></p>
+<p>The derivation README is candid that this isn’t complete. Its list of statements with no rule includes: “Returning a loan on only one path, where its lifetime is invariant, is inside a <code>dyn</code> or a function pointer, or is in a variable that is partly lent or moved.”<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup> Those need a proof by hand.</p>
+<h3 id="ghost-names-instead-of-prophecies"><a class="header" href="#ghost-names-instead-of-prophecies">Ghost names instead of prophecies</a></h3>
+<p>A <code>&amp;mut</code> contract talks about the reference’s final value (<code>x.new</code> in Rattle’s clauses). RustHornBelt (Matsushita et al., PLDI 2022) modelled that with <em>prophecy variables</em>: a ghost variable whose value is decided in the future. Rattle takes a different route: “<strong>A <code>&amp;mut</code> has a ghost name that tracks its value.</strong> Its lender learns the last value, with no prophecy.”<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> The typing README draws the consequence that matters here: “Ownership never depends on a last value, so there are no prophecies.”<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> The derivation README says the resulting facts “work like observations of prophecies, but are built on ghost names.”<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup> That keeps the borrow-checking part of the proof free of values, so it can be computed. Chapter 8 returns to prophecies.</p>
+<p>A related choice: “<strong>Sharing is delayed.</strong> A shared place stays a full borrow until someone looks into it, so no spec has to pass a type’s laws.”<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup> In my reading, this lets the borrow checker’s view of <code>&amp;</code>, just a reader mark in the tree, line up cheaply with the logic’s.</p>
+<h2 id="77-what-a-bug-can-and-cant-cause"><a class="header" href="#77-what-a-bug-can-and-cant-cause">7.7 What a bug can and can’t cause</a></h2>
+<p>Rattle’s threat model has one line on this: “The borrow checker and proof generator are not trusted, since AnTT checks their output.”<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup> Here’s what that means in practice, case by case.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>The borrow checker…</th><th>In a verified build</th><th>In a build without proofs</th></tr>
+</thead>
+<tbody>
+<tr><td>Rejects a correct program</td><td>You get an error and must rewrite the code. “A good program” is lost.</td><td>Same</td></tr>
+<tr><td>Accepts an unsafe body</td><td>The chooser finds no rule for some statement, so it asks for a proof by hand, which can’t be given. Or AnTT rejects the generated proof, which the derivation README calls “a bug in the compiler.” Either way, “a missing proof.”<sup class="footnote-reference" id="fr-n34-1"><a href="#footnote-n34">34</a></sup></td><td>Nothing else checks. Memory can be corrupted.</td></tr>
+<tr><td>Returns wrong lifetimes in <code>Solution</code></td><td>Rule conditions fail when the checker computes them. The proof doesn’t go through.</td><td>The docs are silent; the <code>Solution</code> is described as being “for the proof generator”</td></tr>
+<tr><td>Picks lifetime bounds for a returned closure</td><td>See the exception below</td><td>—</td></tr>
+<tr><td>Lets a linear value leak</td><td>No theorem becomes false (Chapter 5)</td><td>Same</td></tr>
+<tr><td>Gets ill-formed input from an earlier pass</td><td>It can’t panic. It reports <code>Error::IllFormed</code>.</td><td>Same</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>The exception.</strong> The detailed threat model names one place where the borrow checker’s choices leak into a statement:<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup></p>
+<blockquote>
+<p>The borrow checker and the generator of proofs aren’t trusted, since AnTT checks what they produce. But a returned closure’s contract assumes bounds between lifetimes that the borrow checker and the prover’s <code>closures/nested.rt</code> pick, and its maker’s theorem doesn’t show them. So a bug in those could leave a library’s theorem saying nothing of that closure. A verdict shows them at each call.</p>
+</blockquote>
+<p>The failure mode is still not “false theorem.” It’s an <em>empty</em> one: the library’s theorem may say nothing about that closure. A whole program’s verdict prints the assumed bounds at each call, so a reader can see them. That’s a mitigation that needs a human to read the verdict, not a check.</p>
+<p><strong>Without proofs.</strong> The threat model is blunt: “Rattle makes no guarantees for a program that’s built without proofs, where even safe code can corrupt memory.”<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup> The detailed threat model has a section titled “Safe code can corrupt memory in an unproved build.” It lists known cases, several about lifetimes, for example: “A closure, a function’s name, an async block or a returned <code>impl Trait</code> can be <code>'static</code> while its associated type borrows.” It adds: “No case that we tried gets a verdict, but some stop only because proofs don’t support them yet.”<sup class="footnote-reference" id="fr-n37-1"><a href="#footnote-n37">37</a></sup> That last clause is worth reading slowly. My reading: in some of these cases, what stands between you and a use-after-free in a verified build is the <em>incompleteness</em> of the proof generator, not a deliberate check. The theorem is still sound. The protection just isn’t where you’d guess.</p>
+<p>So the untrusted design changes <em>what kind</em> of bug the borrow checker can have. In Rust, a borrow-checker bug is a soundness bug. In a verified Rattle build, it’s a usability bug: a refused program, a goal you can’t prove, or, in the closure case, a theorem that says less than you think.</p>
+<p><strong>What still has to be trusted.</strong> The checker’s proof is only as meaningful as the definitions it’s stated in, which the threat model lists as trusted (“The definitions”). The front end is trusted too: “Proofs are about MIR, so a bug in lowering source to MIR or in reading a contract means that we verify the wrong program or statement.”<sup class="footnote-reference" id="fr-n38-1"><a href="#footnote-n38">38</a></sup></p>
+<p><strong>And the borrow checker’s own code.</strong> The borrow checker is a Rattle program, and it does carry some proofs, though not of correctness. Its README: “Every id in <code>Facts</code> and <code>Tables</code> is proved to be in range, so their lookups can’t panic,” and “It can’t panic on a body that an earlier pass got wrong.”<sup class="footnote-reference" id="fr-n39-1"><a href="#footnote-n39">39</a></sup> <code>specs/Allows.antt</code> lists, per function, what each may do beyond its bounds’ methods, such as allocate.<sup class="footnote-reference" id="fr-n40-1"><a href="#footnote-n40">40</a></sup> In my reading, this is the right split: prove that the advisor can’t crash or misbehave, and check its <em>answers</em> instead of proving it right.</p>
+<h2 id="78-fast-in-the-common-case"><a class="header" href="#78-fast-in-the-common-case">7.8 Fast in the common case</a></h2>
+<p>A borrow checker runs on every function of every build. An untrusted one that’s also slow would be a hard sell. Several of the README’s “big ideas” are about cost.</p>
+<p><strong>Cheap first, precise only when needed.</strong> “<strong>A borrow may be returned on one path and end on another.</strong> Each loan is first checked as if every flow held at every step, which is fast. Only a loan that fails is followed path by path.”<sup class="footnote-reference" id="fr-n41-1"><a href="#footnote-n41">41</a></sup> In my reading, this is the same two-tier strategy as Polonius’s location-insensitive pre-pass, though the Rattle docs don’t make the comparison. Most loans pass the coarse check, so most functions never pay for path sensitivity. The code has an even earlier filter, <code>is_brief</code>, for a loan that “stays in one local, which is moved before any jump or other access to the lender,” with the comment “Most loans are like that.”<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup></p>
+<p><strong>Work proportional to borrows.</strong><sup class="footnote-reference" id="fr-n43-1"><a href="#footnote-n43">43</a></sup></p>
+<blockquote>
+<p><strong>Work is in proportion to the borrows.</strong> The second walk ignores what can neither hold a loan nor be lent, liveness is computed only for what holds a loan, and the state for moves covers only what is in scope. Loans that flow to many origins share one search (<code>src/loans/wide.rt</code>), and a long search stops if its loan is alive at no step that conflicts with it (<code>src/loans/threats.rt</code>).</p>
+</blockquote>
+<p><strong>No trait solving.</strong> “<strong>A type’s lifetimes are a flat list,</strong> so subtyping is a zip. Every bound comes with its witness, so there is no trait solving, and a witness that holds at any lifetimes is skipped.”<sup class="footnote-reference" id="fr-n44-1"><a href="#footnote-n44">44</a></sup> By the time a body reaches the borrow checker, the type checker has already resolved every bound to a witness, which is how Rattle’s generics work (Chapter 6). The borrow checker only has to check lifetime constraints <em>inside</em> those witnesses, and caches and reuses what it can.<sup class="footnote-reference" id="fr-n45-1"><a href="#footnote-n45">45</a></sup></p>
+<p><strong>Nothing recurses.</strong> “<strong>Nothing recurses.</strong> Walks keep their stacks on the heap, and the functions that read types and witnesses are the steps of one machine.”<sup class="footnote-reference" id="fr-n46-1"><a href="#footnote-n46">46</a></sup> My interpretation: this links back to Chapter 1. The borrow checker is a Rattle program, and Rattle’s theorems allow a stack overflow at any call. Recursion over a deeply nested type would be <em>allowed</em> to crash, and nothing could rule it out. A heap-allocated work stack turns that into ordinary memory use.<sup class="footnote-reference" id="fr-n47-1"><a href="#footnote-n47">47</a></sup></p>
+<p><strong>The checker in the logic is cheap too.</strong> Its README keeps variables in a tree “so a step’s cost hardly grows with their number,” makes “<strong>A type is a number</strong>,” and handles drop flags, the classic source of case blowup, by separate <em>ties</em>, so “flags are never combined.”<sup class="footnote-reference" id="fr-n48-1"><a href="#footnote-n48">48</a></sup></p>
+<p><strong>A cap that makes it strict.</strong> One corner case is a performance limit in disguise: “Equal parts of one witness share their lifetimes, if each would have over 2,048.”<sup class="footnote-reference" id="fr-n49-1"><a href="#footnote-n49">49</a></sup> In my reading, past that size the checker gives up some precision to stay fast, so some correct programs may be refused. That’s allowed because the borrow checker is untrusted: being strict only costs programs, never soundness.</p>
+<h2 id="79-strict-on-purpose"><a class="header" href="#79-strict-on-purpose">7.9 Strict on purpose</a></h2>
+<p>The README’s “Corner cases” section has two lists,<sup class="footnote-reference" id="fr-n50-1"><a href="#footnote-n50">50</a></sup> one of what the checker is strict about and one of what it’s lenient about. Strictness costs some good programs. Leniency is safe only where something else makes it safe. A few entries show the reasoning.</p>
+<p><strong>Implied bounds and <code>for&lt;'a&gt;</code>.</strong><sup class="footnote-reference" id="fr-n51-1"><a href="#footnote-n51">51</a></sup></p>
+<blockquote>
+<p>A <code>for&lt;'a&gt;</code> ranges only over the lifetimes at which its types are well formed. What they need to outlive <code>'a</code> is invariant, as <code>T</code> is in <code>fn(&amp;T)</code> and <code>fn(&amp;[T])</code>.</p>
+</blockquote>
+<p>and</p>
+<blockquote>
+<p>A value keeps its type’s <code>for&lt;..&gt;</code>, and the order of the lifetimes there. So an <code>fn(&amp;u8)</code> isn’t an <code>fn(&amp;'static u8)</code> or an <code>fn(A)</code>, and the same holds of a <code>dyn Fn</code>. A function’s name or a closure coerces to any of them.</p>
+</blockquote>
+<p>In Rust, <code>for&lt;'a&gt; fn(&amp;'a u8)</code> is a subtype of <code>fn(&amp;'static u8)</code>: you can instantiate the binder. Combined with <em>implied bounds</em> (a type <code>&amp;'a &amp;'b T</code> implies <code>'b: 'a</code>), that subtyping is the root of a long-standing Rust soundness hole, issue #25860. A function’s implied bounds get lost when its pointer type is weakened by variance. In my reading, Rattle’s two rules close that door from both sides.<sup class="footnote-reference" id="fr-n52-1"><a href="#footnote-n52">52</a></sup> A <code>for&lt;'a&gt;</code> only covers lifetimes where its types make sense. And a function <em>value</em> never loses its binder through subtyping. Only a function’s name or a closure, whose body the compiler can re-check, coerces.</p>
+<p><strong>Two-phase borrows.</strong> “A two-phase borrow uses its variable again after the other arguments, so all of that variable’s borrows last until then.”<sup class="footnote-reference" id="fr-n53-1"><a href="#footnote-n53">53</a></sup> Rust lets <code>v.push(v.len())</code> compile by <em>reserving</em> the <code>&amp;mut v</code> and activating it only after the arguments are evaluated. Rattle keeps that, but refuses a write to the reserved place during argument evaluation. The test file expects no error for <code>two_phases</code> and one for <code>bad_write_while_reserved</code>.<sup class="footnote-reference" id="fr-n54-1"><a href="#footnote-n54">54</a></sup></p>
+<p><strong>Match guards.</strong> “A guard can’t change or move its subject, or a pointer to it, even on its way out, as in <code>Some(_) if c || return o</code>.”<sup class="footnote-reference" id="fr-n55-1"><a href="#footnote-n55">55</a></sup> Guards run <em>before</em> an arm is committed, while the scrutinee is still being matched. Rust has had soundness trouble here in the past and uses “fake borrows” to stop guards from mutating what they match on. Rattle is stricter still.</p>
+<p><strong>Linear values in dead arms.</strong> “An arm that is never chosen has to move a value that can’t be dropped, even if a guard above it always has. Remove the arm.”<sup class="footnote-reference" id="fr-n56-1"><a href="#footnote-n56">56</a></sup> Presumably the move checker doesn’t reason about which guards always succeed, so it requires the move in every arm. (Chapter 5 covers why linear values must be moved.)</p>
+<p><strong>Pinned locals.</strong> “A value that can’t be dropped has to be moved, and a local that a borrow has pinned can’t be, unless its type is <code>Unpin</code>.”<sup class="footnote-reference" id="fr-n57-1"><a href="#footnote-n57">57</a></sup> Rattle has pinned places, following withoutboats’s “Pinned Places” design, which the project README credits.<sup class="footnote-reference" id="fr-n58-1"><a href="#footnote-n58">58</a></sup> So the borrow checker tracks <em>pinning</em> as a kind of loan too.</p>
+<p>On the lenient side, the first entry is typical: “Nothing unwinds, so no value is dropped on the way out of a call.”<sup class="footnote-reference" id="fr-n59-1"><a href="#footnote-n59">59</a></sup> Panics abort in Rattle,<sup class="footnote-reference" id="fr-n60-1"><a href="#footnote-n60">60</a></sup> so the checker never considers the unwinding edges that complicate rustc’s analysis. The pattern: strict where precision is expensive or Rust has a history of bugs, lenient where the semantics make it harmless. In a verified build, because the analysis is re-checked, a wrong lenient entry would show up as a missing proof, not a silent hole.</p>
+<p>There’s a second set of corner cases, in the derivation README rather than the borrow checker’s: programs the borrow checker accepts but for which no derivation exists, or for which the derivation leaves a goal that is “false” though the program is fine. Two examples from its list:</p>
+<ul>
+<li>“A drop or a match of an enum, or a replacement behind a reference, while something behind one of the value’s <code>&amp;mut</code>s is still lent.” The advice: “If a pattern such as <code>Ok(List(items))</code> goes behind a <code>&amp;mut</code>, bind that first and match it on its own.”<sup class="footnote-reference" id="fr-n61-1"><a href="#footnote-n61">61</a></sup></li>
+<li>Among false goals: “An element’s invariant is asked before it is mended, at one of the points under ‘Goals’. Borrow the element once instead, as in <code>let item = &amp;mut all[i]</code>.”<sup class="footnote-reference" id="fr-n62-1"><a href="#footnote-n62">62</a></sup></li>
+</ul>
+<p>Here the analysis accepts, but the rules aren’t fine-grained enough to prove it. The derivation README adds: “Everything else that passes the borrow check has a derivation, found with no search. That is tested, and not proved.”<sup class="footnote-reference" id="fr-n63-1"><a href="#footnote-n63">63</a></sup> Completeness is tested. Soundness is proved.</p>
+<h2 id="710-why-build-it-this-way"><a class="header" href="#710-why-build-it-this-way">7.10 Why build it this way</a></h2>
+<p>My interpretation, to close. Tofte and Talpin (1994) foreshadowed the split between <em>inference</em> and <em>checking</em>: inference produced annotations for a type system with a soundness proof. But the ML Kit trusted its inference and didn’t re-check each result. Rattle runs the check inside a proof assistant on every function, so the soundness argument covers <em>this</em> compilation, not just an idealized system. The analysis can then be clever: path sensitivity, the two-tier search and witness reuse would each be a potential soundness bug in rustc, and here each is at worst a usability bug. Chapter 11 finds the same rule in the backend, where a dev-mode pass’s README puts it as “No choice can make code wrong.”<sup class="footnote-reference" id="fr-n64-1"><a href="#footnote-n64">64</a></sup> The logic, for its part, never has to <em>infer</em> a lifetime, so a proof costs evaluation, not search.</p>
+<p>The cost is duplication. There are two models of borrowing, an analysis and a set of typing rules, and every program the first accepts must have a derivation in the second. Where they don’t line up, you get the README’s lists of corner cases and “false goal” causes. Those lists are long, and they’re the price of not trusting the fast part.</p>
+<h2 id="711-summary"><a class="header" href="#711-summary">7.11 Summary</a></h2>
+<ul>
+<li>A <strong>lifetime</strong> (region) names a span of execution during which memory is valid. The idea runs from effect systems through Tofte and Talpin’s region inference (1994) to Cyclone (2002), whose outlives relation Rust inherited.</li>
+<li>Rust went from <strong>lexical</strong> lifetimes to <strong>non-lexical</strong> lifetimes (sets of CFG points, RFC 2094) to <strong>Polonius</strong> (an origin is a set of loans that varies by point). Polonius accepts NLL’s “problem case #3”, a borrow returned on one path and ended on another, and so does Rattle, which “follows Polonius.”</li>
+<li><strong>Certifying algorithms</strong>, LCF, proof-carrying code and proof by reflection share one idea: an untrusted producer emits evidence, and a small trusted checker verifies it.</li>
+<li>Rattle’s borrow checker emits a <code>Solution</code>. An untrusted chooser turns it into a <strong>derivation</strong>, and a checker proved once inside AnTT computes that each rule applies, leaving named goals about values. The context <em>is</em> the borrow checker’s state: a tree of loans that <em>may</em> be out.</li>
+<li>A borrow-checker bug costs “a good program or a missing proof, never a false theorem.” The named exception is a returned closure’s lifetime bounds, which can leave a library’s theorem empty for that closure. Without proofs, safe code can corrupt memory.</li>
+<li>Speed comes from a coarse check first, work in proportion to borrows, no trait solving and no recursion. Strict corner cases sit where Rust has had soundness trouble. Where the analysis is more precise than the rules, the cost is a proof by hand, not a hole.</li>
+</ul>
+<h2 id="712-exercises"><a class="header" href="#712-exercises">7.12 Exercises</a></h2>
+<p><strong>1. Find the flaw.</strong> A reader argues: “Rattle’s borrow-checker README admits the code isn’t proved to follow <code>specs/Loans.antt</code>. So a bug in the borrow checker can make a verified Rattle program unsafe.” Using §7.6 and §7.7, say what is wrong with this argument in a verified build, what is right about it in an unproved build, and which single case the chapter names where a borrow-checker bug changes what a theorem means.</p>
+<p><strong>2. One set of points or many.</strong> Take <code>get_default</code> from §7.3. In NLL terms, list the points the loan from <code>map.get_mut</code> must cover, and say why that includes the <code>None</code> arm. Then, in Polonius terms, say which live origins hold that loan at <code>map.insert</code>. Do the same for <code>returned_on_one_path</code> in §7.1.</p>
+<p><em>Hint:</em> in Polonius, ask what the value that held the loan is on the <code>None</code> path.</p>
+<p><strong>3. Read the tests.</strong> Open <code>rattle/compiler/borrowck/tests/loans.rt</code> and its expected output, <code>loans.stderr</code>. Lines 10 and 11 hold <code>columns</code> and <code>bad_two_elements</code>. Both borrow one element of a slice and write another. Check which one has an expected error, and explain the difference.</p>
+<p><em>Hint:</em> compare what can be equal when <code>i == j</code> in each function.</p>
+<p><strong>4. Read the logic.</strong> Read the header comment of <code>rattle/logic/typing/src/Rules/Escapes.antt</code> and the README of <code>rattle/compiler/proving/derivation</code>, in particular its list of statements with no rule. Write down a variation of <code>returned_on_one_path</code> that falls into one of the listed cases, and say what the derivation chooser would then ask of the author.</p>
+<p><strong>5. Predict, then build.</strong> In a crate built with <code>rattle build --unproved</code>, write <code>returned_on_one_path</code> and <code>bad_returned_on_both</code>. Before building, predict the compiler’s verdict on each, then check it against <code>loans.stderr</code>. Next, move <code>p.a = 1;</code> above the <code>if</code> in <code>returned_on_one_path</code>, and predict again, naming the loan and the step that would conflict.</p>
+<p><em>Hint:</em> an unproved build skips all proofs, so an error here comes from the compiler’s checks, not from AnTT.</p>
+<h2 id="further-reading-for-chapter-7"><a class="header" href="#further-reading-for-chapter-7">Further reading for Chapter 7</a></h2>
+<ul>
+<li>J. M. Lucassen and D. K. Gifford, “Polymorphic Effect Systems,” POPL 1988.</li>
+<li>M. Tofte and J.-P. Talpin, “Implementation of the Typed Call-by-Value λ-Calculus using a Stack of Regions,” POPL 1994; and “Region-Based Memory Management,” <em>Information and Computation</em>, 1997.</li>
+<li>D. Grossman, G. Morrisett, T. Jim, M. Hicks, Y. Wang and J. Cheney, “Region-Based Memory Management in Cyclone,” PLDI 2002.</li>
+<li>N. Matsakis et al., Rust RFC 2094, “Non-lexical lifetimes,” 2017 (see its “problem case #3”).</li>
+<li>N. Matsakis, “An alias-based formulation of the borrow checker,” blog post, April 2018; and the Polonius book and repository (<code>rust-lang/polonius</code>).</li>
+<li>A. Weiss, D. Patterson, N. D. Matsakis and A. Ahmed, “Oxide: The Essence of Rust,” arXiv:1903.00982, 2019 (revised 2021 with O. Gierczak) (provenances as sets of loans).</li>
+<li>R. Jung, J.-H. Jourdan, R. Krebbers and D. Dreyer, “RustBelt: Securing the Foundations of the Rust Programming Language,” POPL 2018.</li>
+<li>Y. Matsushita, X. Denis, J.-H. Jourdan and D. Dreyer, “RustHornBelt,” PLDI 2022.</li>
+<li>S. Ho and J. Protzenko, “Aeneas: Rust Verification by Functional Translation,” ICFP 2022; S. Ho, A. Fromherz and J. Protzenko, “Sound Borrow-Checking for Rust via Symbolic Semantics,” ICFP 2024.</li>
+<li>R. M. McConnell, K. Mehlhorn, S. Näher and P. Schweitzer, “Certifying Algorithms,” <em>Computer Science Review</em> 5(2), 2011.</li>
+<li>M. Blum and S. Kannan, “Designing Programs That Check Their Work,” STOC 1989 (journal version in <em>JACM</em>, 1995).</li>
+<li>M. Gordon, R. Milner and C. Wadsworth, <em>Edinburgh LCF</em>, LNCS 78, 1979.</li>
+<li>G. C. Necula, “Proof-Carrying Code,” POPL 1997.</li>
+<li>G. Morrisett, D. Walker, K. Crary and N. Glew, “From System F to Typed Assembly Language,” POPL 1998.</li>
+<li>S. Boutin, “Using Reflection to Build Efficient and Certified Decision Procedures,” TACS 1997.</li>
+<li>S. Rideau and X. Leroy, “Validating Register Allocation and Spilling,” CC 2010.</li>
+<li>Rust issue #25860, on implied bounds and variance.</li>
+<li>Rattle sources used:
+<ul>
+<li><code>rattle/compiler/borrowck/README.md</code>; <code>specs/Loans.antt</code>; <code>specs/Allows.antt</code>; <code>src/solution.rt</code>; <code>src/loans.rt</code>; <code>src/loans/wide.rt</code>; <code>tests/loans.rt</code> and <code>tests/loans.stderr</code>; <code>tests/returned.rt</code>.</li>
+<li><code>rattle/compiler/proving/derivation/README.md</code>; <code>src/chooser.rt</code>; <code>src/lib.rt</code>.</li>
+<li><code>rattle/logic/README.md</code>; <code>rattle/logic/typing/README.md</code>; <code>logic/typing/src/Loans.antt</code>; <code>logic/typing/src/Rules/Escapes.antt</code>; <code>rattle/logic/checker/README.md</code>.</li>
+<li><code>rattle/docs/THREAT_MODEL.md</code> and <code>THREAT_MODEL_DETAILS.md</code>; <code>rattle/docs/GUIDE.md</code> (“Panics abort”).</li>
+<li><code>README.md</code> (Acknowledgments) and <code>rattle/RELATED_WORK.md</code> (sections <code>compiler/borrowck</code> and <code>compiler/proving/derivation</code>).</li>
+</ul>
+</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-n1">
+<p><code>rattle/compiler/borrowck/tests/loans.rt:34–39</code>; <code>bad_returned_on_both</code> follows at lines 41–45. <a href="#fr-n1-1">↩</a></p>
+</li>
+<li id="footnote-n2">
+<p>Observed with stable rustc 1.98.1. <a href="#fr-n2-1">↩</a></p>
+</li>
+<li id="footnote-n3">
+<p><code>rattle/compiler/borrowck/tests/loans.stderr</code> has an error at 43:12, in <code>bad_returned_on_both</code>, and none for lines 34–39, where <code>returned_on_one_path</code> is. The compiler wasn’t run on these for this book. <a href="#fr-n3-1">↩</a></p>
+</li>
+<li id="footnote-n4">
+<p><code>rattle/compiler/borrowck/README.md:3</code>. <a href="#fr-n4-1">↩</a></p>
+</li>
+<li id="footnote-n5">
+<p><code>README.md:96</code> (Acknowledgments), at the top of Rattle’s repository. <a href="#fr-n5-1">↩</a></p>
+</li>
+<li id="footnote-n6">
+<p><code>rattle/RELATED_WORK.md:129</code>, in the section on <code>compiler/borrowck</code>. <a href="#fr-n6-1">↩</a></p>
+</li>
+<li id="footnote-n7">
+<p><code>rattle/compiler/borrowck/specs/Loans.antt</code>: the <code>Facts</code> record starts at line 6, the <code>foreseen</code> rule at line 32, and <code>IsRespected</code> is defined at line 58. <a href="#fr-n7-1">↩</a></p>
+</li>
+<li id="footnote-n8">
+<p>Rattle’s docs don’t make this mapping. It is this book’s. <a href="#fr-n8-1">↩</a></p>
+</li>
+<li id="footnote-n9">
+<p>Rattle’s docs don’t compare <code>foreseen</code> with Polonius, and the reading of it as the treatment of invariance, below, is this book’s. <a href="#fr-n9-1">↩</a></p>
+</li>
+<li id="footnote-n10">
+<p><code>rattle/compiler/borrowck/src/solution.rt:4</code>. <code>LocalLifetime</code> is documented at line 32, and the atoms from line 44 (“An origin ends with the first of its atoms”) to about line 54. The glosses of the four atoms paraphrase those doc comments. <a href="#fr-n10-1">↩</a></p>
+</li>
+<li id="footnote-n11">
+<p><code>rattle/RELATED_WORK.md:164</code>. <a href="#fr-n11-1">↩</a></p>
+</li>
+<li id="footnote-n12">
+<p>To the author’s knowledge. This is a broad characterization, not a survey of each tool. <a href="#fr-n12-1">↩</a></p>
+</li>
+<li id="footnote-n13">
+<p>Assembled from <code>rattle/compiler/proving/derivation/README.md</code> and <code>rattle/logic/checker/README.md</code>. The hand-off between <code>proof-terms</code> and the checker is simplified. <a href="#fr-n13-1">↩</a></p>
+</li>
+<li id="footnote-n14">
+<p><code>rattle/compiler/proving/derivation/README.md:3</code>. <a href="#fr-n14-1">↩</a></p>
+</li>
+<li id="footnote-n15">
+<p><code>rattle/compiler/proving/derivation/src/chooser.rt:6</code>. <a href="#fr-n15-1">↩</a></p>
+</li>
+<li id="footnote-n16">
+<p><code>rattle/logic/checker/README.md:3</code>. <a href="#fr-n16-1">↩</a></p>
+</li>
+<li id="footnote-n17">
+<p><code>rattle/logic/checker/README.md:7</code>. <a href="#fr-n17-1">↩</a></p>
+</li>
+<li id="footnote-n18">
+<p><code>rattle/logic/checker/README.md:9</code>. <a href="#fr-n18-1">↩</a></p>
+</li>
+<li id="footnote-n19">
+<p><code>rattle/logic/checker/README.md:10</code>. <a href="#fr-n19-1">↩</a></p>
+</li>
+<li id="footnote-n20">
+<p><code>rattle/logic/typing/README.md:7</code>. <a href="#fr-n20-1">↩</a></p>
+</li>
+<li id="footnote-n21">
+<p><code>rattle/logic/typing/src/Loans.antt</code>; the quoted comment is at line 4. <a href="#fr-n21-1">↩</a></p>
+</li>
+<li id="footnote-n22">
+<p><code>rattle/logic/typing/README.md:9</code>. <a href="#fr-n22-1">↩</a></p>
+</li>
+<li id="footnote-n23">
+<p><code>rattle/logic/README.md:233</code>, in its list of limits. The older rules are in <code>logic/contracts/src/Safe</code>, which some tests still use. <a href="#fr-n23-1">↩</a></p>
+</li>
+<li id="footnote-n24">
+<p><code>rattle/logic/typing/README.md:11</code>. <a href="#fr-n24-1">↩</a></p>
+</li>
+<li id="footnote-n25">
+<p><code>rattle/compiler/borrowck/src/solution.rt:97</code>. <a href="#fr-n25-1">↩</a></p>
+</li>
+<li id="footnote-n26">
+<p><code>rattle/logic/typing/src/Rules/Escapes.antt:4</code>. <a href="#fr-n26-1">↩</a></p>
+</li>
+<li id="footnote-n27">
+<p>This reading rests on the module’s header comment and the <code>Solution</code> field’s doc comment, not on a detailed reading of the module’s proofs. <a href="#fr-n27-1">↩</a></p>
+</li>
+<li id="footnote-n28">
+<p><code>rattle/compiler/proving/derivation/README.md:201</code>. <a href="#fr-n28-1">↩</a></p>
+</li>
+<li id="footnote-n29">
+<p><code>rattle/logic/README.md:37</code>. <a href="#fr-n29-1">↩</a></p>
+</li>
+<li id="footnote-n30">
+<p><code>rattle/logic/typing/README.md:8</code>. <a href="#fr-n30-1">↩</a></p>
+</li>
+<li id="footnote-n31">
+<p><code>rattle/compiler/proving/derivation/README.md:9</code>. <a href="#fr-n31-1">↩</a></p>
+</li>
+<li id="footnote-n32">
+<p><code>rattle/logic/README.md:38</code>. <a href="#fr-n32-1">↩</a></p>
+</li>
+<li id="footnote-n33">
+<p><code>rattle/docs/THREAT_MODEL.md:29</code>. <a href="#fr-n33-1">↩</a></p>
+</li>
+<li id="footnote-n34">
+<p>The README’s phrase is at <code>rattle/compiler/proving/derivation/README.md:191</code>. The docs don’t walk through this case step by step. The row follows from the chooser’s fallback (<code>src/chooser.rt</code>) and from the borrow checker README’s “a missing proof, never a false theorem.” <a href="#fr-n34-1">↩</a></p>
+</li>
+<li id="footnote-n35">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md:232</code>. <a href="#fr-n35-1">↩</a></p>
+</li>
+<li id="footnote-n36">
+<p><code>rattle/docs/THREAT_MODEL.md:17</code>. <a href="#fr-n36-1">↩</a></p>
+</li>
+<li id="footnote-n37">
+<p><code>rattle/docs/THREAT_MODEL_DETAILS.md</code>: the section heading is at line 350, the closing remark at line 352 and the quoted case at line 355. <a href="#fr-n37-1">↩</a></p>
+</li>
+<li id="footnote-n38">
+<p><code>rattle/docs/THREAT_MODEL.md:22–23</code>. <a href="#fr-n38-1">↩</a></p>
+</li>
+<li id="footnote-n39">
+<p><code>rattle/compiler/borrowck/README.md:69</code> and <code>:73</code>. The latter adds that the entry then gives <code>Error::IllFormed</code> (<code>specs/Faults.antt</code>). <a href="#fr-n39-1">↩</a></p>
+</li>
+<li id="footnote-n40">
+<p><code>rattle/compiler/borrowck/specs/Allows.antt:4</code>: “What each function may do beyond its bounds’ methods. The longest path that it is in decides.” Entries are path prefixes, so “per function” is approximate. <a href="#fr-n40-1">↩</a></p>
+</li>
+<li id="footnote-n41">
+<p><code>rattle/compiler/borrowck/README.md:7</code>. <a href="#fr-n41-1">↩</a></p>
+</li>
+<li id="footnote-n42">
+<p><code>rattle/compiler/borrowck/src/loans.rt:86–88</code>. <a href="#fr-n42-1">↩</a></p>
+</li>
+<li id="footnote-n43">
+<p><code>rattle/compiler/borrowck/README.md:10</code>. <a href="#fr-n43-1">↩</a></p>
+</li>
+<li id="footnote-n44">
+<p><code>rattle/compiler/borrowck/README.md:9</code>. <a href="#fr-n44-1">↩</a></p>
+</li>
+<li id="footnote-n45">
+<p><code>rattle/compiler/borrowck/src/witnesses/general.rt</code>, <code>stored.rt</code> and <code>kept.rt</code>, as the README names them. <a href="#fr-n45-1">↩</a></p>
+</li>
+<li id="footnote-n46">
+<p><code>rattle/compiler/borrowck/README.md:13</code>. <a href="#fr-n46-1">↩</a></p>
+</li>
+<li id="footnote-n47">
+<p>The README states the design, not the reason; the link to stack overflow is this book’s reading. <a href="#fr-n47-1">↩</a></p>
+</li>
+<li id="footnote-n48">
+<p><code>rattle/logic/checker/README.md:7</code>, <code>:8</code> and <code>:14</code>. <a href="#fr-n48-1">↩</a></p>
+</li>
+<li id="footnote-n49">
+<p><code>rattle/compiler/borrowck/README.md:19</code>. The README lists the cap as a strict corner case without giving a reason, so “performance limit” is a reading. <a href="#fr-n49-1">↩</a></p>
+</li>
+<li id="footnote-n50">
+<p><code>rattle/compiler/borrowck/README.md</code>, from line 15. <a href="#fr-n50-1">↩</a></p>
+</li>
+<li id="footnote-n51">
+<p><code>rattle/compiler/borrowck/README.md:21</code> and <code>:23</code>. <a href="#fr-n51-1">↩</a></p>
+</li>
+<li id="footnote-n52">
+<p>Rattle’s docs don’t cite issue #25860. The connection is this book’s. <a href="#fr-n52-1">↩</a></p>
+</li>
+<li id="footnote-n53">
+<p><code>rattle/compiler/borrowck/README.md:26</code>. <a href="#fr-n53-1">↩</a></p>
+</li>
+<li id="footnote-n54">
+<p><code>rattle/compiler/borrowck/tests/loans.rt:24</code> and <code>:26</code>, with the expected error at 26:52 in <code>loans.stderr</code>. <a href="#fr-n54-1">↩</a></p>
+</li>
+<li id="footnote-n55">
+<p><code>rattle/compiler/borrowck/README.md:41</code>. <a href="#fr-n55-1">↩</a></p>
+</li>
+<li id="footnote-n56">
+<p><code>rattle/compiler/borrowck/README.md:42</code>. The README doesn’t give the reason; the guess about the move checker is this book’s. <a href="#fr-n56-1">↩</a></p>
+</li>
+<li id="footnote-n57">
+<p><code>rattle/compiler/borrowck/README.md:20</code>. <a href="#fr-n57-1">↩</a></p>
+</li>
+<li id="footnote-n58">
+<p><code>README.md:96</code>, at the top of Rattle’s repository. <a href="#fr-n58-1">↩</a></p>
+</li>
+<li id="footnote-n59">
+<p><code>rattle/compiler/borrowck/README.md:53</code>. <a href="#fr-n59-1">↩</a></p>
+</li>
+<li id="footnote-n60">
+<p><code>rattle/docs/GUIDE.md:234</code>, “Panics abort.” <a href="#fr-n60-1">↩</a></p>
+</li>
+<li id="footnote-n61">
+<p><code>rattle/compiler/proving/derivation/README.md:198</code>. <a href="#fr-n61-1">↩</a></p>
+</li>
+<li id="footnote-n62">
+<p><code>rattle/compiler/proving/derivation/README.md:215</code>. <a href="#fr-n62-1">↩</a></p>
+</li>
+<li id="footnote-n63">
+<p><code>rattle/compiler/proving/derivation/README.md:203</code>. <a href="#fr-n63-1">↩</a></p>
+</li>
+<li id="footnote-n64">
+<p><code>rattle/compiler/backend/passes/quick-specialize/README.md:29</code>. <a href="#fr-n64-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch06.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch08.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch06.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch08.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

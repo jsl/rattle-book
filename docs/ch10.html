@@ -1,0 +1,842 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Proving that things finish - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/book-976f9e56.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-1834b5d4.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="chapter-10-proving-that-things-finish"><a class="header" href="#chapter-10-proving-that-things-finish">Chapter 10. Proving that things finish</a></h1>
+<p class="pin">Describes Rattle at commit <code>3237c1496</code> (17 December 2026).</p>
+
+<blockquote>
+<p>A proof that something eventually happens is a proof that something cannot keep not happening. The trick is always to find what runs out.</p>
+</blockquote>
+<div class="trust">
+<p><strong>Trust status in this chapter</strong></p>
+<ul>
+<li><strong>Proved:</strong> for a compiled program with a <code>#[total]</code> <code>main</code>, that every fair run ends, so its threads don’t deadlock. Such a <code>main</code> can’t do IO.</li>
+<li><strong>Proved (handwritten tests in the logic):</strong> the channel theorem, the ticket lock’s totality, a fair run in which a test-and-set lock starves (<code>starves</code>), and the end of spin and compare-exchange loops.</li>
+<li><strong>Tested:</strong> compiled examples (<code>counter</code>, <code>endless</code>, <code>tests/library/promised</code>) and edits in <code>promise_variants.sh</code> that must fail. This book didn’t run them.</li>
+<li><strong>Argued:</strong> that a total <code>main</code> can’t stop a server and wait for it (“argued and not tested”).</li>
+<li><strong>Trusted:</strong> the fairness assumption <code>IsFair</code>: weak fairness to threads, plus eventual visibility of writes. The compiler’s claims assume nothing of system calls but <code>report</code>.</li>
+</ul>
+</div>
+
+<h2 id="101-the-question-chapter-1-left-open"><a class="header" href="#101-the-question-chapter-1-left-open">10.1 The question Chapter 1 left open</a></h2>
+<p>Chapter 1 argued that most of what verification delivers is <em>safety</em>: nothing bad happens. Safety is satisfied by stopping, and also by never stopping. A function that loops forever never returns a wrong answer, never writes out of bounds and never races. Its <code>ensures</code> clause is vacuously true.</p>
+<p>This chapter is about the other half: <em>liveness</em>, the claim that something good eventually happens. For a single function, the good thing is returning. For a program with threads, it’s that no thread waits forever for a lock, a message or a wake-up that never comes. Rattle’s logic can state and prove both kinds of liveness, which is unusual. What the compiler’s theorem gives a compiled program is narrower: termination and deadlock freedom when <code>main</code> is total, which rules out IO. Many of the finer results in this chapter are handwritten tests in the logic, not compiled programs (§10.12). Rattle’s documentation is unusually candid about these limits.</p>
+<p>The chapter moves from sequential termination (measures, and the harder <em>modular</em> case where calls go through closures and generics), to termination with threads (fairness, lock levels, and <em>obligations</em>, which Rattle tracks as accounts, promises, credits and running shares), to the limits: servers, IO, timeouts and spurious wake-ups.</p>
+<p>Two reminders. First, from Chapter 1: running out of stack is an <em>abort</em>, and an abort is a way of ending. A <code>#[total]</code> function can still overflow its stack. What it can’t do is run forever. Second, this chapter’s <em>levels</em> are lock levels, numbers attached to mutexes and promises. They have nothing to do with the universe levels of Rattle’s logic (<code>fn f&lt;level l&gt;()</code>).</p>
+<h2 id="102-what-runs-out-measures-and-well-founded-orders"><a class="header" href="#102-what-runs-out-measures-and-well-founded-orders">10.2 What runs out: measures and well-founded orders</a></h2>
+<h3 id="turing-1949"><a class="header" href="#turing-1949">Turing, 1949</a></h3>
+<p>The first proof about a program, termination included, is usually credited to Alan Turing. At a conference in Cambridge in June 1949 he gave a three-page paper, “Checking a Large Routine,” proving correct a routine that computes a factorial using only addition. It was nearly forgotten until Francis Morris and Cliff Jones republished and annotated it in 1984. Its correctness argument anticipates Floyd’s assertions. For termination, Turing attached to each point of the routine a quantity that <em>strictly decreases</em> every time control moves on, and observed that the quantity can’t decrease forever. He is commonly reported to have expressed that quantity as an ordinal, not just a natural number.<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup> My reconstruction of why: with nested loops, when an outer counter goes down by one the inner counter can be reset to anything, and a single natural number can’t absorb that reset. An ordinal like <code>ω·a + b</code> can, since lowering <code>a</code> by one beats any value of <code>b</code>.</p>
+<h3 id="floyd-and-well-founded-sets"><a class="header" href="#floyd-and-well-founded-sets">Floyd and well-founded sets</a></h3>
+<p>Robert Floyd’s 1967 “Assigning Meanings to Programs” made the method general. A relation <code>&lt;</code> on a set is <strong>well-founded</strong> if there’s no infinite descending chain <code>x₀ &gt; x₁ &gt; x₂ &gt; …</code>. The natural numbers under <code>&lt;</code> are well-founded. So are pairs of naturals under lexicographic order, finite multisets under the multiset order (Dershowitz and Manna, 1979), and any ordinal. To show a loop terminates, map each state at the loop head into some well-founded set and show the image strictly decreases on every iteration. That map is called a <strong>ranking function</strong>, a <strong>variant</strong>, or (in Rattle’s documentation) a <strong>measure</strong>.</p>
+<p>Hoare’s 1969 logic left termination out (Chapter 1). The total-correctness rule for <code>while</code> that followed added Floyd’s idea, a variant that decreases on each iteration. Dijkstra’s <em>A Discipline of Programming</em> (1976) made such a function part of every loop’s development, and David Gries’s <em>The Science of Programming</em> (1981) popularized the name <em>bound function</em>.</p>
+<h3 id="how-languages-ask-for-measures-today"><a class="header" href="#how-languages-ask-for-measures-today">How languages ask for measures today</a></h3>
+<p>Coq/Rocq and Agda check structural recursion syntactically and leave the rest to well-founded recursion by hand. Lean 4 accepts a <code>termination_by</code> measure and tries to discharge the goals itself. Dafny and Verus use <code>decreases</code> clauses, and Dafny guesses defaults. Automated tools such as size-change termination (Lee, Jones, Ben-Amram 2001) and Terminator (Cook, Podelski, Rybalchenko 2006, building on Podelski and Rybalchenko’s transition invariants) need no annotation at all. In a proof assistant termination is mandatory, since <code>f x = f x + 1</code> would let you derive <code>0 = 1</code>. In a program verifier it’s a property of the program, and Rattle source is in that camp: termination is opt-in, per function.</p>
+<h2 id="103-total-in-sequential-code"><a class="header" href="#103-total-in-sequential-code">10.3 <code>#[total]</code> in sequential code</a></h2>
+<h3 id="the-marks"><a class="header" href="#the-marks">The marks</a></h3>
+<p>Chapter 1 introduced Rattle’s two marks for ruling out early endings. The contract table in Rattle’s guide defines them:<sup class="footnote-reference" id="fr-n2-1"><a href="#footnote-n2">2</a></sup></p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Syntax</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>#[never_panics]</code></td><td>The function doesn’t panic.</td></tr>
+<tr><td><code>#[total]</code></td><td>The function doesn’t panic, and it terminates if no thread is starved. A system call may block, so total code does no IO.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A crate can make either the default with <code>#![total]</code> or <code>#![never_panics]</code>, and <code>#[partial]</code> opts a function out. A finer clause, <code>total_if { P }</code>, says the function terminates when <code>P</code> holds, so a caller that wants a total call has to prove <code>P</code>.</p>
+<p>“If no thread is starved” is about fairness (§10.5). “Total code does no IO” is the largest limit of the design (§10.12): even a single-threaded total function can’t call <code>read</code>, because the kernel may never answer.</p>
+<h3 id="loops-and-recursion"><a class="header" href="#loops-and-recursion">Loops and recursion</a></h3>
+<p>The README of the compiler’s derivation step lists what a total function owes:<sup class="footnote-reference" id="fr-n3-1"><a href="#footnote-n3">3</a></sup></p>
+<blockquote>
+<p>A function may run forever unless it is <code>#[total]</code>. Then each loop but a <code>for</code> also needs a measure.</p>
+</blockquote>
+<p>Measures go in <code>proofs/Invariants.antt</code>, next to loop invariants. The reference manual’s example, for a loop that walks <code>bytes</code> with an index:<sup class="footnote-reference" id="fr-n4-1"><a href="#footnote-n4">4</a></sup></p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/docs/REFERENCE.md</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">loop-index-measure = λ now. length now.bytes - now.index
+</code></pre>
+<p>Here <code>now</code> is the state at the loop head, and the generated goal asks you to prove the value is smaller next time. A <code>for</code> loop needs no measure: it “ends by how many items it has left,” given that the iterator’s <code>remaining</code> count starts out finite.</p>
+<p>Recursion is handled the same way, with a <em>size</em> in place of a loop measure:</p>
+<blockquote>
+<p>A total recursive function needs <code>f-size</code>, which mustn’t depend on a <code>&amp;mut</code>’s last value.</p>
+</blockquote>
+<p>The condition matters because a <code>&amp;mut</code> has a <em>ghost name</em> for the value it will hold when the borrow ends (Chapter 8). A size computed from that future value would justify a call by its own result, which is circular. When computation alone doesn’t show that a size avoids it (for a generic recursive type, say), <code>Invariants.antt</code> supplies a <code>-settled</code> lemma.</p>
+<h3 id="what-a-measure-is-in-the-logic"><a class="header" href="#what-a-measure-is-in-the-logic">What a measure <em>is</em> in the logic</a></h3>
+<p>In most verifiers a measure is a natural number, or a tuple of them. Rattle’s logic defines it as a data type, in <code>rattle/logic/triples/src/Measure.antt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Measure.antt</code></div>
+
+<pre><code class="language-antt">-- What shrinks at each call of a total function. It is a countable ordinal, written as the tree of
+-- its callees' measures.
+pub data Measure : Type 0 where
+  no_calls : Measure
+  above_both : Measure → Measure → Measure
+  above_all : (ℕ → Measure) → Measure
+  at_depth : Depth → Measure → Measure
+</code></pre>
+<p>This is a Brouwer-style tree (the standard constructive representation of countable ordinals), extended with a <code>Depth</code> label.<sup class="footnote-reference" id="fr-n5-1"><a href="#footnote-n5">5</a></sup> <code>no_calls</code> is zero, <code>above_both m n</code> is above both, and <code>above_all f</code> is above every <code>f i</code>, which gives limits like ω. The order <code>≺</code> is “below in the tree” or a step to a shallower depth (§10.4), closed under transitivity.</p>
+<p>Turing’s ordinals are here in literal form. The file’s header says why the representation is useful:</p>
+<blockquote>
+<p>A measure is a countable ordinal, written as the tree of its callees’ measures. So it is evidence that a function ends, and an interface need only say that some measure exists.</p>
+</blockquote>
+<p>That last sentence is the key to modularity, which is the next section.</p>
+<h2 id="104-modular-termination-callbacks-and-knots"><a class="header" href="#104-modular-termination-callbacks-and-knots">10.4 Modular termination: callbacks and knots</a></h2>
+<h3 id="the-problem"><a class="header" href="#the-problem">The problem</a></h3>
+<p>Proving termination function by function seems simple. Show each loop’s measure falls, show each recursive call’s size falls, and assume each callee terminates. It breaks down as soon as calls go through <em>stored code</em>: closures, function pointers, trait objects and generic witnesses.</p>
+<p>The classic example is <strong>Landin’s knot</strong>: recursion with no recursive function. Store a closure in a mutable cell, and have the closure call whatever is in the cell. Each function is non-recursive, and each one’s callees “terminate” by their contracts, yet the program loops. Rattle’s termination tests include two relatives of the knot, programs that “never end, though neither has a loop or a function that names itself.”<sup class="footnote-reference" id="fr-n6-1"><a href="#footnote-n6">6</a></sup> Neither uses a mutable cell. One recurses across crates through a trait impl, the other by self-application, the route of the untyped λ-calculus’s Y combinator:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/contracts/tests/src/Termination/CycleCode.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">pub fn run&lt;J: Job&gt;() -&gt; u8 { J::job() }                      // a library
+impl Job for u8 { fn job() -&gt; u8 { run::&lt;u8&gt;() } }           // a later crate
+
+fn apply(f: Knot) -&gt; u8 { f(f) }                             // Knot = fn(Knot) -&gt; u8</code></pre>
+<p>The test’s companion file states the outcome: “Neither program of <code>CycleCode.antt</code> keeps a total guarantee. So by <code>link</code> its crates have no proof of one, whatever measures they declare.”<sup class="footnote-reference" id="fr-n7-1"><a href="#footnote-n7">7</a></sup> The library’s <code>run</code> is total <em>if <code>J::job</code> is</em>. The later crate’s <code>job</code> is total <em>if <code>run</code> is</em>. Each is fine alone. <code>Cycles.antt</code> proves that the linked programs don’t terminate, so by the soundness of <code>link</code> the two crates can’t both have proofs.</p>
+<h3 id="call-permissions-jacobs-bošnački-and-kuiper-2015"><a class="header" href="#call-permissions-jacobs-bošnački-and-kuiper-2015">Call permissions (Jacobs, Bošnački and Kuiper, 2015)</a></h3>
+<p>Bart Jacobs, Dragan Bošnački and Ruurd Kuiper addressed this in “Modular Termination Verification” (ECOOP 2015), implemented in VeriFast. They made the right to call a separation-logic resource (Chapter 9). Functions get positions in a well-founded order, and a thread holds a multiset of <em>call permissions</em>. A call consumes a permission above the callee’s position, and a permission can be traded for finitely many lower ones, so no thread makes infinitely many calls. A function that takes a callback asks its caller, in its precondition, for permissions to cover the callback’s calls. Termination stops being a check <em>beside</em> the logic and becomes accounting <em>inside</em> it, so it composes across modules the way ownership does.</p>
+<h3 id="rattles-version-costs-and-depths"><a class="header" href="#rattles-version-costs-and-depths">Rattle’s version: costs and depths</a></h3>
+<p>Rattle takes the same position, and its notes on related work cite Jacobs, Bošnački and Kuiper for “measures that cross modules and callbacks.”<sup class="footnote-reference" id="fr-n8-1"><a href="#footnote-n8">8</a></sup> Its representation is its own. The logic README’s “Big ideas” puts it in one line: “A proof sees its callees’ contracts and never their bodies. One theorem links the crates. Termination needs a measure that falls at each call.”<sup class="footnote-reference" id="fr-n9-1"><a href="#footnote-n9">9</a></sup></p>
+<p>For generic code, <code>Measure.antt</code> defines a <strong>cost</strong>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Measure.antt</code></div>
+
+<pre><code class="language-antt">-- A generic function's measure, given that of the methods that it calls through its bounds.
+abbrev pub Cost : Type 0
+Cost = Measure → Measure
+</code></pre>
+<p>and the logic explains what a client learns from it: “Its interface has an unknown function from its callees’ measure to its own. So a client learns ‘it ends if they do’, and nothing about the calls in its body.”<sup class="footnote-reference" id="fr-n10-1"><a href="#footnote-n10">10</a></sup> The test <code>Termination/Twice.antt</code> states the consequence: “A generic function keeps each guarantee that its callees keep… a client is proved for every <code>cost</code>.” So <code>twice&lt;F&gt;(f)</code> is proved once, and the theorem says “<code>twice</code> ends whenever <code>f</code> ends, with a measure that is some function of <code>f</code>’s.” When a later crate passes <code>|| 1</code>, the call ends. When it passes <code>|| loop {}</code>, it doesn’t, and no total row can be claimed.</p>
+<p>Stored code is handled by the measure’s <code>Depth</code> component:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Measure.antt</code></div>
+
+<pre><code class="language-antt">-- How deeply calls through stored code may nest. Each chain is above any number of calls.
+pub data Depth : Type 0 where
+  bounded : (chains calls : ℕ) → Depth
+  unbounded : Depth
+</code></pre>
+<p><em>My interpretation, from the definitions alone:</em> <code>Depth</code> plays the role of Jacobs et al.’s permissions for dynamically bound calls. The order <code>≺</code> lets a measure fall either within a depth or by moving to a shallower one, so a chain of calls through stored code can’t return to itself without something decreasing. Rattle’s docs don’t say which proof fails. <em>Most likely</em> it’s the later crate’s, since <code>run</code>’s interface gives only an unknown cost, with no measure that <code>job</code> could be shown to exceed.<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup></p>
+<h2 id="105-fairness-what-eventually-may-assume"><a class="header" href="#105-fairness-what-eventually-may-assume">10.5 Fairness: what “eventually” may assume</a></h2>
+<h3 id="why-threads-need-an-assumption"><a class="header" href="#why-threads-need-an-assumption">Why threads need an assumption</a></h3>
+<p>With two threads, the <em>scheduler</em> decides which one moves. A scheduler that never runs thread B makes B’s loop run forever, and no proof about B’s code can rule that out. So termination claims for concurrent programs rest on a <strong>fairness</strong> assumption about schedulers. Daniel Lehmann, Amir Pnueli and Jonathan Stavi’s “Impartiality, Justice and Fairness: The Ethics of Concurrent Termination” (ICALP 1981) distinguished the conditions that became standard, and Nissim Francez’s <em>Fairness</em> (1986) surveyed the field. Two matter here:</p>
+<ul>
+<li><strong>Weak fairness</strong> (Lehmann, Pnueli and Stavi’s <em>justice</em>): a thread, or an action, that is <em>continuously</em> enabled eventually moves.</li>
+<li><strong>Strong fairness</strong> (their <em>fairness</em>, later Manna and Pnueli’s <em>compassion</em>): one that is enabled <em>infinitely often</em> eventually moves, even if it’s sometimes disabled in between.</li>
+</ul>
+<p>Leslie Lamport’s TLA (1994) made these the operators <code>WF</code> and <code>SF</code>, applied to <em>actions</em>. It matters what is treated fairly. Take the action “acquire the lock” for a waiting thread. If the lock is free every so often but quickly taken again, that action is enabled infinitely often but not continuously. Weak fairness on it promises nothing; strong fairness on it promises the thread gets the lock. Fairness about <em>threads</em> is a different thing. A thread that spins on the lock keeps taking steps, so it is treated fairly however it’s scheduled, and every step can still find the lock held.</p>
+<h3 id="rattles-definition"><a class="header" href="#rattles-definition">Rattle’s definition</a></h3>
+<p>MIR’s semantics states the assumption in one line:<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup></p>
+<blockquote>
+<p><strong>Termination has a precondition on the run,</strong> usually that it is fair: no thread stays runnable without moving, and no atomic write is passed over forever. A deadlock is a fair run that never ends.</p>
+</blockquote>
+<p>The definition is <code>IsFair</code> in <code>rattle/logic/semantics/machine/src/Fairness.antt</code>, which has two fields:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/semantics/machine/src/Fairness.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-antt">  -- A fair run may still have endless spurious wake-ups, and a wake may pick any sleeper. So a
+  -- thread can lose the race for a lock forever.
+  pub record IsFair : Type 0 where
+    -- No thread stays runnable without moving.
+    pub to_threads : ...
+    -- From some time on, no write that has been made by now is passed over.
+    pub to_writes : ...
+</code></pre>
+<p>In my reading, <code>to_threads</code> is weak fairness about threads, relative to <code>is_runnable</code>: a runnable thread must eventually move, and a sleeping one isn’t runnable.<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> More important than weak versus strong is <em>what</em> is treated fairly: threads, not actions. A spinning or repeatedly woken thread keeps getting turns, so it is treated fairly, yet the comment says it may lose every race for the lock. Even strong fairness about threads would allow that. Ruling it out would take strong fairness on the lock-taking step itself, which no real scheduler provides. <code>to_writes</code> is a fairness condition on memory, which Chapter 4’s view-based model needs: a thread that keeps reading an atomic can’t keep seeing an old value forever. Rattle’s notes on related work cite Lahav et al., <em>Making Weak Memory Models Fair</em>, for this “fairness to writes.”<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup></p>
+<p>Threads blocked in chosen system calls (<code>MayHang</code>) need never move. And deadlock isn’t a separate notion. <code>Terminates</code> says no run meeting a precondition goes on forever, and with <code>IsFair</code> as the precondition, “that rules out deadlock too. An abort or a fault counts as ending, so safety is a separate claim.”</p>
+<h3 id="fairness-to-threads-not-to-actions-and-it-shows"><a class="header" href="#fairness-to-threads-not-to-actions-and-it-shows">Fairness to threads, not to actions, and it shows</a></h3>
+<p>Thread fairness is the conservative choice. Schedulers and futexes promise nothing about which thread wins a race: a wake may pick any sleeper, and a wait can return spuriously. A semantics that assumed fairness to the acquire action would prove things the system doesn’t deliver.</p>
+<p>The consequence shows in a pair of tests under <code>rattle/logic/contracts/tests/src/Threads/Fifo/</code>. <code>Starving.antt</code> has a test-and-set lock:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/contracts/tests/src/Threads/Fifo/Starving.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">static WORD: AtomicU32 = 0;
+fn lock() { while WORD.swap(1) != 0 {} }
+fn unlock() { WORD.store(0) }
+fn hog() { loop { lock(); unlock() } }
+fn main() { spawn(hog); lock(); unlock() }</code></pre>
+<p>In the starving run, <code>main</code> is runnable throughout and keeps moving; each move just reads the word while it’s held. Its header says “With a test-and-set lock, <code>main</code> can starve on a fair run: it always looks while the lock is held. It doesn’t help if <code>lock</code> waits after each try and <code>unlock</code> wakes it. So beside an endless rival no proof makes <code>lock</code> total.” The twin, <code>Lock.antt</code>, is a ticket lock for two threads, and “Both of its functions are total, and neither costs a credit.”</p>
+<p>This formalizes a distinction Maurice Herlihy and Nir Shavit draw among blocking progress conditions. A test-and-set lock is <em>deadlock-free</em> (some thread gets through); a ticket lock is <em>starvation-free</em> (every thread does). Under fairness to threads (weak or strong) only the second gives each caller a termination proof. Rattle’s tests make that a theorem for the ticket lock and, for the test-and-set lock, a proved fair run in which <code>main</code> starves (the theorem <code>starves</code> in <code>Starving.antt</code>), so no proof of <code>lock</code>’s totality can exist.</p>
+<h2 id="106-deadlock-and-lock-levels"><a class="header" href="#106-deadlock-and-lock-levels">10.6 Deadlock and lock levels</a></h2>
+<h3 id="ordering-locks-an-old-remedy"><a class="header" href="#ordering-locks-an-old-remedy">Ordering locks: an old remedy</a></h3>
+<p>Edward Coffman, Michael Elphick and Arie Shoshani’s 1971 survey listed four conditions that together permit deadlock; the most practical to break is circular wait, by acquiring locks in a global order. James Havender described ordered allocation in 1968, and the dining philosophers (mid-1960s) are the standard illustration.</p>
+<p>Most languages leave lock ordering as a convention. The Linux kernel’s <em>lockdep</em> validator (from around 2006) checks it at run time, warning when a new acquisition order would close a cycle. Go’s runtime notices only the extreme case where every goroutine is blocked. Rust’s <code>Mutex</code> offers no deadlock detection.</p>
+<h3 id="leino-müller-and-smans-levels-in-the-logic-2010"><a class="header" href="#leino-müller-and-smans-levels-in-the-logic-2010">Leino, Müller and Smans: levels in the logic (2010)</a></h3>
+<p>K. Rustan M. Leino, Peter Müller and Jan Smans made lock ordering part of a verification logic in “Deadlock-Free Channels and Locks” (ESOP 2010), for the Chalice language. Each lock gets a ghost position in an order when it is shared, and the verifier allows an acquire only if it respects the order relative to the locks the thread holds. Because positions are ghost data, the order can be data-dependent. The paper also treated channels, where a receive needs a <em>credit</em>: an idea that returns in §10.8. Rattle’s notes on related work cite this paper for “obligations with levels.”<sup class="footnote-reference" id="fr-n15-1"><a href="#footnote-n15">15</a></sup></p>
+<h3 id="rattles-mutext-leveled"><a class="header" href="#rattles-mutext-leveled">Rattle’s <code>Mutex&lt;T, Leveled&gt;</code></a></h3>
+<p>Rattle’s standard library ships both kinds of mutex. The doc comment on <code>Mutex</code> says:<sup class="footnote-reference" id="fr-n16-1"><a href="#footnote-n16">16</a></sup></p>
+<blockquote>
+<p>By default it has no level. Then it may deadlock and its holder may do anything. Only partial code that holds no lock with a level can take it.</p>
+<p>A <code>Mutex&lt;T, Leveled&gt;</code> may have a level. With one, threads take locks in order of falling level and have to give each back, so <code>lock</code> is total.</p>
+</blockquote>
+<p>The guide’s section on threads adds the catch: “Rattle only proves a program free of deadlocks if its <code>main</code> is <code>#[total]</code>, which means that it can’t read or write.”<sup class="footnote-reference" id="fr-n17-1"><a href="#footnote-n17">17</a></sup></p>
+<p>A leveled mutex gets its level from a ghost parameter at construction: <code>Mutex::with_level(value)</code> has <code>ghost level</code>, which the caller picks in its proofs. A function that takes such a lock carries a clause like this one, from <code>rattle/tests/programs/counter/src/main.rt</code>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/tests/programs/counter/src/main.rt</code></div>
+
+<pre><code class="language-rust">fn count&lt;Brand&gt;(
+    locked: &amp;Mutex&lt;Tally&lt;Brand&gt;, Leveled&gt;,
+    atomic: &amp;AtomicCounter,
+    shares: (Part&lt;Brand&gt;, Share),
+) -&gt; (Part&lt;Brand&gt;, Share)
+    requires { specs.AreUnused atomic.now shares }
+    ensures { result ≡ specs.counted 50 shares }
+    total_if { specs.MayLock locked.now this-call.lock_limit }
+    panics_only_if { ⊥ }
+{
+    let (mut of_locked, mut of_atomic) = shares;
+    let mut done = 0;
+    while done &lt; 50 {
+        let mut guard = locked.lock();
+        of_locked = guard.add_one(of_locked);
+        guard.unlock();
+
+        of_atomic = atomic.add_one(of_atomic);
+        done += 1;
+    }
+    (of_locked, of_atomic)
+}</code></pre>
+<p>Each call has a <code>lock_limit</code>, and <code>main</code>’s is 2^32 unless the crate says otherwise.<sup class="footnote-reference" id="fr-n18-1"><a href="#footnote-n18">18</a></sup> <em>My reading:</em> <code>MayLock m limit</code> says the lock’s level is below the limit, and taking a lock lowers the limit for the code that runs while it’s held. That gives “falling level” order. Two threads run <code>count</code> under <code>thread::join</code>, and the program’s <code>main</code> is <code>#[total]</code> with <code>ensures { result ≡ 200 }</code>. Its claim is that every fair run ends, by returning 200 or by an abort such as running out of memory, so it never deadlocks.</p>
+<p>The <code>unlock</code> call is explicit. <code>MutexGuard</code> has a <code>Drop</code> impl, but its comment warns: “It pays no debt if it is reached through a bound, as by <code>drop(guard)</code>.” What “pays a debt” means is the subject of the next section.</p>
+<h3 id="a-lighter-alternative-levels-as-types"><a class="header" href="#a-lighter-alternative-levels-as-types">A lighter alternative: levels as types</a></h3>
+<p>Chapter 5 (Pattern 3) showed a lighter technique from the author’s concurrency experiment (unpublished): lock levels as linear capability tokens, so <em>some</em> wrong orders are type errors. Its bad-lock-order program, which passes a <code>&amp;Level2</code> where a <code>&amp;Level1</code> is expected, is refused. But the root token can be minted at any time (<code>enter_root</code> is public) and the <code>acquire_*</code> functions only borrow their token, so other wrong orders compile: <code>acquire_app(&amp;l0)</code> after <code>acquire_hub_root(&amp;l0)</code> takes level 1 while holding level 2. The crate is reported proved by the real compiler with no axioms.<sup class="footnote-reference" id="fr-n19-1"><a href="#footnote-n19">19</a></sup> The lemma <code>no_lock_cycle</code> there is about the specification function <code>lock_path</code> on numbers: the <em>specification’s</em> order on levels has no cycles. Its <code>HeldLock</code> API checks order at run time, returning <code>None</code> for an invalid edge. The experiment has no threads, mutexes or futexes, and its levels <em>rise</em> (<code>held &lt; target</code>), the opposite of <code>std</code>’s convention. It isn’t a deadlock-freedom theorem about running threads, which is what <code>Leveled</code> gives.</p>
+<h2 id="107-obligations-what-a-thread-owes"><a class="header" href="#107-obligations-what-a-thread-owes">10.7 Obligations: what a thread owes</a></h2>
+<h3 id="ordering-isnt-enough"><a class="header" href="#ordering-isnt-enough">Ordering isn’t enough</a></h3>
+<p>Lock ordering says nothing about a thread that takes a lock and loops forever, or sleeps on a condition that never comes true. The general tool for both is the <strong>obligation</strong>.</p>
+<p>An obligation is a ghost resource that a thread <em>must discharge</em>. Naoki Kobayashi’s type systems for deadlock-free π-calculus processes (culminating around CONCUR 2006) used obligations and capabilities with levels.<sup class="footnote-reference" id="fr-n20-1"><a href="#footnote-n20">20</a></sup> Leino, Müller and Smans had obligations with levels in a verification logic, and Bart Jacobs and coauthors developed the idea for locks, channels and, with Jafar Hamin, condition variables (“Deadlock-Free Monitors,” ESOP 2018). The rule:</p>
+<blockquote>
+<p>A thread may wait for an event only if the event’s level is below the level of every obligation that the thread holds.</p>
+</blockquote>
+<p>Here is why that suffices. Suppose some threads wait forever on a fair run. Every waited-for event is someone’s obligation. Take the obligation with the lowest level among those being waited for. Its owner holds it, so the owner can wait only for events strictly lower. But no lower event is being waited for forever. So the owner isn’t stuck: it runs, and since the code it runs has a measure, it eventually discharges the obligation, which wakes the waiters. Contradiction. This is the standard argument, in my words. The technical work is in making “the code it runs has a measure” true.</p>
+<h3 id="rattles-account"><a class="header" href="#rattles-account">Rattle’s account</a></h3>
+<p>Rattle’s logic keeps a per-thread record of what each thread owes. The README’s Big ideas: “What a thread owes and its shares of the right to start endless threads are one value, its account.”<sup class="footnote-reference" id="fr-n21-1"><a href="#footnote-n21">21</a></sup> <code>rattle/logic/specs/src/Accounts.antt</code> defines it:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/specs/src/Accounts.antt</code></div>
+
+<pre><code class="language-antt">-- The part of a thread that a call may change.
+pub record Account : Type 0 where
+  pub owes : List Obligation
+  pub running : Option Share
+  pub spare : List Share
+</code></pre>
+<p><code>owes</code> is the list of obligations. (<code>running</code> and <code>spare</code> are for §10.10.) An obligation, in <code>rattle/logic/triples/src/Obligations.antt</code>, is “a promise to wake a futex’s sleepers,” and the futex carries a level:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Obligations.antt</code></div>
+
+<pre><code class="language-antt">-- One use of a word as a futex. A thread sleeps on it only below the level of all that it owes.
+pub record Futex : Type 0 where
+  pub address : ℕ
+  pub level : ℕ
+  -- Its place in a queue of futexes that share a level.
+  pub place : ℕ
+  ...
+</code></pre>
+<p>The waiting rule of Leino, Müller and Smans, Kobayashi and Jacobs is written directly. This is the first of <code>MayAwait</code>’s three equations; the others refuse <code>no_milestone</code> and allow every other milestone:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Obligations.antt</code></div>
+
+<pre><code class="language-antt">abbrev pub MayAwait : (owes : List Obligation) → Milestone → Type 0
+MayAwait owes (is_kept o) = PrecedesAll o.futex owes
+-- …
+</code></pre>
+<p>where <code>Precedes</code> orders futexes by level, then by place in a queue at the same level. So a thread may wait for obligation <code>o</code> only if <code>o</code>’s futex precedes everything the thread owes.</p>
+<p>Taking a leveled lock creates an obligation. <code>Mutex&lt;T, Leveled&gt;::lock</code>’s doc comment: “With a level, the thread has a debt until it unlocks: it has to wake whoever waits for this lock.” The guard’s <code>unlock</code> “pays the thread’s debt.” Both state this with <code>acquiring</code> and <code>releasing</code> in a <code>spec</code> clause rather than a plain <code>ensures</code>.</p>
+<p>An obligation also has a <em>stage</em>:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/logic/triples/src/Obligations.antt</code></div>
+
+<pre><code class="language-antt">pub data Stage : Type 0 where
+  -- Nobody counts on a quiet promise, so it can be withdrawn.
+  quiet awaited : Stage
+  -- It will be kept by a wake from a thread that has seen this view.
+  due : View → Stage
+  -- It will be owed for ever, so its thread has to end the program.
+  forsaken : Stage
+  -- It wakes nobody, and is owed until its thread ends.
+  parting : Stage
+</code></pre>
+<p><code>forsaken</code> is Rattle’s answer to <code>forget</code>. A leaked guard’s obligation can never be paid, and the README says so: “If a guard leaks, its promise can be forsaken: it is then owed for ever, and any sleeper at its level may count on it.”<sup class="footnote-reference" id="fr-n22-1"><a href="#footnote-n22">22</a></sup> A forsaken obligation’s thread “has to end the program,” which releases the waiters by ending everything.<sup class="footnote-reference" id="fr-n23-1"><a href="#footnote-n23">23</a></sup></p>
+<h3 id="a-promise-binds-partial-code-too"><a class="header" href="#a-promise-binds-partial-code-too">A promise binds partial code too</a></h3>
+<p>This is the subtlest part of Rattle’s design. From the logic README’s Big ideas:<sup class="footnote-reference" id="fr-n24-1"><a href="#footnote-n24">24</a></sup></p>
+<blockquote>
+<p><strong>A promise binds whoever makes it.</strong> A thread that owes a wake-up, such as for a lock that it holds, can’t loop, recur, wait or hang freely, even in partial code. So on a fair run with finitely many setbacks a total call returns unless the program ends, whatever <code>main</code> and the other threads claim.</p>
+</blockquote>
+<p>Why must partial code be constrained? The test <code>Threads/Levels/Owing.antt</code> makes the case with three functions that take a leveled lock <code>M</code>:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/contracts/tests/src/Threads/Levels/Refused.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">fn f(_: *mut ()) { let g = M.lock(); work(); g.unlock() }
+fn h(_: *mut ()) { let g = M.lock(); loop {} }
+fn main() { spawn(rival, null); f(null) }  // `rival` is `f` or `h`</code></pre>
+<p><code>h</code> is partial, so it may loop. But if <code>h</code> had a proof, <code>main { spawn(h); f() }</code> would link and <code>f</code>’s total call would be claimed to return, “But on a fair run where h locks first, it doesn’t.” So <code>h</code> is refused. In the README’s words: “While a promise is owed, only code with a measure is called. That is total code, or a function whose triple binds the account, which may run for good once it has paid.”<sup class="footnote-reference" id="fr-n25-1"><a href="#footnote-n25">25</a></sup> On a plain <code>Mutex</code>, by contrast, <code>h</code> is fine: “Its holder promises nothing, and only partial code can take it.”</p>
+<p><code>Threads/Levels/Settling.antt</code> shows the other half. A function called while in debt may pay and <em>then</em> run forever:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/contracts/tests/src/Threads/Levels/Settling.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">fn idle() { loop {} }
+fn serve(g: Guard) { g.unlock(); idle() }
+fn hand_over(_: *mut ()) { let g = M.lock(); serve(g) }</code></pre>
+<p><code>serve</code> is accepted. “Once it owes nothing, it may call code with no measure.” The derivation README reflects this in what the compiler asks of partial functions: “In any other function <code>f</code>, only a loop under a lock with a level does [need a measure].”<sup class="footnote-reference" id="fr-n26-1"><a href="#footnote-n26">26</a></sup></p>
+<p><em>My interpretation:</em> this is what makes the per-call guarantee compositional. A total call beside partial threads that loop forever still returns, because none of them can be stuck owing it anything.</p>
+<h2 id="108-waiting-without-sleeping-credits-and-ghost-signals"><a class="header" href="#108-waiting-without-sleeping-credits-and-ghost-signals">10.8 Waiting without sleeping: credits and ghost signals</a></h2>
+<h3 id="the-problem-with-busy-waiting"><a class="header" href="#the-problem-with-busy-waiting">The problem with busy-waiting</a></h3>
+<p>Obligations explain <em>sleeping</em>. A thread sleeps on a futex, and someone owes it a wake-up. But much concurrent code <em>spins</em>: it reads a flag in a loop, or retries a compare-and-swap until it wins. A spinning loop has no ordinary measure. The number of iterations depends on the scheduler.</p>
+<p>Tobias Reinhard and Bart Jacobs addressed this in “Ghost Signals: Verifying Termination of Busy Waiting” (CAV 2021), which Rattle’s notes on related work cite for “termination of busy waiting under a fair scheduler.”<sup class="footnote-reference" id="fr-n27-1"><a href="#footnote-n27">27</a></sup> A <strong>ghost signal</strong> is a ghost flag that some thread is obliged to set. A busy-wait loop may keep iterating while the signal’s level is below its own obligations, and fairness makes the obligated thread eventually set it. The loop is justified not by a decreasing number but by someone who owes it progress.</p>
+<h3 id="rattles-credits"><a class="header" href="#rattles-credits">Rattle’s credits</a></h3>
+<p>Rattle’s version is <em>milestones</em>. <code>Obligations.antt</code> defines a <code>Milestone</code> as “Something that happens sooner or later on a fair run, and then stays so”: an obligation being kept, a write becoming visible, and a few others. A waiting loop’s <em>patience</em> is “its own milestone, and those that the credits below a bound paid for.”</p>
+<p>That introduces the <strong>credit</strong>. The README’s limits section explains:<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup></p>
+<blockquote>
+<p>A waiter may keep waiting only for a promise that it names, or for one that was paid for with a credit, a numbered ghost token, below a fixed bound. So a futex lock or a compare-exchange loop is total only with a credit for each rival’s turn, drawn before the lock’s bound is fixed.</p>
+</blockquote>
+<p>In a compare-exchange loop, thread A retries because thread B’s CAS beat it, so B made progress. A credit records that. <code>Threads/Waiting/Counter.antt</code> says: “Each value has a credit, which the thread that replaces it spends. That is the excuse of every thread that loses to it.” Since credits are numbered below a bound that’s fixed in advance, A can lose only finitely many times. The <code>Futex</code> record has the matching field: “Any other promise costs a credit that is numbered below this, so a sleeper outlasts finitely many.”</p>
+<p><code>Threads/Waiting/Whole.antt</code> proves that “A spin on a flag through a call, and a compare-exchange loop on two threads, both end on every fair run.” The twin fails as it should: “A loop that waits is total only if what it waits for comes. Here nobody sets the flag.”</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/contracts/tests/src/Threads/Waiting/Twins.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">static DONE: AtomicU32 = 0;
+fn main() { while is_set(&amp;DONE) == 0 {} }</code></pre>
+<p>This also explains the ticket lock of §10.5. <code>Fifo/Protocol.antt</code>: “Each ticket is an obligation, placed after the one ahead of it. None is ever made public, so taking the lock needs no credit, and a thread may do so forever.” A waiter in a queue never loses a race it must excuse. A usual futex lock lets a rival jump ahead, and each jump has to be paid for.</p>
+<p>The price is that credits are drawn <em>before</em> the bound is fixed, so the number of rival turns must be known up front. <code>Threads/Levels/Credits.antt</code> is “Many credits below one bound, for locks that are taken a known number of times.” The channel in §10.11 fixes its item count before the channel exists for the same reason.</p>
+<h2 id="109-promises-in-the-standard-library"><a class="header" href="#109-promises-in-the-standard-library">10.9 Promises in the standard library</a></h2>
+<h3 id="condition-variables-are-the-hard-case"><a class="header" href="#condition-variables-are-the-hard-case">Condition variables are the hard case</a></h3>
+<p>Proving that a condition-variable wait ends has two obstacles. The notifier must actually notify, after making the condition true. And waits can return spuriously, so every correct use is a loop, <code>while !condition { wait() }</code>, with no obvious measure.</p>
+<p>Rattle’s ordinary <code>Condvar::wait</code> is partial and needs an unleveled mutex.<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> The total version is <code>std::sync::promise</code>, whose module comment reads:</p>
+<blockquote>
+<p>A promised notification, which gives a <code>Condvar</code> a level and makes waiting for it total.</p>
+</blockquote>
+<h3 id="the-api"><a class="header" href="#the-api">The API</a></h3>
+<p><code>Condvar::promise</code> takes a <code>Brand&lt;B&gt;</code> and returns three values:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/std/src/sync/promise.rt</code></div>
+
+<pre><code class="language-rust">/// The thread has a debt at the brand's level until it notifies.
+#[partial]
+pub fn promise&lt;'a, B&gt;(&amp;'a mut self, brand: Brand&lt;B&gt;) -&gt; (Promise&lt;'a, B&gt;, Waiter&lt;'a, B&gt;, Flag&lt;B&gt;)</code></pre>
+<ul>
+<li><code>Promise</code> is linear (“It has to be kept, so it can’t be dropped”). It’s consumed by <code>notify_all(self, flag)</code>, which “Sets the flag, wakes every waiter and pays the debt,” or by <code>spawn</code>, which hands the debt to a new thread.</li>
+<li><code>Waiter</code> can be split among waiting threads. Its <code>sleep</code> is <code>total_if</code> the waiter’s level is one the caller may take.</li>
+<li><code>Flag</code> is a boolean, kept in a lower-level mutex beside the data it speaks for. The brand ties it to its promise, since “A mutex remembers only its value’s type.”</li>
+</ul>
+<p>Chapter 5 used <code>Promise</code> as an example of linearity: the type system ensures the handle is consumed. Here what matters is that the logic’s account ensures the debt is paid.</p>
+<h3 id="turning-eventually-into-a-two-step-measure"><a class="header" href="#turning-eventually-into-a-two-step-measure">Turning “eventually” into a two-step measure</a></h3>
+<p>The repository’s test <code>rattle/tests/library/promised/src/main.rt</code> shows the pattern in full. A child thread sets a value and keeps the promise. The parent waits:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/tests/library/promised/src/main.rt</code></div>
+
+<pre><code class="language-rust">fn receive&lt;B&gt;(slot: &amp;Mutex&lt;Slot&lt;B&gt;, Leveled&gt;, mut waiter: Waiter&lt;'_, B&gt;) -&gt; u8
+    ensures { result ≡ 7 }
+    total_if {
+        specs.MayLock slot.now this-call.lock_limit × specs.MayTake waiter.level this-call.lock_limit
+    }
+    panics_only_if { ⊥ }
+{
+    loop {
+        let mut guard = slot.lock();
+        let inside = &amp;mut *guard;
+        let (is_set, value) = (waiter.finds_set(&amp;mut inside.flag), inside.value);
+        guard.unlock();
+
+        if is_set {
+            return value;
+        }
+        waiter.sleep();
+    }
+}</code></pre>
+<p>The loop’s measure, in the test’s <code>proofs/Invariants.antt</code>, is:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/tests/library/promised/proofs/Invariants.antt</code></div>
+
+<pre><code class="language-antt">loop-is_set-measure = λ now. cond now.waiter.has_waited 0 1;
+</code></pre>
+<p>The loop runs at most twice. <code>sleep</code> ensures <code>has_waited</code> becomes true, and <code>finds_set</code> ensures <code>self.old.has_waited ≡ true → flag.old ≡ true</code>: once you have slept, the flag is set. The hard reasoning (that <code>sleep</code> returns, which needs fairness, the obligation and its level) is inside <code>Waiter::sleep</code> and the logic. The client sees a measure that falls from 1 to 0.</p>
+<p>This is the chapter’s main idea in one example: liveness is proved once, in the library and the logic, and clients get it back as bookkeeping. <code>rattle/tests/programs/promise_variants.sh</code> lists edits that must fail, among them “a child that doesn’t keep the promise” and “waiting before the hand-over,” which fails at the goal <code>sleep-ends</code>.</p>
+<h3 id="spurious-wake-ups"><a class="header" href="#spurious-wake-ups">Spurious wake-ups</a></h3>
+<p>The logic README: “The machine’s futex may return spuriously, even endlessly, so the total <code>Condvar</code>’s <code>wait</code> loops until it is notified.”<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> A fair run may contain infinitely many spurious wake-ups. <code>sleep_in_debt</code> therefore loops on the promise’s word, not on the futex’s return:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/library/std/src/sync/promise.rt</code></div>
+
+<pre><code class="language-rust">let word = self.word;
+while unsafe { intrinsics::atomic_load(word) } == 0 {
+    unsafe { intrinsics::wait(word, 0) };
+}</code></pre>
+<p>It ends because the word is eventually set and, by the <code>to_writes</code> half of fairness, eventually visible. The test <code>Threads/Condvar/Twins.antt</code> shows the alternative failing: “A <code>wait</code> that returns on a spurious wake-up doesn’t give termination. The waiter takes the lock after each one, and the notifier always finds it held.”</p>
+<h2 id="1010-threads-that-never-end-running-shares-and-a-total-main"><a class="header" href="#1010-threads-that-never-end-running-shares-and-a-total-main">10.10 Threads that never end: running shares and a total <code>main</code></a></h2>
+<p>Real programs start background threads that never finish. Rattle accounts for them with a fractional permission:<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup></p>
+<blockquote>
+<p><strong>Any code may start a thread that never ends, but <code>main</code> has to account for it.</strong> A spawn leaves a share of <code>running</code> in the child’s name, and the child gets it out only by binding itself to end. <code>main</code> hands in the whole when it returns, or at its start if it is a total <code>main</code> in source. So on such a run every thread returns once <code>main</code> has, unless the program may detach.</p>
+</blockquote>
+<p>The account’s <code>running</code> field is “Its share of the right to start a thread that may never end. It has one until it retires.” Shares work like Boyland’s fractional permissions (2003): they split at a spawn and recombine as threads bind themselves to end. “Only equal shares add up,” so an out-of-order one waits in <code>spare</code> “until its twin comes.”<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup></p>
+<p>The test program <code>rattle/tests/programs/endless</code> shows the boundary:</p>
+<div class="snippet-tag">Checked: quoted from <code>rattle/tests/programs/endless/src/main.rt</code></div>
+
+<pre><code class="language-rust">fn start_worker() -&gt; u8
+    spec {
+        λ run. total_triple (λ _ _. panics_only_if (Lift ⊥)) (λ account _. specs.MayDetach account) run
+            λ account _ result account_after. (result ≡ 7) × (account ≡ account_after)
+    }
+{
+    thread::spawn_endless(||
+        total_if { ⊥ }
+    {
+        serve()
+    });
+    7
+}</code></pre>
+<p><code>start_worker</code> is total and returns 7 at once, but its precondition asks for <code>MayDetach</code>: owing nothing, or still holding a running share. The tests README lists the variant that must not prove: “Calling it from a total <code>main</code>,” which handed in its whole share at its start.<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup></p>
+<p>That’s what a total <code>main</code> means for threads. From the guarantees README: a total claim “also says that every thread returns, even if <code>main</code>’s return didn’t stop the others, unless the claim says that it detaches. So no threads deadlock.” And “The compiler says <code>detaches</code> only of a partial <code>main</code>, whose claim says nothing of its threads anyway.”<sup class="footnote-reference" id="fr-n34-1"><a href="#footnote-n34">34</a></sup></p>
+<h2 id="1011-the-channel-theorem"><a class="header" href="#1011-the-channel-theorem">10.11 The channel theorem</a></h2>
+<p>The largest test of these ideas is a bounded channel in <code>rattle/logic/contracts/tests/src/Threads/Channel/</code>: “A bounded channel whose two sides both block, in a program that ends.” A producer sends <code>0, 1, …, N-1</code>. A consumer that doesn’t know <code>N</code> checks each item and counts them:</p>
+<div class="snippet-tag">Checked: abridged from <code>rattle/logic/contracts/tests/src/Threads/Channel/AppCode.antt</code> (its lines appear there in order; omissions and added comments allowed)</div>
+
+<pre><code class="language-rust">fn producer(channel: &amp;Channel) {
+    let mut i = 0;
+    while i != N { if !send(channel, &amp;mut { i }) { panic!() } i += 1 }
+    close_sender(channel)
+}
+
+fn main() -&gt; u64 {
+    let channel = mmap(size_of::&lt;Channel&gt;());
+    *channel = Channel::new(mmap(CAPACITY * 8), CAPACITY);
+    if !spawn(producer, channel) { out_of_memory() }
+    let mut count = 0;
+    while recv(channel, &amp;mut item) { if item != count { panic!() } count += 1 }
+    close_receiver(channel);
+    count
+}</code></pre>
+<p>(This is the test’s pseudo-Rust summary of handwritten MIR, not compiled source.) The channel is built from semaphores, a condition variable and a mutex, each with its own contracts. Rattle’s notes on related work credit Hamin and Jacobs’s “Deadlock-Free Monitors” for “the test of a bounded channel.”<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup> The logic README states the result:<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup></p>
+<blockquote>
+<p>The channel’s theorem says that the program ends: every fair run receives all n items in order, or runs out of memory. That holds for any <code>u64</code> n and any capacity from 1 to 2^32 - 2, or under 2^29 at 32 bits. <code>main</code> can return before the producer does.</p>
+</blockquote>
+<p>Three of the chapter’s ideas meet here.</p>
+<ul>
+<li><strong>Interleaved levels.</strong> Each side blocks waiting for the other, which looks like a cycle. The interface file: “Each end’s thread owes its next transfer, or to hang up. Their levels interleave: send i is below receive i, which is below send i + 1. So either side waits only below what it owes.” Levels that rise with each item are something a fixed lock order can’t express.</li>
+<li><strong>Credits up front.</strong> “A transfer costs six credits and hanging up three, so the number of items has a bound before the channel is made.”</li>
+<li><strong>Running out of memory</strong> is Chapter 1’s abort again.</li>
+</ul>
+<p>The limits are as precise: “That channel has one sender and one receiver, each fixed to its thread, and is never freed.” A channel with several senders or receivers is listed among the things that would need a redesign, because “A futex has one level at a time and an obligation can’t change threads.”<sup class="footnote-reference" id="fr-n37-1"><a href="#footnote-n37">37</a></sup></p>
+<h2 id="1012-where-it-stops"><a class="header" href="#1012-where-it-stops">10.12 Where it stops</a></h2>
+<p>The logic README’s “Termination and deadlock” section is worth reading in full. These are the limits that matter most.</p>
+<p><strong>IO.</strong> “The compiler’s total claims assume nothing of any system call but <code>report</code>. So a program that makes another isn’t total.”<sup class="footnote-reference" id="fr-n38-1"><a href="#footnote-n38">38</a></sup> So whole-program deadlock freedom applies only to programs that don’t read or write. The logic can state more: a claim “lists the calls that it assumes to return,” and assumes that setbacks are finitely many. Handwritten tests use this. <code>Servers/ToTheEnd.antt</code> shows that “A program that reads to the end of its input terminates, if that input is finite.” But “The compiler’s claims assume neither,” and finitely many setbacks “is too strong for a server that retries.”</p>
+<p><strong>Servers.</strong> A server is designed never to end, so “terminates” is the wrong property. The README describes what Rattle can say: “A server is a partial loop round total calls. Nothing says that it has answered its input, that its workers lose no wake-up, or that its partial code never deadlocks.” The <code>Servers/App.antt</code> test has that shape, and the handwritten statement <code>server_answers</code> in <code>HardParts.antt</code> proves that each total <code>answer</code> call returns. But “<code>IsCorrect</code> has no place for this, since it is about a function other than <code>main</code>,” and for compiled crates, the logic README says of the per-call guarantee that “<code>statements</code> doesn’t state it yet.” Nor can a total <code>main</code> “stop a server and wait for it, which is argued and not tested.”<sup class="footnote-reference" id="fr-n39-1"><a href="#footnote-n39">39</a></sup></p>
+<p>Servers want something like Pontus Boström and Peter Müller’s “finite blocking” for non-terminating programs (ECOOP 2015): each blocking operation eventually returns, though the program never ends. The semantics README lists this as missing: “Progress in a program that never ends. Neither <code>Terminates</code> nor <code>Deadlocked</code> sees one stuck thread while others run.”<sup class="footnote-reference" id="fr-n40-1"><a href="#footnote-n40">40</a></sup></p>
+<p><strong>Timeouts.</strong> A timed wait always returns, so “total code may use one with no waker.” But “No timeout is bounded, so a timed wait hides a lost wake-up.”<sup class="footnote-reference" id="fr-n41-1"><a href="#footnote-n41">41</a></sup> It proves you’ll stop waiting, not that the event ever comes.</p>
+<p><strong>Lock structure.</strong> “Lock levels are numbers, so lock coupling has none.” Hand-over-hand locking down a list takes each next lock while holding the current one. <em>My reading:</em> that needs every node’s level below its predecessor’s, fixed when the node is made, and natural numbers leave no room to insert a node between two neighbours. Also, “Total code can’t lock a <code>Mutex</code> with no level,” and “Partial code has to take leveled locks in order too.”<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup></p>
+<p><strong>Exits.</strong> “An exit or an abort can hide threads that are deadlocked.”<sup class="footnote-reference" id="fr-n43-1"><a href="#footnote-n43">43</a></sup> A program that exits beside two deadlocked threads has terminated.</p>
+<p><strong>Which theorem.</strong> <code>IsCorrect</code> covers only <code>main</code>’s contract. Many results in this chapter come from handwritten MIR tests in <code>rattle/logic/contracts/tests</code>, which conclude <code>IsCorrect</code> or stop at <code>IsAdequate</code>, not from compiled programs. The compiled examples (<code>counter</code>, <code>endless</code>, <code>tests/library/promised</code>) are in the repository’s test suite; they weren’t run for this book.</p>
+<h3 id="where-rattle-sits"><a class="header" href="#where-rattle-sits">Where Rattle sits</a></h3>
+<p>Most verified-concurrency work proves safety only. Iris and its descendants are step-indexed, and liveness there takes extra machinery (Transfinite Iris, Spies et al. 2021, addresses part of it). TLA+ states liveness about models, not code. The closest relative is the VeriFast line of Jacobs and colleagues. Rattle’s logic README notes that a type can recur through a lock “with no step index,” and its notes on related work cite Matsushita and Tsukada’s <em>Nola</em> (PLDI 2025) for “borrows and invariants that hold formulas, with no later modality.”<sup class="footnote-reference" id="fr-n44-1"><a href="#footnote-n44">44</a></sup> <em>My interpretation, which the docs don’t state:</em> that choice is part of what lets one logic carry both ownership and liveness.</p>
+<p>What’s distinctive is the combination: that research line built into a systems language’s standard library and tied to a compiler theorem, with the limits stated next to the claims.</p>
+<h2 id="1013-summary"><a class="header" href="#1013-summary">10.13 Summary</a></h2>
+<ul>
+<li>Termination proofs always find <strong>something that runs out</strong>: a ranking function into a well-founded order. Turing used ordinals in 1949; Floyd generalized to well-founded sets in 1967.</li>
+<li>Rattle’s <code>#[total]</code> means no panic and termination on fair runs. Loops need measures, <code>for</code> loops count remaining items, and recursive functions need a size. In the logic a measure is a <strong>countable ordinal</strong>, written as a Brouwer-style tree with depth labels.</li>
+<li><strong>Modular termination</strong> breaks on stored code (Landin’s knot and its relatives). Following Jacobs, Bošnački and Kuiper, Rattle makes termination part of the logic: generic code has a <strong>cost</strong> (“it ends if its callees do”), measures can fall by moving to a shallower depth of stored calls, and <code>link</code>’s soundness means a cycle across crates can’t be proved.</li>
+<li>Concurrent termination needs a <strong>fairness</strong> assumption. Rattle’s is weak fairness <strong>to threads</strong>, not to actions, plus eventual visibility of writes. A thread that keeps getting turns can still lose every race, so a test-and-set lock provably can starve while a ticket lock can’t.</li>
+<li><strong>Deadlock freedom</strong> uses Leino, Müller and Smans’s <strong>lock levels</strong>: <code>Mutex&lt;T, Leveled&gt;</code> is taken in falling-level order and its <code>lock</code> is total. A plain <code>Mutex</code> may deadlock and only partial code may take it.</li>
+<li><strong>Obligations</strong> generalize this. A thread’s <strong>account</strong> lists the wake-ups it owes, and it may wait only for events below everything it owes. A promise binds <strong>partial code</strong> too: while in debt, a thread may only call code with a measure.</li>
+<li><strong>Credits</strong> let spinning and CAS loops be total, by paying for each lost race from a bound fixed in advance. The repo cites Reinhard and Jacobs’s ghost signals for this.</li>
+<li><code>std::sync::promise</code> packages all this: a linear <code>Promise</code>, a <code>Waiter</code> whose <code>sleep</code> is total, and client loops whose measure is just “have I slept yet.”</li>
+<li><strong>Running shares</strong> let any code start an endless thread, but a total <code>main</code> has no share to give, so its claim includes that every thread returns.</li>
+<li>The <strong>channel theorem</strong>: every fair run receives all n items in order, or runs out of memory.</li>
+<li><strong>Limits:</strong> total code does no IO, servers get only per-call guarantees in handwritten tests, timeouts hide lost wake-ups, lock coupling has no levels, and multi-party channels need a redesign.</li>
+</ul>
+<h2 id="1014-exercises"><a class="header" href="#1014-exercises">10.14 Exercises</a></h2>
+<p><strong>1. Why an ordinal?</strong> A loop has two counters, <code>a</code> and <code>b</code>. Each iteration either lowers <code>b</code> by one, or, when <code>b</code> is 0, lowers <code>a</code> by one and sets <code>b</code> to any value at all. Explain why no measure into the natural numbers works for this loop, and why <code>ω·a + b</code> does. Which constructor of Rattle’s <code>Measure</code> (§10.3) supplies a limit like ω?</p>
+<p><em>Hint:</em> Try to pick a number for the state <code>a = 1, b = 0</code>.</p>
+<p><strong>2. Find the flaw.</strong> Suppose the waiting rule of §10.7 were weakened to “a thread may wait for an event whose level is <em>at most</em> the level of every obligation it holds.” Build two threads, each holding one obligation, that obey the weakened rule and still wait for each other forever. Then point to the step of §10.7’s argument that breaks.</p>
+<p><strong>3. Reading variants.</strong> Open <code>rattle/tests/programs/promise_variants.sh</code>. For “a child that doesn’t keep the promise” and “waiting before the hand-over,” read the edit each variant makes to <code>promised/src/main.rt</code> and the goal it is expected to fail. Using §10.7 and §10.9, explain in a sentence or two why each edit should leave that goal unproved.</p>
+<p><strong>4. Measure or no measure.</strong> Open <code>rattle/tests/programs/counter/guard_variants.sh</code> and compare the helpers <code>count_locked</code> and <code>stay</code>. Each adds a loop that runs while a mutex is held. For <code>stay</code> the argument is the mutex’s level; for <code>count_locked</code> the mutex has level 1 and the argument is the step by which the loop counts down. <code>count_locked</code> supplies a measure in <code>Invariants.antt</code>; <code>stay</code> doesn’t. Using the rule from the derivation README quoted at the end of §10.7, predict which calls of these helpers should prove and which should fail: <code>count_locked 1</code>, <code>count_locked 0</code>, <code>stay None</code> and <code>stay 'Some 1'</code>. Then find those calls later in the same file and check your predictions against what it expects.</p>
+<p><em>Hint:</em> <code>count_locked</code>’s measure is <code>now.left</code>, and its loop runs <code>left -= STEP</code>. A level of <code>None</code> is a plain <code>Mutex</code>.</p>
+<p><strong>5. Write a measure.</strong> The <code>count</code> function in §10.6 loops <code>while done &lt; 50</code>. Write the line you would put in <code>proofs/Invariants.antt</code> for its measure, in the style of <code>loop-index-measure</code> in §10.3. Compare it with the one in <code>rattle/tests/programs/counter/proofs/Invariants.antt</code>, and explain any difference.</p>
+<p><em>Hint:</em> What type does <code>done</code> have in the specs, and what does subtraction do there when the result would be negative?</p>
+<h2 id="further-reading-for-chapter-10"><a class="header" href="#further-reading-for-chapter-10">Further reading for Chapter 10</a></h2>
+<ul>
+<li>A. M. Turing, “Checking a Large Routine,” <em>Report of a Conference on High Speed Automatic Calculating Machines</em>, Cambridge, 1949. F. L. Morris and C. B. Jones, “An Early Program Proof by Alan Turing,” <em>Annals of the History of Computing</em> 6(2), 1984.</li>
+<li>R. W. Floyd, “Assigning Meanings to Programs,” 1967.</li>
+<li>E. W. Dijkstra, <em>A Discipline of Programming</em>, Prentice Hall, 1976.</li>
+<li>D. Gries, <em>The Science of Programming</em>, Springer, 1981.</li>
+<li>N. Dershowitz and Z. Manna, “Proving Termination with Multiset Orderings,” <em>CACM</em>, 1979.</li>
+<li>C. S. Lee, N. D. Jones and A. M. Ben-Amram, “The Size-Change Principle for Program Termination,” POPL 2001.</li>
+<li>A. Podelski and A. Rybalchenko, “Transition Invariants,” LICS 2004. B. Cook, A. Podelski and A. Rybalchenko, “Termination Proofs for Systems Code,” PLDI 2006.</li>
+<li>D. Lehmann, A. Pnueli and J. Stavi, “Impartiality, Justice and Fairness: The Ethics of Concurrent Termination,” ICALP 1981. N. Francez, <em>Fairness</em>, Springer, 1986.</li>
+<li>L. Lamport, “The Temporal Logic of Actions,” <em>TOPLAS</em>, 1994.</li>
+<li>E. G. Coffman, M. Elphick and A. Shoshani, “System Deadlocks,” <em>Computing Surveys</em>, 1971. J. W. Havender, “Avoiding Deadlock in Multitasking Systems,” <em>IBM Systems Journal</em>, 1968.</li>
+<li>M. Herlihy and N. Shavit, <em>The Art of Multiprocessor Programming</em>, on deadlock- and starvation-freedom.</li>
+<li>K. R. M. Leino, P. Müller and J. Smans, “Deadlock-Free Channels and Locks,” ESOP 2010.</li>
+<li>N. Kobayashi, “A New Type System for Deadlock-Free Processes,” CONCUR 2006.</li>
+<li>B. Jacobs, D. Bošnački and R. Kuiper, “Modular Termination Verification,” ECOOP 2015.</li>
+<li>P. Boström and P. Müller, “Modular Verification of Finite Blocking in Non-terminating Programs,” ECOOP 2015.</li>
+<li>J. Hamin and B. Jacobs, “Deadlock-Free Monitors,” ESOP 2018.</li>
+<li>T. Reinhard and B. Jacobs, “Ghost Signals: Verifying Termination of Busy Waiting,” CAV 2021.</li>
+<li>J. Boyland, “Checking Interference with Fractional Permissions,” SAS 2003.</li>
+<li>O. Lahav et al., “Making Weak Memory Models Fair,” OOPSLA 2021.</li>
+<li>Y. Matsushita and T. Tsukada, “Nola,” PLDI 2025 (as cited in <code>RELATED_WORK.md</code>).</li>
+<li>S. Spies et al., “Transfinite Iris: Resolving an Existential Dilemma of Step-Indexed Separation Logic,” PLDI 2021.</li>
+<li>Rattle sources:
+<ul>
+<li><code>rattle/logic/README.md</code>: Big ideas (accounts, “A promise binds whoever makes it,” running shares, measures) and the “Termination and deadlock” limits.</li>
+<li><code>rattle/logic/semantics/README.md</code> and <code>rattle/logic/semantics/machine/src/Fairness.antt</code>: fairness, <code>Terminates</code>, the missing progress property.</li>
+<li><code>rattle/logic/guarantees/README.md</code>: what a total claim says about the process and its threads.</li>
+<li><code>rattle/logic/triples/src/Measure.antt</code>, <code>rattle/logic/triples/src/Obligations.antt</code>, <code>rattle/logic/specs/src/Accounts.antt</code>, <code>rattle/logic/sep/src/Cost.antt</code>, <code>rattle/logic/specs/src/Termination.antt</code>.</li>
+<li><code>rattle/logic/contracts/tests/src/Termination/</code> (<code>CycleCode</code>, <code>Cycles</code>, <code>Twice</code>, <code>OneCall</code>) and <code>rattle/logic/contracts/tests/src/Threads/</code> (<code>Levels/{Owing,Settling,Credits,Refused}</code>, <code>Waiting/{Program,Counter,Twins,Timed}</code>, <code>Condvar/{Interface,Code,Twins}</code>, <code>Channel/{AppCode,Interface}</code>, <code>Fifo/{Starving,Lock,Protocol}</code>, <code>Servers/{App,Once,ToTheEnd,Socket,Twins}</code>, <code>Handing/Program</code>), and <code>HardParts.antt</code>.</li>
+<li><code>rattle/library/std/src/sync/mutex.rt</code>, <code>rattle/library/std/src/sync/mutex/condvar.rt</code>, <code>rattle/library/std/src/sync/promise.rt</code>.</li>
+<li><code>rattle/RELATED_WORK.md</code> (the papers it cites for <code>logic/sep</code>, <code>logic/types</code> and <code>logic/contracts</code>, and Lahav et al.).</li>
+<li><code>rattle/docs/GUIDE.md</code> (contracts table, “Threads”), <code>rattle/docs/REFERENCE.md</code> (“A loop”), <code>rattle/compiler/proving/derivation/README.md</code> (measures and sizes), <code>rattle/compiler/proving/statements/README.md</code> (<code>main</code>’s lock limit).</li>
+<li><code>rattle/tests/programs/counter</code>, <code>rattle/tests/programs/endless</code>, <code>rattle/tests/programs/README.md</code>, <code>rattle/tests/library/promised</code>, <code>rattle/tests/programs/promise_variants.sh</code>.</li>
+</ul>
+</li>
+<li>The author’s concurrency experiment (unpublished): its source, lemmas and proof status notes.</li>
+</ul>
+<h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
+<hr>
+<ol class="footnote-definition">
+<li id="footnote-n1">
+<p>See Morris and Jones’s annotations (1984). The ordinal detail is as commonly reported; the reconstruction that follows in the text is the author’s, not a paraphrase of Turing. <a href="#fr-n1-1">↩</a></p>
+</li>
+<li id="footnote-n2">
+<p><code>rattle/docs/GUIDE.md:94</code> and the lines around it. <a href="#fr-n2-1">↩</a></p>
+</li>
+<li id="footnote-n3">
+<p><code>rattle/compiler/proving/derivation/README.md:39</code>. The quote on <code>f-size</code> below is from line 41 of the same file. <a href="#fr-n3-1">↩</a></p>
+</li>
+<li id="footnote-n4">
+<p><code>rattle/docs/REFERENCE.md</code>, “A loop”. <a href="#fr-n4-1">↩</a></p>
+</li>
+<li id="footnote-n5">
+<p><code>Measure.antt</code> itself says only “countable ordinal, written as the tree of its callees’ measures”; “Brouwer-style tree” is the author’s label. The description of <code>≺</code> is from the order defined in the same file. <a href="#fr-n5-1">↩</a></p>
+</li>
+<li id="footnote-n6">
+<p><code>rattle/logic/contracts/tests/src/Termination/CycleCode.antt</code>. Neither program uses a mutable cell, so the text calls them relatives of the knot, not instances. <a href="#fr-n6-1">↩</a></p>
+</li>
+<li id="footnote-n7">
+<p><code>rattle/logic/contracts/tests/src/Termination/Cycles.antt</code>. <a href="#fr-n7-1">↩</a></p>
+</li>
+<li id="footnote-n8">
+<p><code>rattle/RELATED_WORK.md:109</code>. <a href="#fr-n8-1">↩</a></p>
+</li>
+<li id="footnote-n9">
+<p><code>rattle/logic/README.md:39</code>. <a href="#fr-n9-1">↩</a></p>
+</li>
+<li id="footnote-n10">
+<p><code>rattle/logic/sep/src/Cost.antt</code>. <a href="#fr-n10-1">↩</a></p>
+</li>
+<li id="footnote-n11">
+<p>This is an interpretation of <code>Termination/Cycles.antt</code> together with <code>rattle/logic/sep/src/Cost.antt</code>; neither file names the failing proof. <a href="#fr-n11-1">↩</a></p>
+</li>
+<li id="footnote-n12">
+<p><code>rattle/logic/semantics/README.md:17</code>. <a href="#fr-n12-1">↩</a></p>
+</li>
+<li id="footnote-n13">
+<p>Inferred from the definition (<code>HasTurn</code> is “if runnable then moves”, at some later time) and the comment that “a thread can lose the race for a lock forever.” The test <code>Fifo/Starving.antt</code> proves, in <code>starves</code>, that such a fair run exists. <a href="#fr-n13-1">↩</a></p>
+</li>
+<li id="footnote-n14">
+<p><code>rattle/RELATED_WORK.md:86</code>. The venue and year given in Further reading (OOPSLA 2021) are from memory. <a href="#fr-n14-1">↩</a></p>
+</li>
+<li id="footnote-n15">
+<p><code>rattle/RELATED_WORK.md:110</code>. <a href="#fr-n15-1">↩</a></p>
+</li>
+<li id="footnote-n16">
+<p><code>rattle/library/std/src/sync/mutex.rt</code>, the doc comment on <code>Mutex</code>. <a href="#fr-n16-1">↩</a></p>
+</li>
+<li id="footnote-n17">
+<p><code>rattle/docs/GUIDE.md</code>, “Threads” (around line 250). <a href="#fr-n17-1">↩</a></p>
+</li>
+<li id="footnote-n18">
+<p><code>rattle/compiler/proving/statements/README.md</code> (around line 487). The reading of <code>MayLock</code> that follows is drawn from <code>rattle/library/std/src/sync/mutex.rt</code> and <code>rattle/tests/programs/counter/src/main.rt</code>. <a href="#fr-n18-1">↩</a></p>
+</li>
+<li id="footnote-n19">
+<p>This is what the experiment’s status notes report; it wasn’t re-run for this book. The other details in this paragraph are from the experiment’s specs and source, and match Chapter 5, Pattern 3. <a href="#fr-n19-1">↩</a></p>
+</li>
+<li id="footnote-n20">
+<p>Rattle’s notes on related work don’t cite Kobayashi. Placing his work in this lineage is the author’s addition. <a href="#fr-n20-1">↩</a></p>
+</li>
+<li id="footnote-n21">
+<p><code>rattle/logic/README.md:29</code>. <a href="#fr-n21-1">↩</a></p>
+</li>
+<li id="footnote-n22">
+<p><code>rattle/logic/README.md:158</code>, in “Termination and deadlock”. <a href="#fr-n22-1">↩</a></p>
+</li>
+<li id="footnote-n23">
+<p>The quote is from <code>rattle/logic/triples/src/Obligations.antt</code>, the comment on <code>forsaken</code>. “Which releases the waiters by ending everything” is the author’s gloss. <a href="#fr-n23-1">↩</a></p>
+</li>
+<li id="footnote-n24">
+<p><code>rattle/logic/README.md:40</code>. <a href="#fr-n24-1">↩</a></p>
+</li>
+<li id="footnote-n25">
+<p><code>rattle/logic/README.md:152</code>. <a href="#fr-n25-1">↩</a></p>
+</li>
+<li id="footnote-n26">
+<p><code>rattle/compiler/proving/derivation/README.md</code>, in the list of what each function owes (around lines 39–42). <a href="#fr-n26-1">↩</a></p>
+</li>
+<li id="footnote-n27">
+<p><code>rattle/RELATED_WORK.md:112</code>. <a href="#fr-n27-1">↩</a></p>
+</li>
+<li id="footnote-n28">
+<p><code>rattle/logic/README.md:151</code>. <a href="#fr-n28-1">↩</a></p>
+</li>
+<li id="footnote-n29">
+<p>Based on its <code>#[partial]</code> mark, its <code>requires guard.debt.is_owed ≡ false</code>, and its doc comment, in <code>rattle/library/std/src/sync/mutex/condvar.rt</code>. <a href="#fr-n29-1">↩</a></p>
+</li>
+<li id="footnote-n30">
+<p><code>rattle/logic/README.md:155</code>. <a href="#fr-n30-1">↩</a></p>
+</li>
+<li id="footnote-n31">
+<p><code>rattle/logic/README.md:41</code>. <a href="#fr-n31-1">↩</a></p>
+</li>
+<li id="footnote-n32">
+<p><code>rattle/logic/README.md:148</code>. The quote on <code>running</code> is from <code>rattle/logic/specs/src/Accounts.antt</code>. <a href="#fr-n32-1">↩</a></p>
+</li>
+<li id="footnote-n33">
+<p><code>rattle/tests/programs/README.md</code>. <a href="#fr-n33-1">↩</a></p>
+</li>
+<li id="footnote-n34">
+<p><code>rattle/logic/guarantees/README.md:17</code> and line 41. <a href="#fr-n34-1">↩</a></p>
+</li>
+<li id="footnote-n35">
+<p><code>rattle/RELATED_WORK.md:111</code>. <a href="#fr-n35-1">↩</a></p>
+</li>
+<li id="footnote-n36">
+<p><code>rattle/logic/README.md:156</code>. The interface quotes in the list below are from <code>rattle/logic/contracts/tests/src/Threads/Channel/Interface.antt</code>. <a href="#fr-n36-1">↩</a></p>
+</li>
+<li id="footnote-n37">
+<p><code>rattle/logic/README.md:157</code> (one sender and one receiver) and <code>rattle/logic/README.md:123</code> (what would need a redesign). <a href="#fr-n37-1">↩</a></p>
+</li>
+<li id="footnote-n38">
+<p><code>rattle/logic/guarantees/README.md:35</code>. The quotes on setbacks and system calls that follow are from the “Termination and deadlock” section of <code>rattle/logic/README.md</code>, around line 139. <a href="#fr-n38-1">↩</a></p>
+</li>
+<li id="footnote-n39">
+<p><code>rattle/logic/README.md</code>, lines 141–146. <code>server_answers</code> is in <code>rattle/logic/contracts/tests/src/HardParts.antt</code>. <a href="#fr-n39-1">↩</a></p>
+</li>
+<li id="footnote-n40">
+<p><code>rattle/logic/semantics/README.md:111</code>. <a href="#fr-n40-1">↩</a></p>
+</li>
+<li id="footnote-n41">
+<p><code>rattle/logic/contracts/tests/src/Threads/Waiting/Timed.antt</code>. <a href="#fr-n41-1">↩</a></p>
+</li>
+<li id="footnote-n42">
+<p><code>rattle/logic/README.md:158</code>. Why lock coupling has no levels is the author’s explanation of the README’s one line. <a href="#fr-n42-1">↩</a></p>
+</li>
+<li id="footnote-n43">
+<p><code>rattle/logic/guarantees/README.md:40</code>. <a href="#fr-n43-1">↩</a></p>
+</li>
+<li id="footnote-n44">
+<p><code>rattle/logic/README.md:35</code> and <code>rattle/RELATED_WORK.md:105</code>. <a href="#fr-n44-1">↩</a></p>
+</li>
+</ol>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="ch09.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="ch11.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="ch09.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="ch11.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
