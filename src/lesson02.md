@@ -1,6 +1,6 @@
 # Lesson 2. Contracts
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 "Customers can take money out, if they have enough." That sounds clear. It's clear enough for a person, who fills in the rest without noticing. But a rival, or an AI agent in a hurry, can do a lot of damage with what it leaves out.
 
@@ -10,7 +10,7 @@ In this lesson you'll turn sentences like that into contracts. When you're done,
 - say what must be true, not how to do it;
 - find the promises that a contract forgot, including the ones about not finishing.
 
-> **Follow along.** Make a package with `cargo-rattle new shop`, and give it the one-line `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/contracts`](https://github.com/jsl/rattle-book/tree/main/lessons/contracts): `shop/` is a whole package, and each folder in `cases/` has the files that change.
+> **Follow along.** Make a package with `cargo-rattle new shop` and keep the generated `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/contracts`](https://github.com/jsl/rattle-book/tree/main/lessons/contracts): `shop/` is a whole package, and each folder in `cases/` has the files that change.
 
 ## From a sentence to a contract
 

@@ -19,7 +19,7 @@ see `lessons/release.json`.
 ## Reading it
 
 The site is built with [mdBook](https://rust-lang.github.io/mdBook/), one page per chapter,
-into `docs/`. Once GitHub Pages is enabled it is served at https://jsl.github.io/rattle-book/.
+into `docs/`. Read it at [proofsallthewaydown.com](https://proofsallthewaydown.com/).
 
 Each chapter has:
 

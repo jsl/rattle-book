@@ -29,7 +29,7 @@ If you already know some type theory or program verification and want to know ho
 
 Rattle is a research preview and changes quickly, so each half says which version it uses.
 
-- **The lessons** use release 0.1.0-preview.1 of [rattle-foundation/rattle](https://github.com/rattle-foundation/rattle), a community fork that you can download and run.
+- **The lessons** use release 0.1.0-preview.2 of [rattle-foundation/rattle](https://github.com/rattle-foundation/rattle), a community fork that you can download and run.
 - **The chapters** describe [anthropics/rattle](https://github.com/anthropics/rattle) at commit `3237c1496` (17 December 2026).
 
 Where Rattle has moved on, trust the repository over the book.

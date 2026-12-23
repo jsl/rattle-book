@@ -1,6 +1,6 @@
 # Level-up B. Thinking in ownership
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 In most languages, any part of a program can hold on to a value and change it at any time. That makes programs hard to reason about, for people and for proofs. Rattle uses Rust's answer: every value has one owner, and the compiler keeps track.
 
@@ -12,7 +12,7 @@ This level-up is for you if you're used to a garbage collector. When you're done
 
 > **If you know Rust:** you can skip to [Values that you can't ignore](#values-that-you-cant-ignore).
 
-> **Follow along.** Make a package with `cargo-rattle new tickets`, and give it the one-line `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/ownership`](https://github.com/jsl/rattle-book/tree/main/lessons/ownership): `tickets/` is a whole package, and each folder in `cases/` has the files that change.
+> **Follow along.** Make a package with `cargo-rattle new tickets` and keep the generated `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/ownership`](https://github.com/jsl/rattle-book/tree/main/lessons/ownership): `tickets/` is a whole package, and each folder in `cases/` has the files that change.
 
 ## One owner
 
@@ -139,7 +139,7 @@ fn cancel(refund: Refund, shop_open: bool) -> u32 {
 `pay` takes the refund apart, which uses it up. But when the shop is closed, `cancel` just forgets about it:
 
 ```console,output=ownership/lost
-error[lost-value]: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+error[lost-value]: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound; in ported Rust code, `#![dialect(Rust)]` drops values as Rust does
 ```
 
 The refund can't be forgotten by accident, because every path has to do something with it. The fix is to say what happens in the other case:

@@ -1,6 +1,6 @@
 # Lesson 3. Reading a refused proof
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 When a proof is refused, Rattle prints a lot. Most of it is there for the hard cases, and usually you need only two or three lines. This lesson shows you which.
 
@@ -12,7 +12,7 @@ When you're done, you'll be able to:
 
 That last skill matters most when an agent wrote the code. "Make the proof pass" is a dangerous instruction, because there's often an easy way to do it that makes the program worse.
 
-> **Follow along.** Make a package with `cargo-rattle new pages`, and give it the one-line `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/refused`](https://github.com/jsl/rattle-book/tree/main/lessons/refused): `pages/` is a whole package, and each folder in `cases/` has the files that change.
+> **Follow along.** Make a package with `cargo-rattle new pages` and keep the generated `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/refused`](https://github.com/jsl/rattle-book/tree/main/lessons/refused): `pages/` is a whole package, and each folder in `cases/` has the files that change.
 
 ## One refusal, from top to bottom
 

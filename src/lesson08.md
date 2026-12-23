@@ -1,12 +1,12 @@
 # Lesson 8. A project from start to finish
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 In this lesson you'll build something real: a program that checks whether the brackets in a text match. `(a[b]c)` is fine. `(a[b)c]` isn't, because the brackets cross. Editors and compilers do this all day.
 
 It uses everything so far: a specification, a type with an invariant and a model, borrows, a loop and a short proof. It also shows something new, and it's the best reason to prove whole programs and not just pieces. **A large proof finds mistakes in small contracts.**
 
-> **Follow along.** Make a package with `cargo-rattle new brackets`, and add `specs` and `proofs` folders. The [complete program](https://github.com/jsl/rattle-book/tree/main/lessons/brackets) is in the book's repository. Keep the package's name, because its proofs use it.
+> **Follow along.** Make a package with `cargo-rattle new brackets` and add a `specs` folder alongside the generated `proofs` folder. The [complete program](https://github.com/jsl/rattle-book/tree/main/lessons/brackets) is in the book's repository. Keep the package's name, because its proofs use it.
 
 ## 1. Say what the answer is
 

@@ -1,6 +1,6 @@
 # Level-up A. Thinking in functions
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 In [Lesson 1](lesson01.md) you said what a function should do with one line, `result + amount ≡ balance`. Most programs need more than a line. You'll want to say things like "the total of all the items", and for that you write a small function in **AnTT**, the language of Rattle's specifications and proofs.
 

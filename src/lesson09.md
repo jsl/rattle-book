@@ -1,6 +1,6 @@
 # Lesson 9. Working with an AI agent
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 An AI agent can write the code, and often the proof as well. That leaves the parts that it can't do for you: deciding what the program should promise, and checking that it still promises that when the agent has finished.
 
@@ -12,7 +12,7 @@ This lesson is one practice run, from a request to a decision. When you're done,
 
 You can do it with any coding agent, or with a colleague. Nothing here depends on which one.
 
-> **Follow along.** Make a package with `cargo-rattle new bill`, and give it the one-line `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/agent`](https://github.com/jsl/rattle-book/tree/main/lessons/agent): `bill/` is a whole package, and each folder in `cases/` has the files that change.
+> **Follow along.** Make a package with `cargo-rattle new bill` and keep the generated `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/agent`](https://github.com/jsl/rattle-book/tree/main/lessons/agent): `bill/` is a whole package, and each folder in `cases/` has the files that change.
 
 ## 1. Start with the promise
 

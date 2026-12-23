@@ -55,9 +55,21 @@ jobs:
       - name: Download the Rattle release
         run: |
           pin() { python3 -c "import json; print(json.load(open('lessons/release.json'))['$1'])"; }
-          curl -fsSL -o "$RUNNER_TEMP/rattle.tar.gz" "https://github.com/$(pin repo)/releases/download/$(pin tag)/$(pin asset)"
-          echo "$(pin sha256)  $RUNNER_TEMP/rattle.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/rattle.tar.gz" -C "$RUNNER_TEMP"
+          curl -fsSL -o "$RUNNER_TEMP/rattle.tar.xz" "https://github.com/$(pin repo)/releases/download/$(pin tag)/$(pin asset)"
+          echo "$(pin sha256)  $RUNNER_TEMP/rattle.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/rattle.tar.xz" -C "$RUNNER_TEMP"
+
+      - name: Check the Lesson 4 setup from a fresh package
+        run: |
+          export PATH="$RUNNER_TEMP/rattle-x86_64-linux:$PATH"
+          cd "$RUNNER_TEMP"
+          cargo-rattle new spikes
+          cd spikes
+          mkdir specs
+          grep -Fxq 'pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic' proofs/Lib.antt
+          cp "$GITHUB_WORKSPACE/lessons/loops/spikes/specs/Lib.antt" specs/
+          cp "$GITHUB_WORKSPACE/lessons/loops/spikes/src/main.rt" src/
+          test "$(cargo-rattle run)" = '3 readings are above 5.'
 
       - name: Prove the lessons
         run: python3 tools/lessons.py --rattle "$RUNNER_TEMP/rattle-x86_64-linux" --jobs 2

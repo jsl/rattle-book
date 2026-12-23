@@ -1,6 +1,6 @@
 # Lesson 6. Types with invariants and models
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 A theater has 200 seats. However the program works, it should never sell 201 tickets. You could promise that in the contract of every function that sells, cancels, or moves a ticket, and hope that nobody forgets one. Or you could make it true of the type.
 
@@ -10,7 +10,7 @@ When you're done, you'll be able to:
 - see which code has to keep the rule, and which can rely on it;
 - hide a type's insides, so that contracts say only what matters.
 
-> **Follow along.** Make a package with `cargo-rattle new seats`, and give it the one-line `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/types`](https://github.com/jsl/rattle-book/tree/main/lessons/types): `seats/` is a whole package, and each folder in `cases/` has the files that change.
+> **Follow along.** Make a package with `cargo-rattle new seats` and keep the generated `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/types`](https://github.com/jsl/rattle-book/tree/main/lessons/types): `seats/` is a whole package, and each folder in `cases/` has the files that change.
 
 ## A rule on the type
 

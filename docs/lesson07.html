@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-db111192.js";
+            window.path_to_searchindex_js = "searchindex-20c3635e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d5df30d.js"></script>
@@ -183,7 +183,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="lesson-7-a-proof-by-hand"><a class="header" href="#lesson-7-a-proof-by-hand">Lesson 7. A proof by hand</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>Until now, one line has done all the proving: <code>use auto as default_tactic</code>. Sooner or later it gets stuck on something true. Then somebody has to write a proof, and today that will often be an agent.</p>
 <p>You won’t need this skill every day. But writing a few small proofs takes away the mystery, and it lets you tell a real proof from a strange one. When you’re done, you’ll be able to:</p>
@@ -240,7 +240,7 @@ each-count f (add first rest) = next (each-count f rest)
 
 <p>So here’s the recipe. <strong>To prove a fact about a recursive function, follow the function.</strong> Use the same cases, and where the function calls itself, let the proof call itself.</p>
 <h2 id="back-in-rattle"><a class="header" href="#back-in-rattle">Back in Rattle</a></h2>
-<p>For the rest of this lesson, make a package with <code>cargo-rattle new totals</code>, and add <code>specs</code> and <code>proofs</code> folders. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/byhand">complete files</a> are in the book’s repository. The package has to be called <code>totals</code>, because its proofs use that name.</p>
+<p>For the rest of this lesson, make a package with <code>cargo-rattle new totals</code> and add a <code>specs</code> folder alongside the generated <code>proofs</code> folder. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/byhand">complete files</a> are in the book’s repository. The package has to be called <code>totals</code>, because its proofs use that name.</p>
 <p>Two sales reports each come with a total that’s already been checked. We want the total for both together:</p>
 <div class="snippet-tag">Checked: from <code>lessons/byhand/totals/src/main.rt</code></div>
 
