@@ -1,0 +1,12 @@
+{
+  "name": "warmup",
+  "version": "0.1.0",
+  "crates": {
+    "warmup": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

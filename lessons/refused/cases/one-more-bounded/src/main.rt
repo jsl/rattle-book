@@ -1,0 +1,13 @@
+#[total]
+fn last_page(items: u32, per_page: u32) -> u32
+    requires { 0 < per_page }
+    requires { items ≤ 1000000 }
+    ensures { items ≤ result * per_page }
+{
+    items / per_page + 1
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", last_page(20, 10));
+}

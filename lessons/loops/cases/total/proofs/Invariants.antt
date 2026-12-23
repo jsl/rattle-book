@@ -1,0 +1,12 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.spikes.crate.given use total-given
+from Rattle.spikes.specs use sum
+from Prim.Native.Nat use ℕ, ◌+◌
+from std.Path use ◌≡◌
+
+abbrev pub total {𝓁} : total-given {𝓁, _}
+total = record {
+  loop-x = λ now. now.so_far + sum now.x-iterator ≡ sum now.readings.now;
+}

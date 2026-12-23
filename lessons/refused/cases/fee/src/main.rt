@@ -1,0 +1,19 @@
+#[total]
+fn fee(amount: u32) -> u32
+    ensures { result ≤ 5 }
+{
+    if amount < 100 { 5 } else { 0 }
+}
+
+#[total]
+fn cost(amount: u32) -> u32
+    requires { amount ≤ 1000 }
+    ensures { result ≡ amount }
+{
+    if amount < 100 { amount } else { amount + fee(amount) }
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", cost(200));
+}

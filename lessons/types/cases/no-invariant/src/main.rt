@@ -1,0 +1,19 @@
+#[derive(Drop)]
+struct Seats {
+    sold: u32,
+    total: u32,
+}
+
+impl Seats {
+    #[total]
+    fn left(&self) -> u32
+        ensures { result + self.now.sold ≡ self.now.total }
+    {
+        self.total - self.sold
+    }
+}
+
+#[unconfined]
+fn main() {
+    println!("hi");
+}

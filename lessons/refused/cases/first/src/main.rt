@@ -1,0 +1,10 @@
+#[total]
+fn first(items: &[u32]) -> u32
+{
+    items[0]
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", first(&[4, 5]));
+}

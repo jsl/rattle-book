@@ -1,0 +1,12 @@
+{
+  "name": "totals",
+  "version": "0.1.0",
+  "crates": {
+    "totals": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

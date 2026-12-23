@@ -1,0 +1,30 @@
+#[derive(Drop)]
+struct Seats {
+    sold: u32,
+    total: u32,
+    ghost not_oversold: { sold ≤ total },
+}
+
+impl Seats {
+    #[total]
+    fn new(total: u32) -> Seats
+        ensures { result.total ≡ total × result.sold ≡ 0 }
+    {
+        Seats { sold: 0, total }
+    }
+
+    #[total]
+    fn sell(&mut self)
+        requires { self.old.sold < 4000000000 }
+        ensures { self.new.sold ≡ self.old.sold + 1 }
+    {
+        self.sold += 1;
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut show = Seats::new(2);
+    show.sell();
+    println!("Sold: {}", show.sold);
+}

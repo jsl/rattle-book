@@ -1,0 +1,17 @@
+#[total]
+fn total(readings: &[u32]) -> u32
+    requires { specs.sum readings.now < 2 ^ 32 }
+    ensures { result ≡ specs.sum readings.now }
+{
+    let mut so_far = 0;
+    for &x in readings {
+        so_far += x;
+    }
+    so_far
+}
+
+#[unconfined]
+fn main() {
+    let readings = [3, 9, 4, 12, 7];
+    println!("The readings add up to {}.", total(&readings));
+}

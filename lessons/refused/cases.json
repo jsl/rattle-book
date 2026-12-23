@@ -1,0 +1,69 @@
+{
+  "package": "pages",
+  "cases": {
+    "pages": {
+      "expect": "proved",
+      "prints": "3\n"
+    },
+    "one-more": {
+      "expect": "refused",
+      "goals": [
+        "overflow_add-result"
+      ]
+    },
+    "one-more-bounded": {
+      "expect": "proved",
+      "prints": "3\n"
+    },
+    "tight": {
+      "expect": "proved",
+      "prints": "2\n"
+    },
+    "midpoint": {
+      "expect": "refused",
+      "goals": [
+        "overflow_add-result"
+      ]
+    },
+    "midpoint-fixed": {
+      "expect": "proved",
+      "prints": "15\n"
+    },
+    "round-down": {
+      "expect": "refused",
+      "goals": [
+        "returns"
+      ]
+    },
+    "share": {
+      "expect": "refused",
+      "goals": [
+        "nonzero_div-result"
+      ]
+    },
+    "share-fixed": {
+      "expect": "proved",
+      "prints": "7\n"
+    },
+    "fee": {
+      "expect": "refused",
+      "goals": [
+        "returns"
+      ]
+    },
+    "fee-fixed": {
+      "expect": "proved",
+      "prints": "200\n"
+    },
+    "first": {
+      "expect": "refused",
+      "goals": [
+        "in_bounds-items"
+      ]
+    },
+    "first-fixed": {
+      "expect": "proved",
+      "prints": "4\n"
+    }
+  }
+}

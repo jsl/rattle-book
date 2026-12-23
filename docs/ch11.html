@@ -3,24 +3,25 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Proving a compiler versus checking its output - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+        <title>Proving a compiler versus checking its output - Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler</title>
 
 
         <!-- Custom HTML head -->
+        <meta name="author" content="AI agents, directed by Justin Leitgeb">
 
-        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="description" content="Learn to write and prove Rattle programs, then see the ideas inside the compiler: their history, theory, and how Rattle realizes them.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="favicon-bd91bd23.svg">
+        <link rel="shortcut icon" href="favicon-e242540b.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+        <link rel="stylesheet" href="fonts/fonts-a19ca52d.css">
 
         <!-- Highlight.js Stylesheets -->
         <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
@@ -28,7 +29,8 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/book-976f9e56.css">
+        <link rel="stylesheet" href="theme/rattle-highlight/rattle-highlight-300c29fe.css">
+        <link rel="stylesheet" href="theme/book-66e8e507.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,12 +38,13 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+            window.path_to_searchindex_js = "searchindex-db111192.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-1834b5d4.js"></script>
+        <script src="toc-9d5df30d.js"></script>
     </head>
     <body>
+    <a class="skip-link" href="#mdbook-content">Skip to the text</a>
     <div id="mdbook-help-container">
         <div id="mdbook-help-popup">
             <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
@@ -75,7 +78,7 @@
             const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
             let theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
-            if (theme === null || theme === undefined) { theme = default_theme; }
+            if (theme !== 'light' && theme !== 'navy') { theme = default_theme; }
             const html = document.documentElement;
             html.classList.remove('light')
             html.classList.add(theme);
@@ -119,35 +122,32 @@
                 <div id="mdbook-menu-bar-hover-placeholder"></div>
                 <div id="mdbook-menu-bar" class="menu-bar sticky">
                     <div class="left-buttons">
-                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" role="button" tabindex="0" title="Contents" aria-label="Contents" aria-controls="mdbook-sidebar">
                             <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
                         </label>
-                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                    </div>
+
+                    <a class="menu-title" href="index.html"><svg class="mark" viewBox="0 0 30 25" width="30" height="25" aria-hidden="true"><path d="M1.5 1.5h27L15 23.5z"/><path class="core" d="M8.500 6h13L15 16.600z"/></svg><span>Proofs All the Way Down</span></a>
+
+                    <div class="right-buttons">
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Search" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Light or dark" aria-label="Light or dark" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192V448c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256S114.6 0 256 0S512 114.6 512 256z"/></svg></span>
                         </button>
                         <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
                             <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Dark</button></li>
                         </ul>
-                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
-                        </button>
-                    </div>
-
-                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
-
-                    <div class="right-buttons">
-                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                        <a class="wide-only" href="print.html" title="Print this book" aria-label="Print this book">
                             <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
                         </a>
-                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                        <a class="wide-only" href="https://github.com/jsl/rattle-book" title="The book on GitHub" aria-label="The book on GitHub">
                             <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
                         </a>
-
+                        <a class="shed-link" href="https://rattleshed.dev/" title="Rattle Shed" aria-label="Rattle Shed"><img src="images/rattle-shed.svg" width="22" height="22" alt=""><span>Rattle Shed</span></a>
                     </div>
                 </div>
 
@@ -170,6 +170,10 @@
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
                     document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    // The toggle is a label, so give it a button's keys.
+                    document.getElementById('mdbook-sidebar-toggle').addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+                    });
                     document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
                     Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
                         link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
@@ -267,7 +271,7 @@
 <p>The build as a whole does the same. <code>build</code> in <code>compiler/backend/build/src/lib.rt</code> is a loop:<sup class="footnote-reference" id="fr-n11-1"><a href="#footnote-n11">11</a></sup></p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">/// Builds the program. An optimization mustn't fail a build, so a failure is tried again with less,
+<pre><code class="language-rattle">/// Builds the program. An optimization mustn't fail a build, so a failure is tried again with less,
 /// as far as [`Config`] has something to give up.
 pub fn build&lt;level l&gt;(program: Program&lt;'_&gt;, mut config: Config, /* ... */)
     -&gt; Result&lt;Built, BuildError&gt;
@@ -286,7 +290,8 @@ where
             }
         }
     }
-}</code></pre>
+}
+</code></pre>
 <p><code>Config::give_up</code> is a ladder.<sup class="footnote-reference" id="fr-n12-1"><a href="#footnote-n12">12</a></sup> A dev build stops offering the library to the optimizing generator, then stops buying “exposed” copies, then uses the baseline generator alone. An O3 build stops using copies (if a copy was unusable), stops emptying unused statics (after a link error), keeps its atomics instead of making them plain, and finally gives up its rewrites. The contract <code>IfOk result λ it. Builds program it.bytes</code> holds at every rung. Nothing proves that any rung succeeds, only that whatever comes out is correct.</p>
 <p>One hard limit: in a <em>proved</em> build, a function can only go to a generator whose proof covers it. The baseline backend’s proof “leaves out vectors of generic lanes and folds by comparisons, and then the build fails as <code>Unproved</code>.”<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> Fallback can make a build slower. It can’t lower the bar.</p>
 <h2 id="117-the-dev-specializer-heuristics-on-a-fuel-budget"><a class="header" href="#117-the-dev-specializer-heuristics-on-a-fuel-budget">11.7 The dev specializer: heuristics on a fuel budget</a></h2>
@@ -324,7 +329,7 @@ pub data Pass (context : Context) (f : Function) : Function → Type 0 where
 <p><strong>4. A final comparison.</strong> The last step of a proved build recomputes the MIR the executable must be the code of, and checks the linked bytes against it. The comparison’s source file opens: “Checks that an executable was compiled from the MIR that was proved. It compiles nothing.”<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> The whole-program O3 build, which is the ordinary one, optimizes all crates as one run and ends in this comparison (“Link and compare” in the build README’s table).<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup> For O3 a crate at a time, <code>build/src/steps.rt</code> has the function that ends the chain:<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup></p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">/// Gives the linked bytes, if they are the code of what the rewrites make of the proved crates.
+<pre><code class="language-rattle">/// Gives the linked bytes, if they are the code of what the rewrites make of the proved crates.
 pub fn executable_from&lt;'a, level l&gt;(
     proved: &amp;[Unit], main: ItemId, rewrites: &amp;[Rewrite],
     limits: CompilationConfig, linked: &amp;'a Linked,
@@ -344,7 +349,8 @@ where
     // ... turn recursion into loops, fold loads, prune ...
     let bytes = executable_for(&amp;kept, main, limits, linked)?;
     Ok(bytes)
-}</code></pre>
+}
+</code></pre>
 <p>The contract doesn’t say the rewrites are correct. It says <em>if</em> every rewrite meets <code>IsRewrite</code> and the linked object meets <code>IsLinked</code>, the bytes are built from the <em>proved</em> crates. The build README states the payoff: “It works out the MIR that the executable has to be the code of, so hints, plans and object files needn’t be trusted.”<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup></p>
 <p>Two qualifications. First, the build README says “Only tests run <code>executable_from</code>, the last step of a build in steps”;<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup> the crate-at-a-time path is exercised by tests, not by ordinary proved builds. Second, its contract <em>assumes</em> <code>Every IsRewrite rewrites</code> rather than checking it. That hypothesis is discharged where the rewriter’s proof is in scope; a <code>Rewrite</code> read back from disk would have to be trusted to meet it.</p>
 <p>In my reading, layers 1 and 2 are the certified part, and layers 3 and 4 are a certifying wrapper around the inputs the README names: “hints, plans and object files needn’t be trusted.” A rewrite’s <code>IsRewrite</code> comes from the rewriter’s proof, and <code>executable_from</code> assumes it rather than checking it.</p>
@@ -673,30 +679,32 @@ where
 
                     </main>
 
-                    <nav class="nav-wrapper" aria-label="Page navigation">
-                        <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="ch10.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
-                            </a>
+                    <div class="page-end">
+                        <nav class="page-turn" aria-label="Page navigation">
+                            <a rel="prev" href="ch10.html" class="nav-chapters previous" aria-keyshortcuts="Left"><small>Previous</small><span>Proving that things finish</span></a>
+                            <a rel="next prefetch" href="ch12.html" class="nav-chapters next" aria-keyshortcuts="Right"><small>Next</small><span>Down to a model of the machine</span></a>
+                        </nav>
 
-                            <a rel="next prefetch" href="ch12.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
-                            </a>
+                        <p class="contribute">
+                            <span>Something wrong or unclear on this page?</span>
+                            <a href="https://github.com/jsl/rattle-book/edit/main/src/ch11.md" rel="edit">Suggest an edit</a>
+                            <a href="https://github.com/jsl/rattle-book/issues/new?body=Page%3A%20ch11.md%0A%0A">Report a problem</a>
+                        </p>
 
-                        <div style="clear: both"></div>
-                    </nav>
+                        <footer class="site-footer">
+                            <p class="made-by">Written by AI agents. Directed by Justin Leitgeb. <a href="about.html">Who made this book</a></p>
+                            <ul>
+                                <li><a href="download.html">EPUB and PDF</a></li>
+                                <li><a href="https://rattleshed.dev/">Rattle Shed</a></li>
+                                <li><a href="https://github.com/jsl/rattle-book">GitHub</a></li>
+                                <li><a href="https://x.com/justinleitgeb">Justin on X</a></li>
+                                <li class="sponsor"><a href="https://www.stackbuilders.com/">by <img src="images/stackbuilders.svg" width="107" height="24" alt="Stack Builders"></a></li>
+                            </ul>
+                            <p class="independent">An independent book, not affiliated with or endorsed by Anthropic or the Rattle Foundation. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+                        </footer>
+                    </div>
                 </div>
             </div>
-
-            <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="ch10.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
-                    </a>
-
-                    <a rel="next prefetch" href="ch12.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
-                    </a>
-            </nav>
 
         </div>
 
@@ -722,6 +730,7 @@ where
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
+        <script src="theme/rattle-highlight/rattle-highlight-37fbb5ae.js"></script>
 
 
 

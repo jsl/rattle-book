@@ -1,0 +1,48 @@
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use List, [], ◌∷◌, ◌+◌, ◌*◌, ◌≡◌, refl, Option, Some, None, Bool, true, false
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub double : ℕ → ℕ
+double n = n + n
+
+abbrev pub shipping : ℕ → ℕ
+shipping total = cond (ltb total 50) 5 0
+
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (x ∷ rest) = x + sum rest
+
+abbrev pub each : (ℕ → ℕ) → List ℕ → List ℕ
+each f [] = []
+each f (x ∷ rest) = f x ∷ each f rest
+
+abbrev pub keep : (ℕ → Bool) → List ℕ → List ℕ
+keep test [] = []
+keep test (x ∷ rest) = cond (test x) (x ∷ keep test rest) (keep test rest)
+
+abbrev pub first : List ℕ → Option ℕ
+first [] = None
+first (x ∷ _) = Some x
+
+abbrev pub fold : (ℕ → ℕ → ℕ) → ℕ → List ℕ → ℕ
+fold f start [] = start
+fold f start (x ∷ rest) = f x (fold f start rest)
+
+double-check : double 21 ≡ 42
+double-check = refl
+
+sum-check : sum [ 3, 9, 4 ] ≡ 16
+sum-check = refl
+
+each-check : each double [ 1, 2, 3 ] ≡ [ 2, 4, 6 ]
+each-check = refl
+
+keep-check : keep (λ x. ltb 5 x) [ 3, 9, 4, 12 ] ≡ [ 9, 12 ]
+keep-check = refl
+
+first-check : first [ 3, 9 ] ≡ Some 3
+first-check = refl
+
+fold-check : fold (λ x y. x + y) 0 [ 3, 9, 4 ] ≡ 16
+fold-check = refl

@@ -1,0 +1,12 @@
+#[total]
+fn larger(a: u32, b: u32) -> u32
+    ensures first { a ≤ result }
+    ensures second { b ≤ result }
+{
+    u32::MAX
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", larger(3, 5));
+}

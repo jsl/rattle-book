@@ -1,0 +1,31 @@
+struct Refund {
+    amount: u32,
+}
+
+enum Outcome {
+    Paid(u32),
+    Later(Refund),
+}
+
+#[total]
+fn pay(refund: Refund) -> u32 {
+    let Refund { amount } = refund;
+    amount
+}
+
+#[total]
+fn cancel(refund: Refund, shop_open: bool) -> Outcome {
+    if shop_open {
+        Outcome::Paid(pay(refund))
+    } else {
+        Outcome::Later(refund)
+    }
+}
+
+#[unconfined]
+fn main() {
+    match cancel(Refund { amount: 30 }, false) {
+        Outcome::Paid(amount) => println!("Paid {}", amount),
+        Outcome::Later(refund) => println!("Still owed {}", pay(refund)),
+    }
+}

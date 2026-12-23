@@ -1,0 +1,13 @@
+#[total]
+fn discounted(price: u32, percent: u32) -> u32
+    requires { price ≤ 1000000 }
+    requires { percent ≤ 50 }
+    ensures { result ≡ price - price * percent / 100 }
+{
+    price - price * percent / 100
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", discounted(100, 20));
+}

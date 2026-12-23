@@ -1,0 +1,14 @@
+{
+  "package": "spikes",
+  "cases": {
+    "spikes":         {"expect": "proved",  "prints": "3 readings are above 5.\n"},
+    "no-invariant":   {"expect": "refused", "remove": ["proofs/Invariants.antt"], "goals": ["overflow_add-count", "returns"]},
+    "half-invariant": {"expect": "refused", "goals": ["overflow_add-count"]},
+    "bad-start":      {"expect": "refused", "goals": ["loop-x-init"]},
+    "off-by-one":     {"expect": "refused", "goals": ["loop-x-preserved"], "runs": "3 readings are above 5.\n"},
+    "weak-contract":  {"expect": "proved",  "remove": ["proofs/Invariants.antt"], "prints": "0 readings are above 5.\n"},
+    "wrong-spec":     {"expect": "proved",  "prints": "2 readings are above 5.\n"},
+    "at-most":        {"expect": "proved",  "prints": "2 readings are at most 5.\n"},
+    "total":          {"expect": "proved",  "prints": "The readings add up to 35.\n"}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "package": "account",
+  "cases": {
+    "account":          {"expect": "proved",  "prints": "Balance after withdrawing 30 from 100: 70\n"},
+    "rival":            {"expect": "proved",  "prints": "Balance after withdrawing 30 from 100: 0\n"},
+    "rival-refused":    {"expect": "refused", "goals": ["returns"]},
+    "fixed":            {"expect": "proved",  "prints": "Balance after withdrawing 30 from 100: 70\n"},
+    "no-requires":      {"expect": "refused", "goals": ["overflow_sub-result", "returns"]},
+    "narrow":           {"expect": "proved",  "prints": "Balance after withdrawing 30 from 100: 70\n"},
+    "door-rival":       {"expect": "proved",  "prints": "Owner: false\nSuspended owner: false\nStranger: false\n"},
+    "door-refused":     {"expect": "refused", "goals": ["returns-clause-owner"]},
+    "door-fixed":       {"expect": "proved",  "prints": "Owner: true\nSuspended owner: false\nStranger: false\n"},
+    "transfer-rival":   {"expect": "proved",  "prints": "100 and 20\n"},
+    "transfer-refused": {"expect": "refused", "goals": ["returns-clause-sent", "returns-clause-received"]},
+    "transfer-fixed":   {"expect": "proved",  "prints": "70 and 50\n"}
+  }
+}

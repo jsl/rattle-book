@@ -1,0 +1,16 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+abbrev double : Nat → Nat
+double n = plus n n
+
+data Same {A : Type 0} (x : A) : A → Type 0 where
+  same : Same x x
+
+check-double : Same (double 4) 8
+check-double = same

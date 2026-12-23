@@ -1,0 +1,18 @@
+#[total]
+fn transfer(from: &mut u64, to: &mut u64, amount: u64)
+    requires { amount ≤ from.old }
+    requires { to.old + amount < 2 ^ 64 }
+    ensures sent { from.new + amount ≡ from.old }
+    ensures received { to.new ≡ to.old + amount }
+{
+    *from -= amount;
+    *to += amount;
+}
+
+#[unconfined]
+fn main() {
+    let mut rent = 100;
+    let mut food = 20;
+    transfer(&mut rent, &mut food, 30);
+    println!("{} and {}", rent, food);
+}

@@ -1,0 +1,21 @@
+#[derive(Drop)]
+struct Account {
+    balance: u64,
+    limit: u64,
+}
+
+#[total]
+fn deposit(account: &mut Account, amount: u64)
+    requires { account.old.balance + amount < 2 ^ 64 }
+    ensures { account.new.balance ≡ account.old.balance + amount }
+{
+    account.balance += amount;
+    account.limit = 0;
+}
+
+#[unconfined]
+fn main() {
+    let mut savings = Account { balance: 100, limit: 500 };
+    deposit(&mut savings, 30);
+    println!("Balance: {}, limit: {}", savings.balance, savings.limit);
+}

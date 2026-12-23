@@ -1,0 +1,13 @@
+#[total]
+fn add_item(list: &mut Vec<u32>, item: u32)
+    ensures { list.new ≡ list.old ++ [ item ] }
+{
+    list.push(item);
+}
+
+#[unconfined]
+fn main() {
+    let mut list = vec![1, 2];
+    add_item(&mut list, 3);
+    println!("{}", list.len());
+}

@@ -1,0 +1,33 @@
+{
+  "package": "bill",
+  "cases": {
+    "bill": {
+      "expect": "proved",
+      "prints": "Each pays 33, and 1 is left over\n"
+    },
+    "lazy": {
+      "expect": "proved",
+      "prints": "Each pays 0, and 100 is left over\n"
+    },
+    "narrow": {
+      "expect": "proved",
+      "prints": "Each pays 33, and 1 is left over\n"
+    },
+    "panics": {
+      "expect": "proved",
+      "prints": "Each pays 33, and 1 is left over\n"
+    },
+    "dialect": {
+      "expect": "proved",
+      "prints": "leak 5\nEach pays 33, and 1 is left over\n"
+    },
+    "axiom": {
+      "expect": "refused",
+      "goals": []
+    },
+    "discount": {
+      "expect": "proved",
+      "prints": "80\n"
+    }
+  }
+}

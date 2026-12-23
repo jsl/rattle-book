@@ -1,0 +1,12 @@
+#[total]
+fn half(n: u32) -> u32
+    requires { n < 0 }
+    ensures { result ≡ 7 }
+{
+    n
+}
+
+#[unconfined]
+fn main() {
+    println!("hi");
+}

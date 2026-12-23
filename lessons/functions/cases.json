@@ -1,0 +1,45 @@
+{
+  "package": "warmup",
+  "cases": {
+    "warmup": {
+      "expect": "proved",
+      "prints": "Shipping: 5 and 0\n"
+    },
+    "numbers": {
+      "expect": "proved",
+      "prints": "Checked.\n"
+    },
+    "wrong-check": {
+      "expect": "refused",
+      "goals": []
+    },
+    "lists": {
+      "expect": "proved",
+      "prints": "Checked.\n"
+    },
+    "missing-case": {
+      "expect": "refused",
+      "goals": []
+    },
+    "endless": {
+      "expect": "refused",
+      "goals": []
+    },
+    "join-start": {
+      "expect": "refused",
+      "goals": []
+    },
+    "join": {
+      "expect": "proved",
+      "prints": "Checked.\n"
+    },
+    "plans-start": {
+      "expect": "refused",
+      "goals": []
+    },
+    "plans": {
+      "expect": "proved",
+      "prints": "Checked.\n"
+    }
+  }
+}

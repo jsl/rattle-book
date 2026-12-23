@@ -1,0 +1,86 @@
+use std::marker::Model;
+
+#[derive(Drop)]
+struct Stack {
+    items: Vec<u8>,
+    ghost bounded: { length items ≤ 64 },
+}
+
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ items. items };
+}
+
+impl Stack {
+    #[total]
+    fn new() -> Stack
+        ensures { result ≡ [] }
+    {
+        Stack { items: Vec::new() }
+    }
+
+    #[total]
+    fn push(&mut self, item: u8) -> bool
+        ensures pushed { result ≡ true → self.new ≡ self.old ++ [ item ] }
+        ensures full { result ≡ false → self.new ≡ self.old × length self.old ≡ 64 }
+    {
+        if self.items.len() < 64 {
+            self.items.push(item);
+            true
+        } else {
+            false
+        }
+    }
+
+    #[total]
+    fn pop(&mut self) -> Option<u8>
+        ensures popped { (item : ℕ) → result ≡ Some item → length self.old ≡ length self.new + 1 }
+        ensures empty { result ≡ None → self.old ≡ [] × self.new ≡ [] }
+    {
+        self.items.pop()
+    }
+
+    #[total]
+    fn is_empty(&self) -> bool
+        ensures yes { result ≡ true → self.now ≡ [] }
+        ensures no { result ≡ false → self.now ≢ [] }
+    {
+        self.items.is_empty()
+    }
+}
+
+#[total]
+fn check(text: &[u8]) -> Option<bool>
+    ensures answer { (yes : Bool) → result ≡ Some yes → yes ≡ specs.balanced text.now }
+    ensures short { length text.now ≤ 64 → result ≢ None }
+{
+    let mut stack = Stack::new();
+    for &c in text {
+        if c == b'(' {
+            if !stack.push(b')') {
+                return None;
+            }
+        } else if c == b'[' {
+            if !stack.push(b']') {
+                return None;
+            }
+        } else if c == b')' || c == b']' {
+            match stack.pop() {
+                Some(wanted) => {
+                    if c != wanted {
+                        return Some(false);
+                    }
+                }
+                None => return Some(false),
+            }
+        }
+    }
+    Some(stack.is_empty())
+}
+
+#[unconfined]
+fn main() {
+    println!("{:?}", check(b"(a[b]c)"));
+    println!("{:?}", check(b"(a[b)c]"));
+    println!("{:?}", check(b"(("));
+}

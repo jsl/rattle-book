@@ -1,0 +1,23 @@
+struct Refund {
+    amount: u32,
+}
+
+#[total]
+fn pay(refund: Refund) -> u32 {
+    let Refund { amount } = refund;
+    amount
+}
+
+#[total]
+fn cancel(refund: Refund, shop_open: bool) -> u32 {
+    if shop_open {
+        pay(refund)
+    } else {
+        0
+    }
+}
+
+#[unconfined]
+fn main() {
+    println!("Paid {}", cancel(Refund { amount: 30 }, true));
+}

@@ -1,4 +1,4 @@
-Proofs All the Way Down: The Ideas Inside the Rattle Compiler
+Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler
 Copyright (c) 2026 Justin Leitgeb
 
 Licensing
@@ -9,6 +9,15 @@ Licensing
 - Code is licensed under the MIT License; see LICENSE. That covers the tooling (tools/,
   book.toml, theme/, .github/) and the original code examples in the book, that is, code
   blocks that are not marked as quoted from Rattle.
+
+Lesson 4 and its programs (src/lesson04.md, lessons/loops/) adapt the `spikes` example from
+rattle/docs/FIRST-PROOF.md in https://github.com/rattle-foundation/rattle, a modified version
+of Rattle, licensed under the Apache License 2.0. The adapted parts remain under that license.
+The changes are a new explanation, broken variants, exercises and their solutions.
+
+The syntax highlighter in theme/rattle-highlight/ is licensed under the Apache License 2.0, not
+the MIT License. Its LICENSE and NOTICE are beside it, and in the built site under
+licenses/rattle-highlight/.
 
 Rattle excerpts
 

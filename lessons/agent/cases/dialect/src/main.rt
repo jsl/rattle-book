@@ -1,0 +1,27 @@
+#![dialect(Rust)]
+
+#[derive(Drop)]
+struct Bill {
+    share: u32,
+    left_over: u32,
+}
+
+#[total]
+fn split(total: u32, people: u32) -> Bill
+    requires { 0 < people }
+    ensures adds_up { result.share * people + result.left_over ≡ total }
+    ensures fair { result.left_over < people }
+{
+    Bill { share: total / people, left_over: total % people }
+}
+
+#[unconfined]
+fn main() {
+    helper(5);
+    let bill = split(100, 3);
+    println!("Each pays {}, and {} is left over", bill.share, bill.left_over);
+}
+
+fn helper(total: u32) {
+    println!("leak {}", total);
+}

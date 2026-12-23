@@ -1,0 +1,18 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+data List : Type 0 where
+  empty : List
+  add : Nat → List → List
+
+-- All of xs, then all of ys.
+abbrev join : List → List → List
+join empty ys = ys
+join (add first rest) ys = add first (join rest ys)
+
+data Same {A : Type 0} (x : A) : A → Type 0 where
+  same : Same x x
+
+check-join : Same (join (add 1 (add 2 empty)) (add 3 empty)) (add 1 (add 2 (add 3 empty)))
+check-join = same

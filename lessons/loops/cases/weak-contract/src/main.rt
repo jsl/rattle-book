@@ -1,0 +1,12 @@
+#[total]
+fn count_above(readings: &[u32], limit: u32) -> usize
+    ensures { result ≤ length readings.now }
+{
+    0
+}
+
+#[unconfined]
+fn main() {
+    let readings = [3, 9, 4, 12, 7];
+    println!("{} readings are above 5.", count_above(&readings, 5));
+}

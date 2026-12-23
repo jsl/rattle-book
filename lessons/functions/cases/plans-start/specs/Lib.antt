@@ -1,0 +1,20 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+abbrev times : Nat → Nat → Nat
+times zero m = 0
+times (suc n) m = plus m (times n m)
+
+data Plan : Type 0 where
+  Free : Plan
+  Team : Nat → Plan
+
+-- A free plan costs nothing. A team pays 8 for each seat.
+abbrev price : Plan → Nat
+price Free = ?free
+price (Team seats) = ?team

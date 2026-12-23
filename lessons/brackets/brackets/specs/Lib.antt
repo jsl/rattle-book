@@ -1,0 +1,26 @@
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use List, [], ◌∷◌, Bool, true, false, eqb, cond, ◌||◌, ◌≡◌, refl
+
+-- What to do with a closing bracket: it must be the one on top.
+abbrev pub close : ℕ → List ℕ → (List ℕ → Bool) → Bool
+close c [] next = false
+close c (wanted ∷ below) next = cond (eqb c wanted) (next below) false
+
+-- The stack holds the closing brackets that we're waiting for, the next one first.
+abbrev pub run : List ℕ → List ℕ → Bool
+run [] [] = true
+run [] (_ ∷ _) = false
+run (c ∷ rest) stack =
+  cond (eqb c 40) (run rest (41 ∷ stack))
+    (cond (eqb c 91) (run rest (93 ∷ stack))
+      (cond (eqb c 41 || eqb c 93) (close c stack (λ below. run rest below))
+        (run rest stack)))
+
+abbrev pub balanced : List ℕ → Bool
+balanced text = run text []
+
+both : balanced [ 40, 91, 93, 41 ] ≡ true
+both = refl
+
+crossed : balanced [ 40, 91, 41, 93 ] ≡ false
+crossed = refl

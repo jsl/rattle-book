@@ -1,0 +1,9 @@
+#[total]
+fn next_seat(seat: u8) -> u8 {
+    seat + 1
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", next_seat(255));
+}

@@ -1,0 +1,11 @@
+#[total]
+fn read_age(input: u32) -> Option<u32>
+    ensures sensible { (age : ℕ) → result ≡ Some age → age ≤ 130 }
+{
+    if input <= 130 { Some(input) } else { None }
+}
+
+#[unconfined]
+fn main() {
+    println!("{:?} {:?}", read_age(42), read_age(900));
+}

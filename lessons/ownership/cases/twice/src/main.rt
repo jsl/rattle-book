@@ -1,0 +1,16 @@
+struct Refund {
+    amount: u32,
+}
+
+#[total]
+fn pay(refund: Refund) -> u32 {
+    let Refund { amount } = refund;
+    amount
+}
+
+#[unconfined]
+fn main() {
+    let refund = Refund { amount: 30 };
+    println!("{}", pay(refund));
+    println!("{}", pay(refund));
+}

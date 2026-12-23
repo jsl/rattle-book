@@ -41,5 +41,23 @@ jobs:
       - name: Build
         run: mdbook build
 
+      - name: Check the playground links
+        run: python3 tools/snippets.py site docs
+
       - name: docs/ is up to date
         run: git diff --exit-code --stat -- docs || (echo "Run 'mdbook build' and commit docs/." && exit 1)
+
+  lessons:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the Rattle release
+        run: |
+          pin() { python3 -c "import json; print(json.load(open('lessons/release.json'))['$1'])"; }
+          curl -fsSL -o "$RUNNER_TEMP/rattle.tar.gz" "https://github.com/$(pin repo)/releases/download/$(pin tag)/$(pin asset)"
+          echo "$(pin sha256)  $RUNNER_TEMP/rattle.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/rattle.tar.gz" -C "$RUNNER_TEMP"
+
+      - name: Prove the lessons
+        run: python3 tools/lessons.py --rattle "$RUNNER_TEMP/rattle-x86_64-linux" --jobs 2

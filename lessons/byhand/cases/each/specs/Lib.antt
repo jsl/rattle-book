@@ -1,0 +1,26 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+data List : Type 0 where
+  empty : List
+  add : Nat → List → List
+
+data Same {A : Type 0} (x : A) : A → Type 0 where
+  same : Same x x
+
+abbrev count : List → Nat
+count empty = 0
+count (add first rest) = suc (count rest)
+
+abbrev each : (Nat → Nat) → List → List
+each f empty = empty
+each f (add first rest) = add (f first) (each f rest)
+
+next : {a b : Nat} → Same a b → Same (suc a) (suc b)
+next same = same
+
+-- Changing each item doesn't change how many there are.
+each-count : (f : Nat → Nat) (xs : List) → Same (count (each f xs)) (count xs)
+each-count f empty = same
+each-count f (add first rest) = next (each-count f rest)

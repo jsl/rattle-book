@@ -4,9 +4,11 @@
 
 ## C.1 How the review was done
 
-Each chapter was drafted from [Rattle's repository](https://github.com/anthropics/rattle), the author's earlier unpublished experiments with Rattle, and general knowledge. Each writer also kept a list of its own least-certain claims (`chapters/chNN.claims.md`).
+AI agents wrote and reviewed this book, directed by Justin Leitgeb ([Who made this book](about.md)). This appendix covers the chapters.
 
-Then every chapter went to a **separate reviewer** that hadn't written it. The reviewer's brief was to assume every claim was wrong until checked. Reviewers were told to:
+Each chapter was drafted by an agent from [Rattle's repository](https://github.com/anthropics/rattle), earlier unpublished experiments with Rattle (run by agents that Justin directed), and general knowledge. Each writer also kept a list of its own least-certain claims (`chapters/chNN.claims.md`).
+
+Then every chapter went to a **separate reviewer**, another agent, that hadn't written it. The reviewer's brief was to assume every claim was wrong until checked. Reviewers were told to:
 
 - trace every statement about Rattle, AnTT or the x86 model to a file and line in the repository;
 - check every verbatim quotation character for character;
@@ -22,23 +24,23 @@ The full reviews are linked below. Each one quotes the offending text, the evide
 
 | Chapter | Critical | Major | Minor | Review |
 |---|---|---|---|---|
-| 1. What a verified program promises | 1 | 3 | 12 | [r-ch01-ch05](review/r-ch01-ch05.md) |
-| 2. Meaning as a tree | 0 | 1 | 10 | [r-ch02-ch12](review/r-ch02-ch12.md) |
-| 3. Memory is bytes | 0 | 1 | 8 | [r-ch03-ch04](review/r-ch03-ch04.md) |
-| 4. Threads | 1 | 1 | 8 | [r-ch03-ch04](review/r-ch03-ch04.md) |
-| 5. Linear types | 0 | 5 | 11 | [r-ch01-ch05](review/r-ch01-ch05.md) |
-| 6. Generics | 0 | 1 | 12 | [r-ch06-ch07](review/r-ch06-ch07.md) |
-| 7. The borrow checker | 0 | 1 | 10 | [r-ch06-ch07](review/r-ch06-ch07.md) |
-| 8. From code to goals | 0 | 1 | 8 | [r-ch08-ch09](review/r-ch08-ch09.md) |
-| 9. Separation logic | 1 | 4 | 9 | [r-ch08-ch09](review/r-ch08-ch09.md) |
-| 10. Proving things finish | 0 | 3 | 10 | [r-ch10-ch11](review/r-ch10-ch11.md) |
-| 11. Verified compilation | 0 | 1 | 10 | [r-ch10-ch11](review/r-ch10-ch11.md) |
-| 12. The machine model | 1 | 3 | 10 | [r-ch02-ch12](review/r-ch02-ch12.md) |
-| 13. Cubical type theory | 0 | 1 | 9 | [r-ch13-ch14](review/r-ch13-ch14.md) |
-| 14. Who checks the checker | 0 | 1 | 10 | [r-ch13-ch14](review/r-ch13-ch14.md) |
-| 15. When machines write proofs | 1 | 7 | 13 | [r-ch15](review/r-ch15.md) |
-| A. The trust ledger | 0 | 1 | 14 | [r-appA-appB](review/r-appA-appB.md) |
-| B. Reading a contract | 0 | 2 | 15 | [r-appA-appB](review/r-appA-appB.md) |
+| 1. What a verified program promises | 1 | 3 | 12 | [r-ch01-ch05](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch01-ch05.md) |
+| 2. Meaning as a tree | 0 | 1 | 10 | [r-ch02-ch12](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch02-ch12.md) |
+| 3. Memory is bytes | 0 | 1 | 8 | [r-ch03-ch04](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch03-ch04.md) |
+| 4. Threads | 1 | 1 | 8 | [r-ch03-ch04](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch03-ch04.md) |
+| 5. Linear types | 0 | 5 | 11 | [r-ch01-ch05](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch01-ch05.md) |
+| 6. Generics | 0 | 1 | 12 | [r-ch06-ch07](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch06-ch07.md) |
+| 7. The borrow checker | 0 | 1 | 10 | [r-ch06-ch07](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch06-ch07.md) |
+| 8. From code to goals | 0 | 1 | 8 | [r-ch08-ch09](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch08-ch09.md) |
+| 9. Separation logic | 1 | 4 | 9 | [r-ch08-ch09](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch08-ch09.md) |
+| 10. Proving things finish | 0 | 3 | 10 | [r-ch10-ch11](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch10-ch11.md) |
+| 11. Verified compilation | 0 | 1 | 10 | [r-ch10-ch11](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch10-ch11.md) |
+| 12. The machine model | 1 | 3 | 10 | [r-ch02-ch12](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch02-ch12.md) |
+| 13. Cubical type theory | 0 | 1 | 9 | [r-ch13-ch14](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch13-ch14.md) |
+| 14. Who checks the checker | 0 | 1 | 10 | [r-ch13-ch14](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch13-ch14.md) |
+| 15. When machines write proofs | 1 | 7 | 13 | [r-ch15](https://github.com/jsl/rattle-book/blob/main/src/review/r-ch15.md) |
+| A. The trust ledger | 0 | 1 | 14 | [r-appA-appB](https://github.com/jsl/rattle-book/blob/main/src/review/r-appA-appB.md) |
+| B. Reading a contract | 0 | 2 | 15 | [r-appA-appB](https://github.com/jsl/rattle-book/blob/main/src/review/r-appA-appB.md) |
 | **Total** | **5** | **37** | **179** | |
 
 No reviewer found a fabricated quotation or citation. Across the book, nearly every verbatim quote from the repository matched. The exceptions were a handful of silent truncations, a few quotes attributed to the wrong file, and two paraphrases placed in quotation marks. All of these were corrected.
@@ -68,10 +70,10 @@ The same simplification had spread independently into four other chapters (2, 3,
 
 ## C.4 What remains uncertain
 
-- **One unconfirmed source.** The V8 JSON-parser bug cited in Chapter 5 comes from the author's earlier experiment notes. No advisory was found, and the chapter says so.
+- **One unconfirmed source.** The V8 JSON-parser bug cited in Chapter 5 comes from the notes of our earlier experiments. No advisory was found, and the chapter says so.
 - **Unpublished proofs.** Several Rattle claims rest on proofs the project hasn't published, notably the proved kernel's model theorem. The book reports them as stated, not as verified.
 - **Remaining interpretation.** Each chapter's `claims.md` lists what is left: marked interpretations, inferred goal-naming details, and history written from memory and softened rather than looked up.
-- **Not run.** No Rattle program was built or run for this book. Results described as "observed" come from recorded runs in the author's experiments, and each says so.
+- **Not run.** No Rattle program was built or run for the chapters. (The lessons' programs are.) Results described as "observed" come from recorded runs in our experiments, and each says so.
 - **Not re-reviewed.** The fixes themselves were checked by the writers against the source, not reviewed a second time by a fresh reviewer.
 - **Length.** Several chapters run past the intended length after review added caveats. Accuracy was preferred.
 

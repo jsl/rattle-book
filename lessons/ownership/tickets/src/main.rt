@@ -1,0 +1,17 @@
+#[unconfined]
+fn announce(tickets: &Vec<u32>) {
+    println!("{} tickets", tickets.len());
+}
+
+#[total]
+fn add_one(tickets: &mut Vec<u32>) {
+    tickets.push(10);
+}
+
+#[unconfined]
+fn main() {
+    let mut tickets = vec![7, 8, 9];
+    announce(&tickets);
+    add_one(&mut tickets);
+    println!("{}", tickets.len());
+}

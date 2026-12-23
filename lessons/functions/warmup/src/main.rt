@@ -1,0 +1,11 @@
+#[total]
+fn shipping(total: u32) -> u32
+    ensures { result ≡ specs.shipping total }
+{
+    if total < 50 { 5 } else { 0 }
+}
+
+#[unconfined]
+fn main() {
+    println!("Shipping: {} and {}", shipping(20), shipping(80));
+}

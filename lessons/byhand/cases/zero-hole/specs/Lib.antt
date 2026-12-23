@@ -1,0 +1,18 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+data Same {A : Type 0} (x : A) : A → Type 0 where
+  same : Same x x
+
+-- If two numbers are the same, so are the numbers after them.
+next : {a b : Nat} → Same a b → Same (suc a) (suc b)
+next same = same
+
+plus-zero : (n : Nat) → Same (plus n 0) n
+plus-zero zero = same
+plus-zero (suc n) = ?goal

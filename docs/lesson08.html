@@ -1,0 +1,497 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>8. A project from start to finish - Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler</title>
+
+
+        <!-- Custom HTML head -->
+        <meta name="author" content="AI agents, directed by Justin Leitgeb">
+
+        <meta name="description" content="Learn to write and prove Rattle programs, then see the ideas inside the compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-bd91bd23.svg">
+        <link rel="shortcut icon" href="favicon-e242540b.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-a19ca52d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/rattle-highlight/rattle-highlight-300c29fe.css">
+        <link rel="stylesheet" href="theme/book-66e8e507.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-db111192.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-9d5df30d.js"></script>
+    </head>
+    <body>
+    <a class="skip-link" href="#mdbook-content">Skip to the text</a>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme !== 'light' && theme !== 'navy') { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" role="button" tabindex="0" title="Contents" aria-label="Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                    </div>
+
+                    <a class="menu-title" href="index.html"><svg class="mark" viewBox="0 0 30 25" width="30" height="25" aria-hidden="true"><path d="M1.5 1.5h27L15 23.5z"/><path class="core" d="M8.500 6h13L15 16.600z"/></svg><span>Proofs All the Way Down</span></a>
+
+                    <div class="right-buttons">
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Search" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Light or dark" aria-label="Light or dark" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192V448c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256S114.6 0 256 0S512 114.6 512 256z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Dark</button></li>
+                        </ul>
+                        <a class="wide-only" href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a class="wide-only" href="https://github.com/jsl/rattle-book" title="The book on GitHub" aria-label="The book on GitHub">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a class="shed-link" href="https://rattleshed.dev/" title="Rattle Shed" aria-label="Rattle Shed"><img src="images/rattle-shed.svg" width="22" height="22" alt=""><span>Rattle Shed</span></a>
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    // The toggle is a label, so give it a button's keys.
+                    document.getElementById('mdbook-sidebar-toggle').addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+                    });
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="lesson-8-a-project-from-start-to-finish"><a class="header" href="#lesson-8-a-project-from-start-to-finish">Lesson 8. A project from start to finish</a></h1>
+<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+
+<p>In this lesson you’ll build something real: a program that checks whether the brackets in a text match. <code>(a[b]c)</code> is fine. <code>(a[b)c]</code> isn’t, because the brackets cross. Editors and compilers do this all day.</p>
+<p>It uses everything so far: a specification, a type with an invariant and a model, borrows, a loop and a short proof. It also shows something new, and it’s the best reason to prove whole programs and not just pieces. <strong>A large proof finds mistakes in small contracts.</strong></p>
+<blockquote>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new brackets</code>, and add <code>specs</code> and <code>proofs</code> folders. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/brackets">complete program</a> is in the book’s repository. Keep the package’s name, because its proofs use it.</p>
+</blockquote>
+<h2 id="1-say-what-the-answer-is"><a class="header" href="#1-say-what-the-answer-is">1. Say what the answer is</a></h2>
+<p>How would you check brackets by hand? Go through the text, and remember which closing brackets you’re still waiting for. When you see <code>(</code>, you’re waiting for <code>)</code>. When a closing bracket comes, it has to be the one that you started waiting for <em>last</em>. At the end, you shouldn’t be waiting for any.</p>
+<p>That’s a function over the text and a list of what we’re waiting for:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/specs/Lib.antt</code></div>
+
+<pre><code class="language-antt">-- What to do with a closing bracket: it must be the one on top.
+abbrev pub close : ℕ → List ℕ → (List ℕ → Bool) → Bool
+close c [] next = false
+close c (wanted ∷ below) next = cond (eqb c wanted) (next below) false
+
+-- The stack holds the closing brackets that we're waiting for, the next one first.
+abbrev pub run : List ℕ → List ℕ → Bool
+run [] [] = true
+run [] (_ ∷ _) = false
+run (c ∷ rest) stack =
+  cond (eqb c 40) (run rest (41 ∷ stack))
+    (cond (eqb c 91) (run rest (93 ∷ stack))
+      (cond (eqb c 41 || eqb c 93) (close c stack (λ below. run rest below))
+        (run rest stack)))
+
+abbrev pub balanced : List ℕ → Bool
+balanced text = run text []
+</code></pre>
+<p>A text is a list of bytes, and 40, 41, 91 and 93 are <code>(</code>, <code>)</code>, <code>[</code> and <code>]</code>. Read <code>run</code> from the top:</p>
+<ul>
+<li>No text left, and waiting for nothing: the brackets match.</li>
+<li>No text left, but still waiting: they don’t.</li>
+<li>Otherwise, look at the next character <code>c</code>. An opening bracket adds to the stack. A closing one goes to <code>close</code>. Anything else is skipped. (<code>eqb</code> asks whether two numbers are equal, and <code>||</code> is “or”.)</li>
+</ul>
+<p><code>close</code> compares the bracket with the one on top of the stack. Its last argument, <code>next</code>, says how to carry on if they match: <code>λ below. run rest below</code> means “run the rest of the text with what’s left of the stack”. If they don’t match, or if the stack is empty, the answer is <code>false</code>.</p>
+<p>Follow it for the text <code>()</code>:</p>
+<pre><code class="language-text">run [ 40, 41 ] []        an opening bracket, so wait for 41
+run [ 41 ] [ 41 ]        a closing bracket, and 41 is on top
+run [] []                nothing left, and waiting for nothing
+true
+</code></pre>
+<p>This is the longest definition in the course, and everything rests on it. So check it with examples, a good one and a bad one:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/specs/Lib.antt</code></div>
+
+<pre><code class="language-antt">both : balanced [ 40, 91, 93, 41 ] ≡ true
+both = refl
+
+crossed : balanced [ 40, 91, 41, 93 ] ≡ false
+crossed = refl
+</code></pre>
+<h2 id="2-promise-it"><a class="header" href="#2-promise-it">2. Promise it</a></h2>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/src/main.rt</code></div>
+
+<pre><code class="language-rattle">#[total]
+fn check(text: &amp;[u8]) -&gt; Option&lt;bool&gt;
+    ensures answer { (yes : Bool) → result ≡ Some yes → yes ≡ specs.balanced text.now }
+    ensures short { length text.now ≤ 64 → result ≢ None }
+</code></pre>
+<p>Why an <code>Option</code>? We’ll use a stack with room for 64 brackets, so a text that’s nested deeper gets <code>None</code>, for “too deep to tell”.</p>
+<p>The first promise says that every answer is right. Now run the rival test. Someone who always returns <code>None</code> never gives a wrong answer:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/cases/gives-up/src/main.rt</code></div>
+
+<pre><code class="language-rattle">fn check(text: &amp;[u8]) -&gt; Option&lt;bool&gt;
+    ensures answer { (yes : Bool) → result ≡ Some yes → yes ≡ specs.balanced text.now }
+{
+    None
+}
+</code></pre>
+<p>That’s proved, and useless. So the second promise says that a text of up to 64 characters always gets an answer. (<code>≢</code> means “isn’t”.) A longer text might not, even if it isn’t deep. That’s a real limit of this contract, and it’s better to know it than to be surprised by it.</p>
+<h2 id="3-build-the-stack"><a class="header" href="#3-build-the-stack">3. Build the stack</a></h2>
+<p>A stack is a pile. You put things on top (<code>push</code>) and take them off the top (<code>pop</code>). Its invariant is that there are never more than 64, and its model is the list of its items:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/src/main.rt</code></div>
+
+<pre><code class="language-rattle">#[derive(Drop)]
+struct Stack {
+    items: Vec&lt;u8&gt;,
+    ghost bounded: { length items ≤ 64 },
+}
+
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ items. items };
+}
+</code></pre>
+<p>Here are its two main functions:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/src/main.rt</code></div>
+
+<pre><code class="language-rattle">    #[total]
+    fn push(&amp;mut self, item: u8) -&gt; bool
+        ensures pushed { result ≡ true → self.new ≡ self.old ++ [ item ] }
+        ensures full { result ≡ false → self.new ≡ self.old × length self.old ≡ 64 }
+    {
+        if self.items.len() &lt; 64 {
+            self.items.push(item);
+            true
+        } else {
+            false
+        }
+    }
+
+    #[total]
+    fn pop(&amp;mut self) -&gt; Option&lt;u8&gt;
+        ensures popped { (item : ℕ) → result ≡ Some item → self.old ≡ self.new ++ [ item ] }
+        ensures empty { result ≡ None → self.old ≡ [] × self.new ≡ [] }
+    {
+        self.items.pop()
+    }
+</code></pre>
+<p>The top of the pile is the <em>end</em> of the list. The rest, <code>new</code> and <code>is_empty</code>, are in the complete program.</p>
+<h2 id="4-write-the-loop"><a class="header" href="#4-write-the-loop">4. Write the loop</a></h2>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/src/main.rt</code></div>
+
+<pre><code class="language-rattle">    let mut stack = Stack::new();
+    for &amp;c in text {
+        if c == b'(' {
+            if !stack.push(b')') {
+                return None;
+            }
+        } else if c == b'[' {
+            if !stack.push(b']') {
+                return None;
+            }
+        } else if c == b')' || c == b']' {
+            match stack.pop() {
+                Some(wanted) =&gt; {
+                    if c != wanted {
+                        return Some(false);
+                    }
+                }
+                None =&gt; return Some(false),
+            }
+        }
+    }
+    Some(stack.is_empty())
+</code></pre>
+<p><code>b'('</code> is the byte for <code>(</code>. The code follows the specification closely, but it isn’t the same: it changes a stack in place, it stops early, and it can run out of room.</p>
+<p>Now the invariant. As in <a href="lesson04.html">Lesson 4</a>, what’s done so far and what’s left to do have to give the whole answer:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/proofs/Invariants.antt</code></div>
+
+<pre><code class="language-antt">check = record {
+  loop-c = λ now.
+    (run now.c-iterator (reverse now.stack) ≡ balanced now.text.now)
+    × (length now.stack + length now.c-iterator ≤ length now.text.now);
+}
+</code></pre>
+<ul>
+<li><strong>First line:</strong> if you carry on from here, with the characters that are left and the current stack, you get the answer for the whole text. The specification has the top of the stack first, and ours is last, so we <code>reverse</code> it.</li>
+<li><strong>Second line:</strong> the stack never holds more brackets than the characters we’ve read. That’s what proves the <code>short</code> promise, because a text of 64 characters can’t fill the stack before it ends.</li>
+</ul>
+<h2 id="5-finish-the-proof"><a class="header" href="#5-finish-the-proof">5. Finish the proof</a></h2>
+<p>Two facts about lists are missing, and the default tactic can’t find them by itself.</p>
+<p>The first is that pushing at the end is the same as adding to the front of the reversed list. Before proving it, search the library, as in <a href="lesson07.html#use-the-fact">Lesson 7</a>. There’s a fact about reversing two joined lists, <code>reverse-append</code>, and ours is one case of it:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/proofs/Lib.antt</code></div>
+
+<pre><code class="language-antt">pub reverse-push : (xs : List ℕ) (x : ℕ) → reverse (xs ++ [ x ]) ≡ x ∷ reverse xs
+reverse-push xs x = reverse-append xs [ x ]
+</code></pre>
+<p>The second is about <code>pop</code>. The library’s contract for it says that you get the last item, and that all the others stay. We need to know that putting them back together gives the original list.</p>
+<p><code>get_elem? xs i</code> is the item at position <code>i</code>, if there is one, and <code>take n xs</code> is the first <code>n</code> items. So this says that if the last item of <code>xs</code> is <code>item</code>, then <code>xs</code> is everything before it, followed by <code>item</code>. The proof is an induction. A list of one item gets a case to itself, because there the last item is also the first:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/brackets/proofs/Lib.antt</code></div>
+
+<pre><code class="language-antt">pub pop-last : (xs : List ℕ) (item : ℕ)
+  → get_elem? xs (length xs - 1) ≡ Some item
+  → xs ≡ take (length xs - 1) xs ++ [ item ]
+pop-last [] item found = grind
+pop-last (x ∷ []) item found = grind
+pop-last (x ∷ y ∷ xs) item found = grind (pop-last (y ∷ xs) item)
+
+pub ruleset default_tactic = (auto, reverse-push, pop-last)
+</code></pre>
+<pre><code class="language-console">$ cargo-rattle prove
+...
+      Proved `brackets` (5 steps, ...
+...
+$ target/prove/bin/brackets
+Some(true)
+Some(false)
+Some(false)
+</code></pre>
+<p>Those are the answers for <code>(a[b]c)</code>, <code>(a[b)c]</code> and <code>((</code>. It’s now proved for every text there is.</p>
+<h2 id="the-mistake-that-a-small-proof-missed"><a class="header" href="#the-mistake-that-a-small-proof-missed">The mistake that a small proof missed</a></h2>
+<p>Go back to the stack, and suppose that its author had written a weaker promise for <code>push</code>:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/cases/stack-weak/src/main.rt</code></div>
+
+<pre><code class="language-rattle">        ensures pushed { result ≡ true → length self.new ≡ length self.old + 1 }
+</code></pre>
+<p>“After a push, there’s one more item.” It’s true, it’s proved, and you might well approve it in a review. The stack by itself passes:</p>
+<pre><code class="language-console">      Proved `brackets` (5 steps, ...
+</code></pre>
+<p>Now a rival writes the stack. This one pushes a 0 whatever you give it, and it’s still proved:</p>
+<div class="snippet-tag">Checked: from <code>lessons/brackets/cases/stack-wrong-item/src/main.rt</code></div>
+
+<pre><code class="language-rattle">        if self.items.len() &lt; 64 {
+            self.items.push(0);
+            true
+        } else {
+            false
+        }
+</code></pre>
+<p>What happens when the bracket checker uses the stack with the weak promise?</p>
+<pre><code class="language-console">error: `check` has goals that its tactic doesn't prove
+...
+    goal loop-c-preserved, line 58 : ...
+</code></pre>
+<p>It’s refused, although the code of both is right. <code>check</code> needs to know <em>what</em> was pushed, and the contract of <code>push</code> doesn’t say. <strong>The larger proof found a gap in the smaller contract</strong>, and nobody had to spot it.</p>
+<p>This changes how you review a program with many parts:</p>
+<ul>
+<li>The contracts <em>inside</em> the program check each other. If one says too little, something that relies on it won’t prove.</li>
+<li>The contracts <em>at the edge</em>, the ones that people and other systems use, have nothing above them to check them. Those need you.</li>
+</ul>
+<p>So start your review at the top. For this program, that’s <code>check</code> and <code>balanced</code>. Adam Chlipala <a href="https://stng.substack.com/p/automatic-programming-should-be-more">makes this point</a> about specifications in general: most of them belong to parts inside a larger system, and proving the whole system catches the mistakes in them very reliably.</p>
+<p>A gap that nothing relies on can survive, though. If nobody ever needed to know what <code>push</code> pushed, nobody would find out.</p>
+<h2 id="recap"><a class="header" href="#recap">Recap</a></h2>
+<ul>
+<li>Write the specification first, and test it with examples.</li>
+<li>Run the rival test on the top-level contract. It’s the one that nothing else checks.</li>
+<li>Build parts with an invariant and a model, and say exactly what each function does.</li>
+<li>For the loop: carry on from here, and you get the whole answer.</li>
+<li>Search the library before proving a fact.</li>
+<li>When a large proof fails, the cause may be a small contract that says too little.</li>
+</ul>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<p><strong>1. Curly brackets.</strong> Add <code>{</code> and <code>}</code>, which are 123 and 125. What has to change in the specification, in the code and in the proof?</p>
+<p><strong>2. A weaker pop.</strong> Suppose <code>pop</code> promised only that the stack gets one shorter. Would the stack still be proved? Would <code>check</code>?</p>
+<p><strong>3. Review the specification.</strong> Someone suggests that <code>balanced</code> should also be false when the text has no brackets at all. What would change for the user, and what in the program would tell you that something was wrong?</p>
+<p><strong>4. Make it your own.</strong> Choose a small program that you know well: a tax bracket, a booking rule, a password policy. Write only its specification and three examples. Then give the specification to a colleague, and ask them to play the rival.</p>
+<h2 id="solutions"><a class="header" href="#solutions">Solutions</a></h2>
+<details>
+<summary><strong>1. Curly brackets</strong></summary>
+<p>In <code>run</code>, add a case that pushes 125 when it sees 123, and add 125 to the closing brackets. The code gets the same two changes. The invariant and the two facts are about stacks and lists, not about which brackets there are, so they don’t change at all. Add an example with all three kinds, too. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/brackets/cases/curly">finished version</a> is with the other programs.</p>
+</details>
+<details>
+<summary><strong>2. A weaker pop</strong></summary>
+<p>The stack would still be proved, since the weaker promise is true. <code>check</code> wouldn’t. It compares the closing bracket with what <code>pop</code> returned, and it would no longer know that this was the bracket on top.</p>
+</details>
+<details>
+<summary><strong>3. Review the specification</strong></summary>
+<p>An ordinary sentence would be reported as an error. If you change the specification, the code and the invariant together, it can all be proved again, because they agree. Nothing in the program can tell you that it’s a bad idea. Only an example such as <code>balanced [ 97 ] ≡ true</code>, or a person who knows what the program is for, would stop it.</p>
+</details>
+<details>
+<summary><strong>4. Make it your own</strong></summary>
+<p>There’s no single answer. Notice how many questions you had to ask before you could write the specification down. Each one is a question that the program would otherwise have answered without telling you.</p>
+</details>
+<h2 id="where-to-go-next"><a class="header" href="#where-to-go-next">Where to go next</a></h2>
+<ul>
+<li><a href="lesson09.html">Lesson 9</a> covers doing this with an AI agent.</li>
+<li><a href="ch08.html">Chapter 8</a> explains what Rattle did with this program between your code and its goals.</li>
+<li><a href="ch12.html">Chapter 12</a> explains how a proof about this source code reaches the machine code that runs.</li>
+</ul>
+
+                    </main>
+
+                    <div class="page-end">
+                        <nav class="page-turn" aria-label="Page navigation">
+                            <a rel="prev" href="lesson07.html" class="nav-chapters previous" aria-keyshortcuts="Left"><small>Previous</small><span>7. A proof by hand</span></a>
+                            <a rel="next prefetch" href="lesson09.html" class="nav-chapters next" aria-keyshortcuts="Right"><small>Next</small><span>9. Working with an AI agent</span></a>
+                        </nav>
+
+                        <p class="contribute">
+                            <span>Something wrong or unclear on this page?</span>
+                            <a href="https://github.com/jsl/rattle-book/edit/main/src/lesson08.md" rel="edit">Suggest an edit</a>
+                            <a href="https://github.com/jsl/rattle-book/issues/new?body=Page%3A%20lesson08.md%0A%0A">Report a problem</a>
+                        </p>
+
+                        <footer class="site-footer">
+                            <p class="made-by">Written by AI agents. Directed by Justin Leitgeb. <a href="about.html">Who made this book</a></p>
+                            <ul>
+                                <li><a href="download.html">EPUB and PDF</a></li>
+                                <li><a href="https://rattleshed.dev/">Rattle Shed</a></li>
+                                <li><a href="https://github.com/jsl/rattle-book">GitHub</a></li>
+                                <li><a href="https://x.com/justinleitgeb">Justin on X</a></li>
+                                <li class="sponsor"><a href="https://www.stackbuilders.com/">by <img src="images/stackbuilders.svg" width="107" height="24" alt="Stack Builders"></a></li>
+                            </ul>
+                            <p class="independent">An independent book, not affiliated with or endorsed by Anthropic or the Rattle Foundation. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/rattle-highlight/rattle-highlight-37fbb5ae.js"></script>
+
+
+
+    </div>
+    </body>
+</html>
