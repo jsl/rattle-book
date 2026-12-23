@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-db111192.js";
+            window.path_to_searchindex_js = "searchindex-20c3635e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d5df30d.js"></script>
@@ -183,7 +183,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="lesson-5-borrows-in-contracts"><a class="header" href="#lesson-5-borrows-in-contracts">Lesson 5. Borrows in contracts</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>So far, functions have taken numbers and returned numbers. Many real functions return nothing. They change something: an account, a list, a record. What should their contracts say?</p>
 <p>When you’re done, you’ll be able to:</p>
@@ -193,7 +193,7 @@
 <li>notice when a contract is silent about something that changed.</li>
 </ul>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new bank</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="lesson01.html#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/borrows"><code>lessons/borrows</code></a>: <code>bank/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new bank</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="lesson01.html#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/borrows"><code>lessons/borrows</code></a>: <code>bank/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="before-and-after"><a class="header" href="#before-and-after">Before and after</a></h2>
 <p><code>deposit</code> borrows a balance with <code>&amp;mut</code>, so it can change it:</p>

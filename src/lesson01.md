@@ -1,6 +1,6 @@
 # Lesson 1. Can you trust this proof?
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 You asked an AI agent for a function that takes money out of an account. It comes back with the code, a contract and good news: "It's proved." Should you ship it?
 
@@ -12,25 +12,36 @@ By the end of this lesson, you'll be able to:
 
 ## Get Rattle
 
-You need 64-bit Linux, a processor with AVX2, Python 3.11 or newer, and about 4 GB of disk. (Ubuntu 22.04's Python is too old, and 24.04's is fine.) Download `rattle-x86_64-linux.tar.gz` and `SHA256SUMS` from the [release page](https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1). Then unpack it, and put it on your `PATH`:
+You'll need x86-64 Linux with AVX2, Python 3.11 or newer and about 4 GB of free disk space. Ubuntu 24.04 has a recent enough Python. Choose one of these two ways to install the version tested here.
+
+**With the [Foundation installer](https://rattle-foundation.github.io/install/)**
+
+```console
+$ curl -fsSL https://rattle-foundation.github.io/install.sh | sh -s -- --version v0.1.0-preview.2
+$ . ~/.rattle/env
+```
+
+**By hand**
+
+Download `rattle-x86_64-linux.tar.xz` (311 MB) and `SHA256SUMS` from [preview 2](https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2) into an empty directory. In that directory, check the download before unpacking it.
 
 ```console
 $ sha256sum --check --ignore-missing SHA256SUMS
-$ tar xzf rattle-x86_64-linux.tar.gz
+rattle-x86_64-linux.tar.xz: OK
+$ tar -xJf rattle-x86_64-linux.tar.xz
 $ export PATH="$PWD/rattle-x86_64-linux:$PATH"
 ```
 
-This is an early preview with known security bugs. Its authors say not to use it on code that you don't trust, and not to rely on it for anything that matters yet. It's fine for learning.
+This preview hasn't been audited. Use it only on code you trust. The [threat model](https://github.com/rattle-foundation/rattle/blob/v0.1.0-preview.2/rattle/docs/THREAT_MODEL.md) explains what the checker assumes.
 
 Make a package for the agent's code:
 
 ```console
 $ cargo-rattle new account
 $ cd account
-$ mkdir proofs
 ```
 
-Put this line in `proofs/Lib.antt`. It asks Rattle to try to prove everything by itself, and you won't need to touch the file again in this lesson:
+Open the `proofs/Lib.antt` file that `cargo-rattle new` created. It already contains this line. It asks Rattle to try to prove everything by itself, and you won't need to touch the file again in this lesson:
 
 ```antt,lesson=trust/account/proofs/Lib.antt
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

@@ -1,6 +1,6 @@
 # Lesson 4. Loops and invariants
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 In this lesson you'll prove that a loop does what a recursive function says. An AI agent will often write this part for you. It's worth doing yourself a few times, because then you can tell whether a refused proof means a wrong program or just a missing fact.
 
@@ -30,7 +30,7 @@ Some sensor readings come in, and we want to know how many are above a limit. Ma
 ```console
 $ cargo-rattle new spikes
 $ cd spikes
-$ mkdir specs proofs
+$ mkdir specs
 ```
 
 Before the loop, write down what the answer *is*. That goes in `specs/Lib.antt`, in AnTT:
@@ -82,13 +82,15 @@ fn main() {
 }
 ```
 
-Finally, `proofs/Lib.antt` turns on the default tactic, which tries to prove each goal for us:
+The generated `proofs/Lib.antt` turns on the default tactic, which tries to prove each goal for us:
 
 ```antt,lesson=loops/spikes/proofs/Lib.antt
 pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 ```
 
-Run it with `cargo-rattle run`, which builds and runs a program *without* proving anything. It prints `3 readings are above 5.` That's right for these five readings. Now ask about all of them.
+Before you run it, remember that **preview 2 skips bounds and overflow checks in unproved code**. An out-of-bounds index can silently give you a value instead of stopping the program.
+
+Run it with `cargo-rattle run`, which builds and runs the program *without* proving anything. It prints `3 readings are above 5.` That's right for these five readings. Now ask about all of them.
 
 ## Watch the proof fail
 

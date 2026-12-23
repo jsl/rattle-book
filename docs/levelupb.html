@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-db111192.js";
+            window.path_to_searchindex_js = "searchindex-20c3635e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d5df30d.js"></script>
@@ -183,7 +183,7 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="level-up-b-thinking-in-ownership"><a class="header" href="#level-up-b-thinking-in-ownership">Level-up B. Thinking in ownership</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>In most languages, any part of a program can hold on to a value and change it at any time. That makes programs hard to reason about, for people and for proofs. Rattle uses Rust’s answer: every value has one owner, and the compiler keeps track.</p>
 <p>This level-up is for you if you’re used to a garbage collector. When you’re done, you’ll be able to:</p>
@@ -196,7 +196,7 @@
 <p><strong>If you know Rust:</strong> you can skip to <a href="#values-that-you-cant-ignore">Values that you can’t ignore</a>.</p>
 </blockquote>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new tickets</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="lesson01.html#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/ownership"><code>lessons/ownership</code></a>: <code>tickets/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new tickets</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="lesson01.html#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/ownership"><code>lessons/ownership</code></a>: <code>tickets/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="one-owner"><a class="header" href="#one-owner">One owner</a></h2>
 <p>This program makes a list of tickets, hands it to a function and then uses it again:</p>
@@ -305,7 +305,7 @@ fn cancel(refund: Refund, shop_open: bool) -&gt; u32 {
 }
 </code></pre>
 <p><code>pay</code> takes the refund apart, which uses it up. But when the shop is closed, <code>cancel</code> just forgets about it:</p>
-<pre><code class="language-console">error[lost-value]: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+<pre><code class="language-console">error[lost-value]: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound; in ported Rust code, `#![dialect(Rust)]` drops values as Rust does
 </code></pre>
 <p>The refund can’t be forgotten by accident, because every path has to do something with it. The fix is to say what happens in the other case:</p>
 <div class="snippet-tag">Checked: from <code>lessons/ownership/cases/refund/src/main.rt</code></div>

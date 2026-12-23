@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-db111192.js";
+            window.path_to_searchindex_js = "searchindex-20c3635e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d5df30d.js"></script>
@@ -183,12 +183,12 @@
                 <div id="mdbook-content" class="content">
                     <main>
                         <h1 id="lesson-8-a-project-from-start-to-finish"><a class="header" href="#lesson-8-a-project-from-start-to-finish">Lesson 8. A project from start to finish</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>In this lesson you’ll build something real: a program that checks whether the brackets in a text match. <code>(a[b]c)</code> is fine. <code>(a[b)c]</code> isn’t, because the brackets cross. Editors and compilers do this all day.</p>
 <p>It uses everything so far: a specification, a type with an invariant and a model, borrows, a loop and a short proof. It also shows something new, and it’s the best reason to prove whole programs and not just pieces. <strong>A large proof finds mistakes in small contracts.</strong></p>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new brackets</code>, and add <code>specs</code> and <code>proofs</code> folders. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/brackets">complete program</a> is in the book’s repository. Keep the package’s name, because its proofs use it.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new brackets</code> and add a <code>specs</code> folder alongside the generated <code>proofs</code> folder. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/brackets">complete program</a> is in the book’s repository. Keep the package’s name, because its proofs use it.</p>
 </blockquote>
 <h2 id="1-say-what-the-answer-is"><a class="header" href="#1-say-what-the-answer-is">1. Say what the answer is</a></h2>
 <p>How would you check brackets by hand? Go through the text, and remember which closing brackets you’re still waiting for. When you see <code>(</code>, you’re waiting for <code>)</code>. When a closing bracket comes, it has to be the one that you started waiting for <em>last</em>. At the end, you shouldn’t be waiting for any.</p>

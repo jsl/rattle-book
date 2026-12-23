@@ -1,6 +1,6 @@
 # Lesson 5. Borrows in contracts
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 So far, functions have taken numbers and returned numbers. Many real functions return nothing. They change something: an account, a list, a record. What should their contracts say?
 
@@ -10,7 +10,7 @@ When you're done, you'll be able to:
 - describe something that's only read, with `now`;
 - notice when a contract is silent about something that changed.
 
-> **Follow along.** Make a package with `cargo-rattle new bank`, and give it the one-line `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/borrows`](https://github.com/jsl/rattle-book/tree/main/lessons/borrows): `bank/` is a whole package, and each folder in `cases/` has the files that change.
+> **Follow along.** Make a package with `cargo-rattle new bank` and keep the generated `proofs/Lib.antt` from [Lesson 1](lesson01.md#get-rattle). The lesson shows only the parts that matter. The complete programs, with every `main`, are in [`lessons/borrows`](https://github.com/jsl/rattle-book/tree/main/lessons/borrows): `bank/` is a whole package, and each folder in `cases/` has the files that change.
 
 ## Before and after
 

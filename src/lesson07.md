@@ -1,6 +1,6 @@
 # Lesson 7. A proof by hand
 
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 Until now, one line has done all the proving: `use auto as default_tactic`. Sooner or later it gets stuck on something true. Then somebody has to write a proof, and today that will often be an agent.
 
@@ -62,7 +62,7 @@ So here's the recipe. **To prove a fact about a recursive function, follow the f
 
 ## Back in Rattle
 
-For the rest of this lesson, make a package with `cargo-rattle new totals`, and add `specs` and `proofs` folders. The [complete files](https://github.com/jsl/rattle-book/tree/main/lessons/byhand) are in the book's repository. The package has to be called `totals`, because its proofs use that name.
+For the rest of this lesson, make a package with `cargo-rattle new totals` and add a `specs` folder alongside the generated `proofs` folder. The [complete files](https://github.com/jsl/rattle-book/tree/main/lessons/byhand) are in the book's repository. The package has to be called `totals`, because its proofs use that name.
 
 Two sales reports each come with a total that's already been checked. We want the total for both together:
 

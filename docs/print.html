@@ -39,7 +39,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-db111192.js";
+            window.path_to_searchindex_js = "searchindex-20c3635e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-9d5df30d.js"></script>
@@ -424,7 +424,7 @@
 <h2 id="which-rattle-this-describes"><a class="header" href="#which-rattle-this-describes">Which Rattle this describes</a></h2>
 <p>Rattle is a research preview and changes quickly, so each half says which version it uses.</p>
 <ul>
-<li><strong>The lessons</strong> use release 0.1.0-preview.1 of <a href="https://github.com/rattle-foundation/rattle">rattle-foundation/rattle</a>, a community fork that you can download and run.</li>
+<li><strong>The lessons</strong> use release 0.1.0-preview.2 of <a href="https://github.com/rattle-foundation/rattle">rattle-foundation/rattle</a>, a community fork that you can download and run.</li>
 <li><strong>The chapters</strong> describe <a href="https://github.com/anthropics/rattle">anthropics/rattle</a> at commit <code>3237c1496</code> (17 December 2026).</li>
 </ul>
 <p>Where Rattle has moved on, trust the repository over the book.</p>
@@ -553,7 +553,7 @@
 <script src="download.js"></script>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-1-can-you-trust-this-proof"><a class="header" href="#lesson-1-can-you-trust-this-proof">Lesson 1. Can you trust this proof?</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>You asked an AI agent for a function that takes money out of an account. It comes back with the code, a contract and good news: “It’s proved.” Should you ship it?</p>
 <p>By the end of this lesson, you’ll be able to:</p>
@@ -563,18 +563,24 @@
 <li>say what a proof tells you, and what it doesn’t.</li>
 </ul>
 <h2 id="get-rattle"><a class="header" href="#get-rattle">Get Rattle</a></h2>
-<p>You need 64-bit Linux, a processor with AVX2, Python 3.11 or newer, and about 4 GB of disk. (Ubuntu 22.04’s Python is too old, and 24.04’s is fine.) Download <code>rattle-x86_64-linux.tar.gz</code> and <code>SHA256SUMS</code> from the <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">release page</a>. Then unpack it, and put it on your <code>PATH</code>:</p>
+<p>You’ll need x86-64 Linux with AVX2, Python 3.11 or newer and about 4 GB of free disk space. Ubuntu 24.04 has a recent enough Python. Choose one of these two ways to install the version tested here.</p>
+<p><strong>With the <a href="https://rattle-foundation.github.io/install/">Foundation installer</a></strong></p>
+<pre><code class="language-console">$ curl -fsSL https://rattle-foundation.github.io/install.sh | sh -s -- --version v0.1.0-preview.2
+$ . ~/.rattle/env
+</code></pre>
+<p><strong>By hand</strong></p>
+<p>Download <code>rattle-x86_64-linux.tar.xz</code> (311 MB) and <code>SHA256SUMS</code> from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">preview 2</a> into an empty directory. In that directory, check the download before unpacking it.</p>
 <pre><code class="language-console">$ sha256sum --check --ignore-missing SHA256SUMS
-$ tar xzf rattle-x86_64-linux.tar.gz
+rattle-x86_64-linux.tar.xz: OK
+$ tar -xJf rattle-x86_64-linux.tar.xz
 $ export PATH="$PWD/rattle-x86_64-linux:$PATH"
 </code></pre>
-<p>This is an early preview with known security bugs. Its authors say not to use it on code that you don’t trust, and not to rely on it for anything that matters yet. It’s fine for learning.</p>
+<p>This preview hasn’t been audited. Use it only on code you trust. The <a href="https://github.com/rattle-foundation/rattle/blob/v0.1.0-preview.2/rattle/docs/THREAT_MODEL.md">threat model</a> explains what the checker assumes.</p>
 <p>Make a package for the agent’s code:</p>
 <pre><code class="language-console">$ cargo-rattle new account
 $ cd account
-$ mkdir proofs
 </code></pre>
-<p>Put this line in <code>proofs/Lib.antt</code>. It asks Rattle to try to prove everything by itself, and you won’t need to touch the file again in this lesson:</p>
+<p>Open the <code>proofs/Lib.antt</code> file that <code>cargo-rattle new</code> created. It already contains this line. It asks Rattle to try to prove everything by itself, and you won’t need to touch the file again in this lesson:</p>
 <div class="snippet-tag">Checked: from <code>lessons/trust/account/proofs/Lib.antt</code></div>
 
 <pre><code class="language-antt">pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
@@ -782,7 +788,7 @@ fn may_open(is_owner: bool, is_suspended: bool) -&gt; bool
 <p>If you said yes to the first, still look through Level-up A for how AnTT is written, because later lessons use it. It won’t take long. Then go to Lesson 2.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="level-up-a-thinking-in-functions"><a class="header" href="#level-up-a-thinking-in-functions">Level-up A. Thinking in functions</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>In <a href="#lesson-1-can-you-trust-this-proof">Lesson 1</a> you said what a function should do with one line, <code>result + amount ≡ balance</code>. Most programs need more than a line. You’ll want to say things like “the total of all the items”, and for that you write a small function in <strong>AnTT</strong>, the language of Rattle’s specifications and proofs.</p>
 <p>This level-up is for you if you mostly write loops and change variables. When you’re done, you’ll be able to:</p>
@@ -1028,7 +1034,7 @@ price (Team seats) = times seats 8
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="level-up-b-thinking-in-ownership"><a class="header" href="#level-up-b-thinking-in-ownership">Level-up B. Thinking in ownership</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>In most languages, any part of a program can hold on to a value and change it at any time. That makes programs hard to reason about, for people and for proofs. Rattle uses Rust’s answer: every value has one owner, and the compiler keeps track.</p>
 <p>This level-up is for you if you’re used to a garbage collector. When you’re done, you’ll be able to:</p>
@@ -1041,7 +1047,7 @@ price (Team seats) = times seats 8
 <p><strong>If you know Rust:</strong> you can skip to <a href="#values-that-you-cant-ignore">Values that you can’t ignore</a>.</p>
 </blockquote>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new tickets</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/ownership"><code>lessons/ownership</code></a>: <code>tickets/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new tickets</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/ownership"><code>lessons/ownership</code></a>: <code>tickets/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="one-owner"><a class="header" href="#one-owner">One owner</a></h2>
 <p>This program makes a list of tickets, hands it to a function and then uses it again:</p>
@@ -1150,7 +1156,7 @@ fn cancel(refund: Refund, shop_open: bool) -&gt; u32 {
 }
 </code></pre>
 <p><code>pay</code> takes the refund apart, which uses it up. But when the shop is closed, <code>cancel</code> just forgets about it:</p>
-<pre><code class="language-console">error[lost-value]: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
+<pre><code class="language-console">error[lost-value]: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound; in ported Rust code, `#![dialect(Rust)]` drops values as Rust does
 </code></pre>
 <p>The refund can’t be forgotten by accident, because every path has to do something with it. The fix is to say what happens in the other case:</p>
 <div class="snippet-tag">Checked: from <code>lessons/ownership/cases/refund/src/main.rt</code></div>
@@ -1293,7 +1299,7 @@ fn next_seat(seat: u8) -&gt; u8 {
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-2-contracts"><a class="header" href="#lesson-2-contracts">Lesson 2. Contracts</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>“Customers can take money out, if they have enough.” That sounds clear. It’s clear enough for a person, who fills in the rest without noticing. But a rival, or an AI agent in a hurry, can do a lot of damage with what it leaves out.</p>
 <p>In this lesson you’ll turn sentences like that into contracts. When you’re done, you’ll be able to:</p>
@@ -1303,7 +1309,7 @@ fn next_seat(seat: u8) -&gt; u8 {
 <li>find the promises that a contract forgot, including the ones about not finishing.</li>
 </ul>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new shop</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/contracts"><code>lessons/contracts</code></a>: <code>shop/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new shop</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/contracts"><code>lessons/contracts</code></a>: <code>shop/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="from-a-sentence-to-a-contract"><a class="header" href="#from-a-sentence-to-a-contract">From a sentence to a contract</a></h2>
 <p>Start by asking questions, as you would of a colleague:</p>
@@ -1562,7 +1568,7 @@ fn pay_rent(balance: u64) -&gt; u64
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-3-reading-a-refused-proof"><a class="header" href="#lesson-3-reading-a-refused-proof">Lesson 3. Reading a refused proof</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>When a proof is refused, Rattle prints a lot. Most of it is there for the hard cases, and usually you need only two or three lines. This lesson shows you which.</p>
 <p>When you’re done, you’ll be able to:</p>
@@ -1573,7 +1579,7 @@ fn pay_rent(balance: u64) -&gt; u64
 </ul>
 <p>That last skill matters most when an agent wrote the code. “Make the proof pass” is a dangerous instruction, because there’s often an easy way to do it that makes the program worse.</p>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new pages</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/refused"><code>lessons/refused</code></a>: <code>pages/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new pages</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/refused"><code>lessons/refused</code></a>: <code>pages/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="one-refusal-from-top-to-bottom"><a class="header" href="#one-refusal-from-top-to-bottom">One refusal, from top to bottom</a></h2>
 <p>This function finds the point halfway between two numbers:</p>
@@ -1791,7 +1797,7 @@ fn first(items: &amp;[u32]) -&gt; u32
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-4-loops-and-invariants"><a class="header" href="#lesson-4-loops-and-invariants">Lesson 4. Loops and invariants</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>In this lesson you’ll prove that a loop does what a recursive function says. An AI agent will often write this part for you. It’s worth doing yourself a few times, because then you can tell whether a refused proof means a wrong program or just a missing fact.</p>
 <p>When you’re done, you’ll be able to:</p>
@@ -1814,7 +1820,7 @@ fn first(items: &amp;[u32]) -&gt; u32
 <p>Some sensor readings come in, and we want to know how many are above a limit. Make a package:</p>
 <pre><code class="language-console">$ cargo-rattle new spikes
 $ cd spikes
-$ mkdir specs proofs
+$ mkdir specs
 </code></pre>
 <p>Before the loop, write down what the answer <em>is</em>. That goes in <code>specs/Lib.antt</code>, in AnTT:</p>
 <div class="snippet-tag">Checked: from <code>lessons/loops/spikes/specs/Lib.antt</code></div>
@@ -1861,12 +1867,13 @@ fn main() {
     println!("{} readings are above 5.", count_above(&amp;readings, 5));
 }
 </code></pre>
-<p>Finally, <code>proofs/Lib.antt</code> turns on the default tactic, which tries to prove each goal for us:</p>
+<p>The generated <code>proofs/Lib.antt</code> turns on the default tactic, which tries to prove each goal for us:</p>
 <div class="snippet-tag">Checked: from <code>lessons/loops/spikes/proofs/Lib.antt</code></div>
 
 <pre><code class="language-antt">pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
 </code></pre>
-<p>Run it with <code>cargo-rattle run</code>, which builds and runs a program <em>without</em> proving anything. It prints <code>3 readings are above 5.</code> That’s right for these five readings. Now ask about all of them.</p>
+<p>Before you run it, remember that <strong>preview 2 skips bounds and overflow checks in unproved code</strong>. An out-of-bounds index can silently give you a value instead of stopping the program.</p>
+<p>Run it with <code>cargo-rattle run</code>, which builds and runs the program <em>without</em> proving anything. It prints <code>3 readings are above 5.</code> That’s right for these five readings. Now ask about all of them.</p>
 <h2 id="watch-the-proof-fail"><a class="header" href="#watch-the-proof-fail">Watch the proof fail</a></h2>
 <pre><code class="language-console">$ cargo-rattle prove
 ...
@@ -2094,7 +2101,7 @@ fn count_above(readings: &amp;[u32], limit: u32) -&gt; usize
 </footer>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-5-borrows-in-contracts"><a class="header" href="#lesson-5-borrows-in-contracts">Lesson 5. Borrows in contracts</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>So far, functions have taken numbers and returned numbers. Many real functions return nothing. They change something: an account, a list, a record. What should their contracts say?</p>
 <p>When you’re done, you’ll be able to:</p>
@@ -2104,7 +2111,7 @@ fn count_above(readings: &amp;[u32], limit: u32) -&gt; usize
 <li>notice when a contract is silent about something that changed.</li>
 </ul>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new bank</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/borrows"><code>lessons/borrows</code></a>: <code>bank/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new bank</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/borrows"><code>lessons/borrows</code></a>: <code>bank/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="before-and-after"><a class="header" href="#before-and-after">Before and after</a></h2>
 <p><code>deposit</code> borrows a balance with <code>&amp;mut</code>, so it can change it:</p>
@@ -2256,7 +2263,7 @@ fn swap(a: &amp;mut u32, b: &amp;mut u32)
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-6-types-with-invariants-and-models"><a class="header" href="#lesson-6-types-with-invariants-and-models">Lesson 6. Types with invariants and models</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>A theater has 200 seats. However the program works, it should never sell 201 tickets. You could promise that in the contract of every function that sells, cancels, or moves a ticket, and hope that nobody forgets one. Or you could make it true of the type.</p>
 <p>When you’re done, you’ll be able to:</p>
@@ -2266,7 +2273,7 @@ fn swap(a: &amp;mut u32, b: &amp;mut u32)
 <li>hide a type’s insides, so that contracts say only what matters.</li>
 </ul>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new seats</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/types"><code>lessons/types</code></a>: <code>seats/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new seats</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/types"><code>lessons/types</code></a>: <code>seats/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="a-rule-on-the-type"><a class="header" href="#a-rule-on-the-type">A rule on the type</a></h2>
 <div class="snippet-tag">Checked: from <code>lessons/types/seats/src/main.rt</code></div>
@@ -2440,7 +2447,7 @@ impl Percent {
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-7-a-proof-by-hand"><a class="header" href="#lesson-7-a-proof-by-hand">Lesson 7. A proof by hand</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>Until now, one line has done all the proving: <code>use auto as default_tactic</code>. Sooner or later it gets stuck on something true. Then somebody has to write a proof, and today that will often be an agent.</p>
 <p>You won’t need this skill every day. But writing a few small proofs takes away the mystery, and it lets you tell a real proof from a strange one. When you’re done, you’ll be able to:</p>
@@ -2497,7 +2504,7 @@ each-count f (add first rest) = next (each-count f rest)
 
 <p>So here’s the recipe. <strong>To prove a fact about a recursive function, follow the function.</strong> Use the same cases, and where the function calls itself, let the proof call itself.</p>
 <h2 id="back-in-rattle"><a class="header" href="#back-in-rattle">Back in Rattle</a></h2>
-<p>For the rest of this lesson, make a package with <code>cargo-rattle new totals</code>, and add <code>specs</code> and <code>proofs</code> folders. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/byhand">complete files</a> are in the book’s repository. The package has to be called <code>totals</code>, because its proofs use that name.</p>
+<p>For the rest of this lesson, make a package with <code>cargo-rattle new totals</code> and add a <code>specs</code> folder alongside the generated <code>proofs</code> folder. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/byhand">complete files</a> are in the book’s repository. The package has to be called <code>totals</code>, because its proofs use that name.</p>
 <p>Two sales reports each come with a total that’s already been checked. We want the total for both together:</p>
 <div class="snippet-tag">Checked: from <code>lessons/byhand/totals/src/main.rt</code></div>
 
@@ -2662,12 +2669,12 @@ each-count f (add first rest) = ?step
 </footer>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-8-a-project-from-start-to-finish"><a class="header" href="#lesson-8-a-project-from-start-to-finish">Lesson 8. A project from start to finish</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>In this lesson you’ll build something real: a program that checks whether the brackets in a text match. <code>(a[b]c)</code> is fine. <code>(a[b)c]</code> isn’t, because the brackets cross. Editors and compilers do this all day.</p>
 <p>It uses everything so far: a specification, a type with an invariant and a model, borrows, a loop and a short proof. It also shows something new, and it’s the best reason to prove whole programs and not just pieces. <strong>A large proof finds mistakes in small contracts.</strong></p>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new brackets</code>, and add <code>specs</code> and <code>proofs</code> folders. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/brackets">complete program</a> is in the book’s repository. Keep the package’s name, because its proofs use it.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new brackets</code> and add a <code>specs</code> folder alongside the generated <code>proofs</code> folder. The <a href="https://github.com/jsl/rattle-book/tree/main/lessons/brackets">complete program</a> is in the book’s repository. Keep the package’s name, because its proofs use it.</p>
 </blockquote>
 <h2 id="1-say-what-the-answer-is"><a class="header" href="#1-say-what-the-answer-is">1. Say what the answer is</a></h2>
 <p>How would you check brackets by hand? Go through the text, and remember which closing brackets you’re still waiting for. When you see <code>(</code>, you’re waiting for <code>)</code>. When a closing bracket comes, it has to be the one that you started waiting for <em>last</em>. At the end, you shouldn’t be waiting for any.</p>
@@ -2915,7 +2922,7 @@ Some(false)
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="lesson-9-working-with-an-ai-agent"><a class="header" href="#lesson-9-working-with-an-ai-agent">Lesson 9. Working with an AI agent</a></h1>
-<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+<p class="pin">Uses Rattle 0.1.0-preview.2 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.2">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
 
 <p>An AI agent can write the code, and often the proof as well. That leaves the parts that it can’t do for you: deciding what the program should promise, and checking that it still promises that when the agent has finished.</p>
 <p>This lesson is one practice run, from a request to a decision. When you’re done, you’ll be able to:</p>
@@ -2926,7 +2933,7 @@ Some(false)
 </ul>
 <p>You can do it with any coding agent, or with a colleague. Nothing here depends on which one.</p>
 <blockquote>
-<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new bill</code>, and give it the one-line <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/agent"><code>lessons/agent</code></a>: <code>bill/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
+<p><strong>Follow along.</strong> Make a package with <code>cargo-rattle new bill</code> and keep the generated <code>proofs/Lib.antt</code> from <a href="#get-rattle">Lesson 1</a>. The lesson shows only the parts that matter. The complete programs, with every <code>main</code>, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/agent"><code>lessons/agent</code></a>: <code>bill/</code> is a whole package, and each folder in <code>cases/</code> has the files that change.</p>
 </blockquote>
 <h2 id="1-start-with-the-promise"><a class="header" href="#1-start-with-the-promise">1. Start with the promise</a></h2>
 <p>The request is: “Split a restaurant bill evenly.” Before you ask an agent for anything, ask your own questions:</p>
