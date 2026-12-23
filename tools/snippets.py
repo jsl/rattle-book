@@ -313,6 +313,12 @@ def label_content(text, page):
 
 def check_site(directory):
     """Check that each playground link holds its proof whole and leads back to its section."""
+    with open(os.path.join(directory, "index.html"), encoding="utf-8") as home:
+        if 'property="og:image" content="https://proofsallthewaydown.com/proofs-card.png"' not in home.read():
+            raise ValueError("missing book preview image metadata")
+    with open(os.path.join(directory, "proofs-card.png"), "rb") as image:
+        if image.read(8) != b"\x89PNG\r\n\x1a\n":
+            raise ValueError("invalid book preview image")
     count, bad = 0, []
     for name in sorted(os.listdir(directory)):
         if not name.endswith(".html"):
