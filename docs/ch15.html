@@ -3,24 +3,25 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>When machines write the proofs - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+        <title>When machines write the proofs - Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler</title>
 
 
         <!-- Custom HTML head -->
+        <meta name="author" content="AI agents, directed by Justin Leitgeb">
 
-        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="description" content="Learn to write and prove Rattle programs, then see the ideas inside the compiler: their history, theory, and how Rattle realizes them.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="favicon-bd91bd23.svg">
+        <link rel="shortcut icon" href="favicon-e242540b.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+        <link rel="stylesheet" href="fonts/fonts-a19ca52d.css">
 
         <!-- Highlight.js Stylesheets -->
         <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
@@ -28,7 +29,8 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/book-976f9e56.css">
+        <link rel="stylesheet" href="theme/rattle-highlight/rattle-highlight-300c29fe.css">
+        <link rel="stylesheet" href="theme/book-66e8e507.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,12 +38,13 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+            window.path_to_searchindex_js = "searchindex-db111192.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-1834b5d4.js"></script>
+        <script src="toc-9d5df30d.js"></script>
     </head>
     <body>
+    <a class="skip-link" href="#mdbook-content">Skip to the text</a>
     <div id="mdbook-help-container">
         <div id="mdbook-help-popup">
             <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
@@ -75,7 +78,7 @@
             const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
             let theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
-            if (theme === null || theme === undefined) { theme = default_theme; }
+            if (theme !== 'light' && theme !== 'navy') { theme = default_theme; }
             const html = document.documentElement;
             html.classList.remove('light')
             html.classList.add(theme);
@@ -119,35 +122,32 @@
                 <div id="mdbook-menu-bar-hover-placeholder"></div>
                 <div id="mdbook-menu-bar" class="menu-bar sticky">
                     <div class="left-buttons">
-                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" role="button" tabindex="0" title="Contents" aria-label="Contents" aria-controls="mdbook-sidebar">
                             <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
                         </label>
-                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                    </div>
+
+                    <a class="menu-title" href="index.html"><svg class="mark" viewBox="0 0 30 25" width="30" height="25" aria-hidden="true"><path d="M1.5 1.5h27L15 23.5z"/><path class="core" d="M8.500 6h13L15 16.600z"/></svg><span>Proofs All the Way Down</span></a>
+
+                    <div class="right-buttons">
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Search" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Light or dark" aria-label="Light or dark" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192V448c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256S114.6 0 256 0S512 114.6 512 256z"/></svg></span>
                         </button>
                         <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
                             <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Dark</button></li>
                         </ul>
-                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
-                        </button>
-                    </div>
-
-                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
-
-                    <div class="right-buttons">
-                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                        <a class="wide-only" href="print.html" title="Print this book" aria-label="Print this book">
                             <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
                         </a>
-                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                        <a class="wide-only" href="https://github.com/jsl/rattle-book" title="The book on GitHub" aria-label="The book on GitHub">
                             <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
                         </a>
-
+                        <a class="shed-link" href="https://rattleshed.dev/" title="Rattle Shed" aria-label="Rattle Shed"><img src="images/rattle-shed.svg" width="22" height="22" alt=""><span>Rattle Shed</span></a>
                     </div>
                 </div>
 
@@ -170,6 +170,10 @@
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
                     document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    // The toggle is a label, so give it a button's keys.
+                    document.getElementById('mdbook-sidebar-toggle').addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+                    });
                     document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
                     Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
                         link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
@@ -187,7 +191,7 @@
 <div class="trust">
 <p><strong>Trust status in this chapter</strong></p>
 <ul>
-<li><strong>Proved:</strong> in the author’s experiments, most contracts of a JSON decoder, an authorization crate and a WebSocket codec, later including <code>verify_password</code>’s <code>exact</code> clause. The JSON decoder’s full build still fails on seven goals.</li>
+<li><strong>Proved:</strong> in our experiments, most contracts of a JSON decoder, an authorization crate and a WebSocket codec, later including <code>verify_password</code>’s <code>exact</code> clause. The JSON decoder’s full build still fails on seven goals.</li>
 <li><strong>Tested:</strong> that a proof author can’t game the prover. A last attack with over a thousand false claims found no wrong verdict for source that means what it reads as.</li>
 <li><strong>Tested:</strong> contract strength, by mutation samples (§15.7). A mutant refused without an open goal says nothing about the contract.</li>
 <li><strong>Trusted:</strong> AnTT’s kernel and elaborator, written by AI agents in December 2026 and not audited by any outside person.</li>
@@ -197,7 +201,7 @@
 </div>
 
 <h2 id="151-half-an-hour-of-a-json-decoder"><a class="header" href="#151-half-an-hour-of-a-json-decoder">15.1 Half an hour of a JSON decoder</a></h2>
-<p>The author’s earlier experiments with Rattle (unpublished) left behind nineteen files named <code>step2.goals</code> through <code>step4p.goals</code>, then <code>step4_done.goals</code>. Each one is the captured output of a single run of the crate’s trial target, the “trial” mode that Rattle’s agent skill recommends running after every edit. Their timestamps span about thirty minutes, from 23:08 to 23:38 on 18 December 2026.<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup> The work was done by a team of coding agents. A handoff note from the same experiments begins “Written 2026-12-18 for the agent team continuing this work.”</p>
+<p>Our earlier experiments with Rattle (unpublished, and run by AI agents under Justin Leitgeb’s direction) left behind nineteen files named <code>step2.goals</code> through <code>step4p.goals</code>, then <code>step4_done.goals</code>. Each one is the captured output of a single run of the crate’s trial target, the “trial” mode that Rattle’s agent skill recommends running after every edit. Their timestamps span about thirty minutes, from 23:08 to 23:38 on 18 December 2026.<sup class="footnote-reference" id="fr-n1-1"><a href="#footnote-n1">1</a></sup> The work was done by a team of coding agents. A handoff note from the same experiments begins “Written 2026-12-18 for the agent team continuing this work.”</p>
 <p>The files read like a lab notebook with the prose removed. The first lists four errors and fourteen open goals. One of the errors is plain AnTT syntax:</p>
 <pre><code>error: `A` is not a level; an implicit argument is given by name, `{x = A}`
    --&gt; json/proofs/SortLemmas.antt:117:45
@@ -235,7 +239,7 @@
 <blockquote>
 <p>Our design of Rattle is intended to scale to large codebases and with increasing model intelligence, where smarter models can assist with mechanizing the proofs for increasingly complex implementations. We believe formal verification of programs is a critical technology for enabling the correct and secure development of software when LLMs write most code.</p>
 </blockquote>
-<p>The author’s own experiments are small evidence for the first half of that bet. A JSON decoder with 56 total functions, an authorization crate with 39, and a WebSocket codec all got most of their contracts proved by agents, with some still open.<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> They are small libraries, not seL4: evidence that the per-function loop works, not that it scales.</p>
+<p>Our own experiments are small evidence for the first half of that bet. A JSON decoder with 56 total functions, an authorization crate with 39, and a WebSocket codec all got most of their contracts proved by agents, with some still open.<sup class="footnote-reference" id="fr-n13-1"><a href="#footnote-n13">13</a></sup> They are small libraries, not seL4: evidence that the per-function loop works, not that it scales.</p>
 <h2 id="154-why-a-kernel-makes-agent-output-safe-to-accept"><a class="header" href="#154-why-a-kernel-makes-agent-output-safe-to-accept">15.4 Why a kernel makes agent output safe to accept</a></h2>
 <p>Suppose an agent writes 1,500 lines of proof in an afternoon.<sup class="footnote-reference" id="fr-n14-1"><a href="#footnote-n14">14</a></sup> Who reads it?</p>
 <p>Nobody has to. That is the LCF idea from Chapter 14, and it’s the reason proof is the one kind of agent output you can accept without review. Robin Milner’s LCF (1972) and N. G. de Bruijn’s criterion make the same point. If every proof must pass a small, fixed checker, then <em>how</em> the proof was produced doesn’t matter: by a person, a tactic, a search, or a language model. Errors in the producer show up as rejections, not as false theorems.</p>
@@ -266,26 +270,28 @@
 <p>One more observation from §15.1 belongs here, because it’s the hopeful side. When the agents tried to prove <code>parse_string</code>, the proof <em>failed</em>, and the failure exposed a false contract. Proof search is an excellent spec debugger <em>when the spec is too strong</em>. It is no help when the spec is <em>too weak</em>, because a weak statement proves without complaint. The rest of this chapter is about that second direction.</p>
 <h2 id="156-how-a-contract-says-less-than-it-seems"><a class="header" href="#156-how-a-contract-says-less-than-it-seems">15.6 How a contract says less than it seems</a></h2>
 <p>Rattle’s threat model has a section titled “Contracts that mislead,” and it is unusually long. The summary page says: “A contract can say less than it appears to, without any warning.”<sup class="footnote-reference" id="fr-n28-1"><a href="#footnote-n28">28</a></sup> The details page lists dozens of cases that “The compiler accepts each of these with no warning. They are easy to write by accident.”<sup class="footnote-reference" id="fr-n29-1"><a href="#footnote-n29">29</a></sup> The testing section reports where many came from: agent reviews of “How contracts are stated” that “repeatedly found ways for a statement to say less than its source, and one let a false <code>ensures</code> prove.” A later attack with about 190 cases found “that a clause could name the wrong bound or bind fields in the wrong order.”<sup class="footnote-reference" id="fr-n30-1"><a href="#footnote-n30">30</a></sup></p>
-<p>I sort the documented cases, and a few from the author’s experiments, into six families. Each has a long pedigree in other systems. Rattle is unusual only in writing its own down.</p>
+<p>I sort the documented cases, and a few from our experiments, into six families. Each has a long pedigree in other systems. Rattle is unusual only in writing its own down.</p>
 <h3 id="family-1-implications-that-never-fire"><a class="header" href="#family-1-implications-that-never-fire">Family 1: implications that never fire</a></h3>
 <p>The most common weak contract is a list of implications: <em>if</em> the result is <code>Some i</code>, <em>then</em> something about <code>i</code>. A function that always returns <code>None</code> satisfies every such clause. This is the specification-level twin of Chapter 1’s “doing nothing is safe”: a partial-correctness promise is satisfied by never arriving.</p>
-<p>The author’s experiments have a clean example. An HTTP helper in its <code>core</code> crate finds the end of a request head:</p>
+<p>Our experiments have a clean example. An HTTP helper in its <code>core</code> crate finds the end of a request head:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">/// Where the head ends: just past the first `\r\n\r\n`.
+<pre><code class="language-rattle">/// Where the head ends: just past the first `\r\n\r\n`.
 #[total]
 pub fn find_head_end(buffer: &amp;[u8]) -&gt; Option&lt;usize&gt;
     ensures { (i : ℕ) → result ≡ Some i → (4 ≤ i) × (i ≤ length buffer.now) }
     ensures { (i : ℕ) → result ≡ Some i → specs.blank_line_at buffer.now (i - 4) }
-    ensures exact { result ≡ specs.find_head_end buffer.now }</code></pre>
+    ensures exact { result ≡ specs.find_head_end buffer.now }
+</code></pre>
 <p>The first two clauses say a returned position is in range and really follows a blank line. Neither says the function finds one when one exists, or that it finds the <em>first</em>. An earlier mutation run on this crate (§15.7) lists as a survivor the mutant that replaces the whole <code>if</code> condition with <code>false</code>, so the function always returns <code>None</code>. The <code>exact</code> clause, which ties the result to a spec function <code>find_head_end</code> that returns <code>Some</code> whenever a blank line exists (the first one), is what rules that out. It was added afterwards.<sup class="footnote-reference" id="fr-n31-1"><a href="#footnote-n31">31</a></sup> A run on the three strengthened parsers reports 0 survivors out of 95. But 40 of the 95 were refused without an open goal, because the existing proofs no longer fit, and the always-<code>None</code> mutant was one of them. So that run doesn’t by itself show the contract killing it. The case for <code>exact</code> is the logical one.</p>
 <p>The authorization crate had the same shape in a function where it matters more:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">/// Whether `attempt` is the password `stored` was made from. …
+<pre><code class="language-rattle">/// Whether `attempt` is the password `stored` was made from. …
 #[total]
 pub fn verify_password(stored: &amp;[u8], attempt: &amp;[u8]) -&gt; bool
-    ensures { result ≡ true → length stored.now ≡ 106 }</code></pre>
+    ensures { result ≡ true → length stored.now ≡ 106 }
+</code></pre>
 <p>A <code>verify_password</code> that always returns <code>false</code> meets that contract. So does one that returns <code>true</code> for every 106-byte stored value, <em>whatever the attempt</em>. The mutation sample for that crate lists five survivors in this function, including an early <code>return false</code>.<sup class="footnote-reference" id="fr-n32-1"><a href="#footnote-n32">32</a></sup> At that point the crate’s status file described the proved contract as “<code>true → length stored ≡ 106</code>. A stored hash below 600,000 or above 10,000,000 iterations is refused.” The second sentence is true of the code, which the tests check, but it isn’t what the clause says. In my reading, this is the legibility problem in miniature: the prose summary beside a contract is easier to read than the contract, and it says more.</p>
 <p>An hour later, a subsequent revision added <code>ensures exact { result ≡ specs.verify_password_spec stored.now attempt.now }</code>. Its status file records that clause as proved, and its re-run of the mutation sample left no survivor in <code>verify_password</code>, though four of its six mutants (including the early <code>return false</code>) were refused without a goal. The new status row has its own small gap: it says the spec checks a <code>b"pb1$"</code> prefix, but <code>verify_password_spec</code> checks the decoded value’s first byte for a version of 1. The prose drifts from the clause even when the clause is strong.</p>
 <p>Rattle’s own list has the same family at the library level: “An impl of <code>Display</code> can meet its contract by returning an error.”<sup class="footnote-reference" id="fr-n33-1"><a href="#footnote-n33">33</a></sup></p>
@@ -301,8 +307,9 @@ pub fn verify_password(stored: &amp;[u8], attempt: &amp;[u8]) -&gt; bool
 <p>Contracts in Rattle are AnTT terms written inside Rust-like source, and the seams between the two languages produce traps that a Rust reader won’t expect. The first item in the threat model’s list:<sup class="footnote-reference" id="fr-n35-1"><a href="#footnote-n35">35</a></sup></p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">ensures { result ≡ Some LIMIT }        // LIMIT here is a new variable: matches any Some
-ensures { result ≡ Some types.LIMIT }  // what was meant</code></pre>
+<pre><code class="language-rattle">ensures { result ≡ Some LIMIT }        // LIMIT here is a new variable: matches any Some
+ensures { result ≡ Some types.LIMIT }  // what was meant
+</code></pre>
 <p>In a clause’s pattern, a name binds a new variable unless it is one of AnTT’s constructors in scope. A Rust constant such as <code>LIMIT</code> isn’t one, so where Rust would compare against the constant, Rattle binds. Standard ML has the same rule, and Rust itself binds a name that isn’t a constant in scope. In Haskell and OCaml, where capitalized pattern names are always constructors, the matching trap is a lowercase name that shadows a constant. The same goes for “<code>Some 1u8</code>, <code>Some -1</code> and <code>Some 'a'</code>,” and for a constructor of AnTT’s “that isn’t in scope, such as <code>zero</code>.” “An operator with no spaces around it is part of a name, so the pattern <code>x∷[]</code> is one variable.” “A clause is AnTT: <code>--</code> starts a comment, <code>^</code> is a power, <code>-</code> stops at 0 and a division by 0 gives 0.” Then two cases that look deliberate. “A <code>--</code> starts no comment after a tab,” so text can look commented out and not be.<sup class="footnote-reference" id="fr-n36-1"><a href="#footnote-n36">36</a></sup> And “An import’s name can look like another, such as <code>result</code>, by a letter from another alphabet.”</p>
 <p>None of these is unique to Rattle. Pattern variables that shadow constants are a classic ML and Haskell pitfall. Lookalike identifiers are the same family as Unicode “Trojan Source” attacks on ordinary code. What’s distinctive is the stakes. In ordinary code, such a slip produces a bug that tests can find. In a contract, it produces a <em>weaker theorem</em> that proves, so nothing downstream ever complains.</p>
 <h3 id="family-4-equality-that-sees-less"><a class="header" href="#family-4-equality-that-sees-less">Family 4: equality that sees less</a></h3>
@@ -347,7 +354,7 @@ ensures { result ≡ Some types.LIMIT }  // what was meant</code></pre>
 <p><strong>Vacuity detection.</strong> Model checking met the same problem in the 1990s. Ilan Beer, Shoham Ben-David, Cindy Eisner and Yoav Rodeh at IBM (“Efficient Detection of Vacuity in ACTL Formulas,” CAV 1997) noticed that hardware properties often passed for the wrong reason. A property like “every request is eventually acknowledged” holds trivially in a design where requests never happen. Orna Kupferman and Moshe Vardi generalized this (“Vacuity Detection in Temporal Model Checking,” CHARME 1999). A property is <em>vacuous</em> if some subformula can be replaced by anything without changing the verdict, and a passing vacuous property should be reported as suspicious, not as a success. Coverage metrics for formal verification (Chockler, Kupferman and Vardi, early 2000s) asked the converse: which parts of the design does the specification actually constrain? Mutating the design and checking whether the property notices is one way to measure that.</p>
 <p>The same ideas have since reached deductive verifiers. IronSpec (Goldweber, Yu, Vakil Ghahani and Kapritsos, OSDI 2024) tests the specifications of verified systems with automated sanity checks, hand-written “spec-testing proofs”, and mutation of the <em>specification</em> itself (the reverse of mutating the body), and reports ten specification bugs across six real verified systems.</p>
 <h3 id="what-the-experiments-did"><a class="header" href="#what-the-experiments-did">What the experiments did</a></h3>
-<p>The agent team in the author’s experiments built its own mutation tool, <code>mutate.py</code>. It is part of their framework experiment, not of Rattle. Its report header states the method precisely:</p>
+<p>The agent team in our experiments built its own mutation tool, <code>mutate.py</code>. It is part of their framework experiment, not of Rattle. Its report header states the method precisely:</p>
 <blockquote>
 <p>Each mutant was built with the crate’s verified build; a survivor is a mutant that build accepted. Survivors are either equivalent to the original or show a contract too weak to tell them apart: each needs a person’s judgment. A mutant refused with an error but no open goal (it did not compile, the existing proofs/ no longer fit, or a tactic stopped) says nothing definite about the contract.</p>
 </blockquote>
@@ -371,7 +378,7 @@ ensures { result ≡ Some types.LIMIT }  // what was meant</code></pre>
 </tbody>
 </table>
 </div>
-<p>Each row describes the code at the stage named, in the author’s earlier experiments.<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup> One caution applies: the large number of mutants “refused without a goal” (40 of 95 in one run) is a real cost of this method under proof: most refusals are the old proof failing to fit, which says nothing about the contract.</p>
+<p>Each row describes the code at the stage named, in our earlier experiments.<sup class="footnote-reference" id="fr-n42-1"><a href="#footnote-n42">42</a></sup> One caution applies: the large number of mutants “refused without a goal” (40 of 95 in one run) is a real cost of this method under proof: most refusals are the old proof failing to fit, which says nothing about the contract.</p>
 <h3 id="other-checks-for-the-weak-direction"><a class="header" href="#other-checks-for-the-weak-direction">Other checks for the weak direction</a></h3>
 <p>The same experiments’ contract guide lists three more checks:</p>
 <ul>
@@ -424,7 +431,7 @@ its_claim = refl
 <li>With proofs cheap, the bottleneck becomes the specification. Proof attempts catch contracts that are too <em>strong</em> (the experiments’ false <code>parse_string</code> contract). Nothing in the checker catches contracts that are too <em>weak</em>.</li>
 <li>Rattle documents many ways a contract can say less than it seems; I group them into six families.</li>
 <li>Mutation testing (1978) and vacuity detection (1997) are the old tools for the weak direction. Under proof, mutation must separate contract kills from proof-only kills. The experiments’ runs found real weak contracts (<code>find_head_end</code>, <code>verify_password</code>, <code>accept_key</code>, <code>ddl_check</code>) that were then strengthened, though many re-run mutants were refused without a goal and so prove less than a kill.</li>
-<li>A “pit of success” for contracts combines safe defaults, narrow gates for untrusted code, invariants on types, contracts above implementations, and automatic semantic checks: a <code>refl</code> pin, satisfiable preconditions, mutation, and a red-team agent. Rattle has the first group. The author’s experiments have prototyped parts of the second.</li>
+<li>A “pit of success” for contracts combines safe defaults, narrow gates for untrusted code, invariants on types, contracts above implementations, and automatic semantic checks: a <code>refl</code> pin, satisfiable preconditions, mutation, and a red-team agent. Rattle has the first group. Our experiments have prototyped parts of the second.</li>
 </ul>
 <h2 id="1511-exercises"><a class="header" href="#1511-exercises">15.11 Exercises</a></h2>
 <p><strong>1. Make a contract fire.</strong> A function <code>find_zero(xs: &amp;[u8]) -&gt; Option&lt;usize&gt;</code> has only the contract <code>ensures { (i : ℕ) → result ≡ Some i → xs.now ! i ≡ 0 }</code> (read <code>!</code> as indexing). Write two different wrong bodies that meet this contract. Then state, in words, the extra clause that rules out both, and say whether your clause also forces the <em>first</em> zero.</p>
@@ -454,7 +461,7 @@ its_claim = refl
 <li>I. Beer, S. Ben-David, C. Eisner, Y. Rodeh, “Efficient Detection of Vacuity in ACTL Formulas,” CAV 1997. O. Kupferman and M. Y. Vardi, “Vacuity Detection in Temporal Model Checking,” CHARME 1999.</li>
 <li>E. Goldweber, W. Yu, S. Vakil Ghahani, M. Kapritsos, “IronSpec: Increasing the Reliability of Formal Specifications,” OSDI 2024.</li>
 <li>Rattle sources: <code>README.md</code> (goals; open questions “Contract legibility”), <code>skills/rattle/SKILL.md</code> (“The loop”; “A contract can be too weak and still prove”), <code>skills/rattle/references/large.md</code>, <code>skills/antt/SKILL.md</code>, <code>rattle/docs/THREAT_MODEL.md</code>, <code>rattle/docs/THREAT_MODEL_DETAILS.md</code> (“The adversary,” “Checking what a contract says,” “Contracts that mislead,” “How it has been tested”), <code>rattle/tests/programs/allowing/frugal/proofs/Guarantee.antt</code>, <code>rattle/examples/zlib/README.md</code>, <code>antt/README.md</code>, <code>antt/docs/overview.md</code>, <code>antt/docs/README.md</code>.</li>
-<li>Mutation and trial results come from the author’s earlier, unpublished experiments with Rattle.</li>
+<li>Mutation and trial results come from our earlier, unpublished experiments with Rattle.</li>
 </ul>
 <h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
 <hr>
@@ -538,7 +545,7 @@ its_claim = refl
 <p>README.md:46: “its theorem is one line: when Linux loads and runs the bytes it emits, they print what the interpreter returns.” <a href="#fr-n26-1">↩</a></p>
 </li>
 <li id="footnote-n27">
-<p>The essay is quoted from a summary in a report from the author’s earlier, unpublished experiments. The essay itself wasn’t consulted, so the quoted phrase is secondhand. <a href="#fr-n27-1">↩</a></p>
+<p>The essay is quoted from a summary in a report from our earlier, unpublished experiments. The essay itself wasn’t consulted, so the quoted phrase is secondhand. <a href="#fr-n27-1">↩</a></p>
 </li>
 <li id="footnote-n28">
 <p>rattle/docs/THREAT_MODEL.md:56. <a href="#fr-n28-1">↩</a></p>
@@ -610,30 +617,32 @@ its_claim = refl
 
                     </main>
 
-                    <nav class="nav-wrapper" aria-label="Page navigation">
-                        <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="ch14.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
-                            </a>
+                    <div class="page-end">
+                        <nav class="page-turn" aria-label="Page navigation">
+                            <a rel="prev" href="ch14.html" class="nav-chapters previous" aria-keyshortcuts="Left"><small>Previous</small><span>Who checks the checker</span></a>
+                            <a rel="next prefetch" href="afterword.html" class="nav-chapters next" aria-keyshortcuts="Right"><small>Next</small><span>Where the turtles stop</span></a>
+                        </nav>
 
-                            <a rel="next prefetch" href="afterword.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
-                            </a>
+                        <p class="contribute">
+                            <span>Something wrong or unclear on this page?</span>
+                            <a href="https://github.com/jsl/rattle-book/edit/main/src/ch15.md" rel="edit">Suggest an edit</a>
+                            <a href="https://github.com/jsl/rattle-book/issues/new?body=Page%3A%20ch15.md%0A%0A">Report a problem</a>
+                        </p>
 
-                        <div style="clear: both"></div>
-                    </nav>
+                        <footer class="site-footer">
+                            <p class="made-by">Written by AI agents. Directed by Justin Leitgeb. <a href="about.html">Who made this book</a></p>
+                            <ul>
+                                <li><a href="download.html">EPUB and PDF</a></li>
+                                <li><a href="https://rattleshed.dev/">Rattle Shed</a></li>
+                                <li><a href="https://github.com/jsl/rattle-book">GitHub</a></li>
+                                <li><a href="https://x.com/justinleitgeb">Justin on X</a></li>
+                                <li class="sponsor"><a href="https://www.stackbuilders.com/">by <img src="images/stackbuilders.svg" width="107" height="24" alt="Stack Builders"></a></li>
+                            </ul>
+                            <p class="independent">An independent book, not affiliated with or endorsed by Anthropic or the Rattle Foundation. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+                        </footer>
+                    </div>
                 </div>
             </div>
-
-            <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="ch14.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
-                    </a>
-
-                    <a rel="next prefetch" href="afterword.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
-                    </a>
-            </nav>
 
         </div>
 
@@ -659,6 +668,7 @@ its_claim = refl
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
+        <script src="theme/rattle-highlight/rattle-highlight-37fbb5ae.js"></script>
 
 
 

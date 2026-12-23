@@ -1,0 +1,12 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+data List : Type 0 where
+  empty : List
+  add : Nat → List → List
+
+-- All of xs, then all of ys.
+abbrev join : List → List → List
+join empty ys = ?done
+join (add first rest) ys = ?step

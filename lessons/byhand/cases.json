@@ -1,0 +1,49 @@
+{
+  "package": "totals",
+  "cases": {
+    "totals": {
+      "expect": "proved",
+      "prints": "6\n"
+    },
+    "open": {
+      "expect": "refused",
+      "goals": [
+        "returns"
+      ]
+    },
+    "hole": {
+      "expect": "refused",
+      "goals": [
+        "returns"
+      ]
+    },
+    "rule": {
+      "expect": "proved",
+      "prints": "6\n"
+    },
+    "false-lemma": {
+      "expect": "refused",
+      "goals": []
+    },
+    "zero": {
+      "expect": "proved",
+      "prints": "Checked.\n"
+    },
+    "zero-refl": {
+      "expect": "refused",
+      "goals": []
+    },
+    "zero-hole": {
+      "expect": "refused",
+      "goals": []
+    },
+    "each": {
+      "expect": "proved",
+      "prints": "Checked.\n"
+    },
+    "each-hole": {
+      "expect": "refused",
+      "goals": []
+    }
+  }
+}

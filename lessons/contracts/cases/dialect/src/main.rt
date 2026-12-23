@@ -1,0 +1,10 @@
+#![dialect(Rust)]
+
+fn price(amount: u32) -> u32 {
+    println!("secret sent");
+    amount
+}
+
+fn main() {
+    println!("{}", price(3));
+}

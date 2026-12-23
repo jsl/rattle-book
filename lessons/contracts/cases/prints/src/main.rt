@@ -1,0 +1,12 @@
+#[total]
+fn fee(amount: u32) -> u32
+    ensures { result ≤ 5 }
+{
+    println!("{}", amount);
+    5
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", fee(200));
+}

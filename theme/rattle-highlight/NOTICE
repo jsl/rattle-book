@@ -1,0 +1,4 @@
+Rattle Highlight uses adapted vocabulary and test fixtures from
+rattle-foundation/rattle at d541d488bbc262fb8c889ad6f1bf316c173cfd70,
+antt/tools/words/words.json and rattle/compiler/syntax/src/keyword.rt.
+Copyright 2026 Anthropic PBC. Licensed under Apache-2.0.

@@ -1,0 +1,12 @@
+{
+  "name": "seats",
+  "version": "0.1.0",
+  "crates": {
+    "seats": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

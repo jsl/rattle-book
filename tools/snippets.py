@@ -14,22 +14,37 @@ Every ```rust and ```antt block in src/ carries a tag after its language, for ex
                 comments) may be left out without an elision mark, a line may elide its
                 middle with `…`, and a trailing `// note` may be the book's own.
   rust          (on a ```rust block) Rust code shown for comparison; not compiled.
+  lesson=PATH   it is a run of whole lines from lessons/PATH in this repository, which
+                tools/lessons.py proves or refuses with a released Rattle. A second tag, `try`,
+                adds a link that opens the whole file in the AnTT playground. The file must
+                stand alone, since the playground has no libraries. `try=STATUS` says what the
+                playground answers (accepted, open or rejected); tools/playground.mjs checks it.
   excerpt       not checked: an adapted fragment, a signature without its body, or
                 pseudo-code. The site says so.
 
 Usage:
   tools/snippets.py check [--rattle-repo DIR] [--rattle BIN] [--no-compile] [FILE...]
+  tools/snippets.py site DIR        (checks the playground links in a built site)
   tools/snippets.py preprocess      (called by mdBook; see book.toml)
 
-RATTLE_COMMIT names the commit the book describes. `check` refuses a Rattle checkout at a
+Source fences say `rust` for Rattle too, so that editors color them. In the built site, blocks
+of Rattle become `rattle`, for theme/rattle-highlight, and only real Rust (the `rust` tag) stays
+`rust`.
+
+RATTLE_PLAYGROUND sets another playground for the "Try this proof" links, to preview the book
+with an unreleased one. Set it for `mdbook build -d DIR` and for `site DIR`, never for docs/.
+
+RATTLE_COMMIT names the commit the chapters describe. `check` refuses a Rattle checkout at a
 different commit.
 """
+import html
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from urllib.parse import quote, unquote
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(HERE, "src")
@@ -95,6 +110,17 @@ def check_quoted(body, path, repo):
         if found is None:
             return f"not found in {path} (from line: {chunk[0][:70]!r})"
         at = found + n
+    return None
+
+
+def check_lesson(body, path):
+    full = os.path.join(HERE, "lessons", path)
+    if not os.path.isfile(full):
+        return f"no such file: lessons/{path}"
+    have = open(full, encoding="utf-8").read().rstrip("\n").split("\n")
+    want = body.rstrip("\n").split("\n")
+    if not any(have[i:i + len(want)] == want for i in range(len(have) - len(want) + 1)):
+        return f"not a run of lines of lessons/{path}"
     return None
 
 
@@ -193,11 +219,13 @@ def check(argv):
             counts[kind] = counts.get(kind, 0) + 1
             err = None
             if kind == "untagged":
-                err = "no tag (compiles, refused, quoted=PATH, abridged=PATH, rust or excerpt)"
+                err = "no tag (compiles, refused, quoted=PATH, abridged=PATH, lesson=PATH, rust or excerpt)"
             elif kind == "quoted":
                 err = check_quoted(body, tags[0].split("=", 1)[1], a.rattle_repo)
             elif kind == "abridged":
                 err = check_abridged(body, tags[0].split("=", 1)[1], a.rattle_repo)
+            elif kind == "lesson":
+                err = check_lesson(body, tags[0].split("=", 1)[1])
             elif kind in ("compiles", "refused"):
                 if lang != "rust":
                     err = f"{kind} applies only to rust blocks"
@@ -226,12 +254,43 @@ LABELS = {
     "refused": "Checked: the compiler refuses this, as intended",
     "quoted": "Checked: quoted from <code>{}</code>",
     "abridged": "Checked: abridged from <code>{}</code> (its lines appear there in order; omissions and added comments allowed)",
+    "lesson": "Checked: from <code>lessons/{}</code>",
     "rust": "Rust, not Rattle: shown for comparison, not compiled here",
     "excerpt": "Excerpt: not compiled on its own",
 }
 
 
-def label_content(text):
+PUBLIC_PLAYGROUND = "https://rattleshed.dev/playground/"
+PLAYGROUND = os.environ.get("RATTLE_PLAYGROUND") or PUBLIC_PLAYGROUND
+URL_LIMIT = 8000
+HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*#*$", re.M)
+
+
+def section(text, pos):
+    """The id that mdBook gives the heading above POS, or "" if there's none that a link can use."""
+    fences = [(start, end) for start, end, *_ in blocks(text)]
+    seen, found = {}, ""
+    for m in HEADING.finditer(text, 0, pos):
+        if any(start <= m.start() < end for start, end in fences):
+            continue
+        title = re.sub(r"\[([^\]]*)\]\([^)]*\)|[*`]", lambda x: x[1] or "", m[1])
+        slug = "".join("-" if c.isspace() else c.lower() for c in title if c.isalnum() or c in "_-" or c.isspace())
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        found = f"{slug}-{n}" if n else slug
+    return found if re.fullmatch(r"[A-Za-z0-9_-]+", found) else ""
+
+
+def try_link(path, origin):
+    """A link that opens lessons/PATH in the playground, which links back to ORIGIN."""
+    source = open(os.path.join(HERE, "lessons", path), encoding="utf-8").read()
+    url = PLAYGROUND + "#proof=" + quote(source, safe="") + "&lesson=" + quote(origin, safe="")
+    if len(url) >= URL_LIMIT:
+        sys.exit(f"lessons/{path} is too long for a playground link ({len(url)} characters; it must be under {URL_LIMIT})")
+    return f'<p class="try"><a href="{url}">Try this proof ▸</a></p>'
+
+
+def label_content(text, page):
     out, pos = [], 0
     for start, end, indent, lang, tags, body in blocks(text):
         if not tags:
@@ -242,10 +301,46 @@ def label_content(text):
         out.append(text[pos:start])
         if label and lang in CHECKED_LANGS:
             out.append(f'{indent}<div class="snippet-tag">{label}</div>\n\n')
-        out.append(f"{indent}```{lang}\n{head[1] if len(head) > 1 else ''}")
+        shown = "rattle" if lang == "rust" and kind != "rust" else lang
+        out.append(f"{indent}```{shown}\n{head[1] if len(head) > 1 else ''}")
+        if kind == "lesson" and any(t.split("=")[0] == "try" for t in tags[1:]):
+            anchor = section(text, start)
+            out.append(f"\n\n{indent}{try_link(arg, page + (anchor and chr(35) + anchor))}\n")
         pos = end
     out.append(text[pos:])
     return "".join(out)
+
+
+def check_site(directory):
+    """Check that each playground link holds its proof whole and leads back to its section."""
+    count, bad = 0, []
+    for name in sorted(os.listdir(directory)):
+        if not name.endswith(".html"):
+            continue
+        page = open(os.path.join(directory, name), encoding="utf-8").read()
+        if PLAYGROUND == PUBLIC_PLAYGROUND and (m := re.search(r"[\w.-]+\.ts\.net\b|\blocalhost:\d+", page)):
+            bad.append(f"{name}: has the private address {m[0]}")
+        for m in re.finditer(r'<p class="try"><a href="([^"]*)"', page):
+            count += 1
+            url = html.unescape(m[1])
+            if not (parts := re.fullmatch(re.escape(PLAYGROUND) + r"#proof=([^&]*)&lesson=([^&]*)", url)):
+                bad.append(f"{name}: not a link to {PLAYGROUND}: {url[:60]}")
+                continue
+            if len(url) >= URL_LIMIT:
+                bad.append(f"{name}: a link has {len(url)} characters")
+            proof, (back, _, anchor) = unquote(parts[1]), unquote(parts[2]).partition("#")
+            files = re.findall(r"from <code>lessons/([^<]+)</code>", page[:m.start()])
+            if not files or proof != open(os.path.join(HERE, "lessons", files[-1]), encoding="utf-8").read():
+                bad.append(f"{name}: a link's proof isn't the file named above it")
+            if name != "print.html" and back != name:
+                bad.append(f"{name}: a link leads back to {back}")
+            target = os.path.join(directory, back)
+            if not anchor or not os.path.isfile(target) or f'id="{anchor}"' not in open(target, encoding="utf-8").read():
+                bad.append(f"{name}: a link leads back to a missing section, {back}#{anchor}")
+    for b in bad:
+        print("FAIL", b)
+    print(f"playground links {count} | failures {len(bad)}")
+    sys.exit(1 if bad else 0)
 
 
 def preprocess():
@@ -257,7 +352,8 @@ def preprocess():
         for item in items:
             ch = item.get("Chapter") if isinstance(item, dict) else None
             if ch:
-                ch["content"] = label_content(ch["content"])
+                page = re.sub(r"\.md$", ".html", ch.get("path") or "")
+                ch["content"] = label_content(ch["content"], page)
                 walk(ch.get("sub_items", []))
     walk(book.get("items", book.get("sections", [])))
     json.dump(book, sys.stdout)
@@ -269,5 +365,7 @@ if __name__ == "__main__":
         preprocess()
     elif cmd == "supports":
         sys.exit(0)
+    elif cmd == "site":
+        check_site(sys.argv[2])
     else:
         check(sys.argv[2:] if cmd == "check" else sys.argv[1:])

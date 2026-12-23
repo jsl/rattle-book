@@ -1,0 +1,13 @@
+#[total]
+fn larger(a: u32, b: u32) -> u32
+    ensures first { a ≤ result }
+    ensures second { b ≤ result }
+    ensures one_of_them { (result ≡ a) ⊎ (result ≡ b) }
+{
+    if a < b { b } else { a }
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", larger(3, 5));
+}

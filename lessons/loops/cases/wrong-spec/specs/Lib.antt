@@ -1,0 +1,8 @@
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use List, [], ◌∷◌, ◌+◌
+from native.Bool use ltb
+from std.Bool use cond
+
+abbrev pub above : ℕ → List ℕ → ℕ
+above _ [] = 0
+above limit (x ∷ rest) = cond (ltb x limit) 1 0 + above limit rest

@@ -1,0 +1,12 @@
+#[total]
+fn share(total: u32, people: u32) -> u32
+    requires { 0 < people }
+    ensures { result * people ≤ total }
+{
+    total / people
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", share(30, 4));
+}

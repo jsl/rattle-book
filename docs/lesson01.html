@@ -1,0 +1,473 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>1. Can you trust this proof? - Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler</title>
+
+
+        <!-- Custom HTML head -->
+        <meta name="author" content="AI agents, directed by Justin Leitgeb">
+
+        <meta name="description" content="Learn to write and prove Rattle programs, then see the ideas inside the compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-bd91bd23.svg">
+        <link rel="shortcut icon" href="favicon-e242540b.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-a19ca52d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/rattle-highlight/rattle-highlight-300c29fe.css">
+        <link rel="stylesheet" href="theme/book-66e8e507.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex-db111192.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-9d5df30d.js"></script>
+    </head>
+    <body>
+    <a class="skip-link" href="#mdbook-content">Skip to the text</a>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme !== 'light' && theme !== 'navy') { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" role="button" tabindex="0" title="Contents" aria-label="Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                    </div>
+
+                    <a class="menu-title" href="index.html"><svg class="mark" viewBox="0 0 30 25" width="30" height="25" aria-hidden="true"><path d="M1.5 1.5h27L15 23.5z"/><path class="core" d="M8.500 6h13L15 16.600z"/></svg><span>Proofs All the Way Down</span></a>
+
+                    <div class="right-buttons">
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Search" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Light or dark" aria-label="Light or dark" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192V448c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256S114.6 0 256 0S512 114.6 512 256z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Dark</button></li>
+                        </ul>
+                        <a class="wide-only" href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+                        <a class="wide-only" href="https://github.com/jsl/rattle-book" title="The book on GitHub" aria-label="The book on GitHub">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
+                        </a>
+                        <a class="shed-link" href="https://rattleshed.dev/" title="Rattle Shed" aria-label="Rattle Shed"><img src="images/rattle-shed.svg" width="22" height="22" alt=""><span>Rattle Shed</span></a>
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    // The toggle is a label, so give it a button's keys.
+                    document.getElementById('mdbook-sidebar-toggle').addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+                    });
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="lesson-1-can-you-trust-this-proof"><a class="header" href="#lesson-1-can-you-trust-this-proof">Lesson 1. Can you trust this proof?</a></h1>
+<p class="pin">Uses Rattle 0.1.0-preview.1 from <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">rattle-foundation/rattle</a>. Every program here is proved, or refused, by that release.</p>
+
+<p>You asked an AI agent for a function that takes money out of an account. It comes back with the code, a contract and good news: “It’s proved.” Should you ship it?</p>
+<p>By the end of this lesson, you’ll be able to:</p>
+<ul>
+<li>prove a function, and see a wrong one refused;</li>
+<li>find what a contract forgot to say;</li>
+<li>say what a proof tells you, and what it doesn’t.</li>
+</ul>
+<h2 id="get-rattle"><a class="header" href="#get-rattle">Get Rattle</a></h2>
+<p>You need 64-bit Linux, a processor with AVX2, Python 3.11 or newer, and about 4 GB of disk. (Ubuntu 22.04’s Python is too old, and 24.04’s is fine.) Download <code>rattle-x86_64-linux.tar.gz</code> and <code>SHA256SUMS</code> from the <a href="https://github.com/rattle-foundation/rattle/releases/tag/v0.1.0-preview.1">release page</a>. Then unpack it, and put it on your <code>PATH</code>:</p>
+<pre><code class="language-console">$ sha256sum --check --ignore-missing SHA256SUMS
+$ tar xzf rattle-x86_64-linux.tar.gz
+$ export PATH="$PWD/rattle-x86_64-linux:$PATH"
+</code></pre>
+<p>This is an early preview with known security bugs. Its authors say not to use it on code that you don’t trust, and not to rely on it for anything that matters yet. It’s fine for learning.</p>
+<p>Make a package for the agent’s code:</p>
+<pre><code class="language-console">$ cargo-rattle new account
+$ cd account
+$ mkdir proofs
+</code></pre>
+<p>Put this line in <code>proofs/Lib.antt</code>. It asks Rattle to try to prove everything by itself, and you won’t need to touch the file again in this lesson:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/account/proofs/Lib.antt</code></div>
+
+<pre><code class="language-antt">pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+</code></pre>
+<h2 id="the-agents-version"><a class="header" href="#the-agents-version">The agent’s version</a></h2>
+<p>Replace <code>src/main.rt</code> with what the agent wrote:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/account/src/main.rt</code></div>
+
+<pre><code class="language-rattle">#[total]
+fn withdraw(balance: u64, amount: u64) -&gt; u64
+    requires { amount ≤ balance }
+    ensures { result ≤ balance }
+{
+    balance - amount
+}
+
+#[unconfined]
+fn main() {
+    println!("Balance after withdrawing 30 from 100: {}", withdraw(100, 30));
+}
+</code></pre>
+<p>It looks like Rust, with two new lines between the signature and the body. Together they’re the function’s <strong>contract</strong>:</p>
+<ul>
+<li><strong><code>requires</code></strong> is what must be true before the call. You can’t take out more than you have.</li>
+<li><strong><code>ensures</code></strong> is what the function promises afterward. <code>result</code> is the value that it returns, so this says that the new balance is never more than the old one.</li>
+</ul>
+<p><code>#[total]</code> adds that the function always finishes and never panics. <code>#[unconfined]</code> lets <code>main</code> print.</p>
+<p>The symbols in contracts aren’t on your keyboard. For now, copy them from here. Many editors also have an extension that lets you type them by name.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Symbol</th><th>Read it as</th><th>In code, you’d write</th></tr>
+</thead>
+<tbody>
+<tr><td><code>≡</code></td><td>is equal to</td><td><code>==</code></td></tr>
+<tr><td><code>≢</code></td><td>is not equal to</td><td><code>!=</code></td></tr>
+<tr><td><code>≤</code></td><td>is at most</td><td><code>&lt;=</code></td></tr>
+<tr><td><code>→</code></td><td>implies, or “gives” in a function’s type</td><td></td></tr>
+<tr><td><code>×</code></td><td>and</td><td><code>&amp;&amp;</code></td></tr>
+<tr><td><code>⊎</code></td><td>or</td><td><code>||</code></td></tr>
+<tr><td><code>ℕ</code></td><td>the natural numbers: 0, 1, 2, …</td><td></td></tr>
+<tr><td><code>∷</code></td><td>a first item, then the rest of a list</td><td></td></tr>
+<tr><td><code>λ</code></td><td>a function without a name</td><td></td></tr>
+</tbody>
+</table>
+</div>
+<p>Contracts use the first column, and code uses the last. There’s no other way to spell them: write <code>&lt;=</code> in a contract, and Rattle suggests <code>≤</code>. Leave a space on both sides of each symbol.</p>
+<p>Now check the agent’s claim:</p>
+<pre><code class="language-console">$ cargo-rattle prove
+...
+      Proved `account` (5 steps, ...
+        Made the proved program target/prove/bin/account
+...
+$ target/prove/bin/account
+Balance after withdrawing 30 from 100: 70
+</code></pre>
+<p>The agent was telling the truth. The code is right, the contract is sensible, and Rattle has shown that the code keeps the contract’s promise for every balance and every amount it allows. That’s far more than a test could tell you.</p>
+<p>So is it safe to ship?</p>
+<h2 id="let-a-rival-write-the-code"><a class="header" href="#let-a-rival-write-the-code">Let a rival write the code</a></h2>
+<p>Here’s a way to find out. Imagine that you hand your contract to your biggest competitor, who may write <em>any</em> code that meets it. The competitor would love to see you fail, and will follow the contract to the letter and no further.</p>
+<p>Change the body of <code>withdraw</code> to this:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/rival/src/main.rt</code></div>
+
+<pre><code class="language-rattle">fn withdraw(balance: u64, amount: u64) -&gt; u64
+    requires { amount ≤ balance }
+    ensures { result ≤ balance }
+{
+    0
+}
+</code></pre>
+<pre><code class="language-console">$ cargo-rattle prove
+...
+      Proved `account` (5 steps, ...
+...
+$ target/prove/bin/account
+Balance after withdrawing 30 from 100: 0
+</code></pre>
+<p>Take out 30, and lose the other 70 too. <strong>It’s still proved.</strong> Zero is never more than the old balance, and that’s all the contract promised.</p>
+<p>Nothing went wrong with the proof. It answers one question: does this code meet this contract? It can’t tell you that the contract left out what you care about. Only someone who knows what the function is <em>for</em> can do that, and that’s you.</p>
+<blockquote>
+<p>The rival comes from Adam Chlipala, who <a href="https://stng.substack.com/p/automatic-programming-should-be-more">suggests</a> writing a specification so precise that you’d accept any program that meets it, even your biggest competitor’s.</p>
+</blockquote>
+<h2 id="say-what-you-meant"><a class="header" href="#say-what-you-meant">Say what you meant</a></h2>
+<p>What did we want? The money that’s left, plus the money taken out, should be the money we started with. Say exactly that:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/rival-refused/src/main.rt</code></div>
+
+<pre><code class="language-rattle">    ensures { result + amount ≡ balance }
+</code></pre>
+<p><code>≡</code> means “equals”. Leave the rival’s <code>0</code> in place, and try again:</p>
+<pre><code class="language-console">$ cargo-rattle prove
+...
+error: `withdraw` has goals that its tactic doesn't prove
+...
+    goal returns, line 6 : ⟦result + amount ≡ balance⟧ where balance = args.balance, amount = args.amount, result = 0
+...
+      -- at `known.args.balance` = `1`, `known.args.amount` = `0`
+...
+error: the theorem of `account` failed, so nothing is proved
+</code></pre>
+<p>There’s a lot of output, and <a href="lesson03.html">Lesson 3</a> is about reading it. For now, look for two things:</p>
+<ul>
+<li><strong>The goal</strong> is the promise that Rattle couldn’t show: <code>result + amount ≡ balance</code>, when <code>result</code> is 0.</li>
+<li><strong>The numbers</strong> are a case that breaks it. With a balance of 1 and nothing withdrawn, the rival returns 0, and 1 has gone missing.</li>
+</ul>
+<p>Put <code>balance - amount</code> back, and it’s proved again. This time there’s nothing left for a rival to exploit. Only one number added to <code>amount</code> gives <code>balance</code>, so every program that meets this contract returns the same answer.</p>
+<p>Notice what the contract doesn’t say. It doesn’t tell anyone to subtract. It says what must be true at the end, and leaves <em>how</em> to whoever writes the code.</p>
+<h2 id="four-questions-to-ask"><a class="header" href="#four-questions-to-ask">Four questions to ask</a></h2>
+<p>That was a review. You didn’t check the agent’s proof, because the machine did. You checked what was promised. These four questions will take you a long way, and we’ll use them in every lesson.</p>
+<p><strong>1. What could a rival get away with?</strong> Try the laziest programs first: return zero, return an empty list, return the input unchanged, always say no.</p>
+<p><strong>2. What does it assume?</strong> A <code>requires</code> isn’t a check that runs. It’s a job handed to the caller. Take the <code>requires</code> out of <code>withdraw</code>, and Rattle asks for the missing fact:</p>
+<pre><code class="language-console">    goal overflow_sub-result, line 5 : args.amount ≤ args.balance
+...
+</code></pre>
+<p>So the assumption is needed. But is it one that every caller can meet, and has it ruled out cases that you need to handle?</p>
+<p><strong>3. What doesn’t it mention?</strong> A contract is silent about everything that it leaves out. <code>main</code> is a good example here. It’s marked <code>#[unconfined]</code>, so nothing has been proved about what it prints. If the message said “Balance after withdrawing 30 from 100: a million”, the proof would still pass.</p>
+<p><strong>4. What do its words mean?</strong> This contract uses only <code>+</code> and <code>≡</code>. Bigger ones use definitions from a <code>specs/</code> folder, and a mistake there is a mistake in the promise. <a href="lesson04.html#exercises">Lesson 4</a> has an example.</p>
+<p>You usually don’t have to read the proof itself. If it’s wrong, the checker refuses it.</p>
+<h2 id="what-a-yes-doesnt-tell-you"><a class="header" href="#what-a-yes-doesnt-tell-you">What a yes doesn’t tell you</a></h2>
+<p>Even with a good contract, “proved” has limits:</p>
+<ul>
+<li><strong>It isn’t advice.</strong> A proof can’t tell you that the feature is a good idea, or that people will understand it.</li>
+<li><strong>It covers what the contract covers.</strong> This one doesn’t mention speed, for example, or who is allowed to make the withdrawal.</li>
+<li><strong>The program can still stop.</strong> Every contract allows a program to run out of stack, for example. <a href="ch01.html">Chapter 1</a> explains why.</li>
+<li><strong>It rests on the checker.</strong> You don’t have to take the agent’s word for it, but you do trust the tools that check its work. The note that <code>prove</code> prints says so, and <a href="lesson09.html#4-know-what-youre-trusting">Lesson 9</a> lists what you’re trusting.</li>
+</ul>
+<h2 id="recap"><a class="header" href="#recap">Recap</a></h2>
+<ul>
+<li>A proof shows that code meets its contract, for every input that the contract allows.</li>
+<li>A contract that promises too little can be met by a program that you’d never accept.</li>
+<li>Imagine that a rival writes the code. If you’d reject something the contract allows, the contract isn’t finished.</li>
+<li>Say what must be true, not how to make it true.</li>
+</ul>
+<h2 id="exercises"><a class="header" href="#exercises">Exercises</a></h2>
+<p>In the first three, the agent says “it’s proved”, and it is. The complete programs, with their solutions, are in <a href="https://github.com/jsl/rattle-book/tree/main/lessons/trust"><code>lessons/trust</code></a> in the book’s repository.</p>
+<p><strong>1. The locked door.</strong> This function decides who may open a door. The rules are that a suspended person can’t get in, and neither can a stranger:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/door-rival/src/main.rt</code></div>
+
+<pre><code class="language-rattle">#[total]
+fn may_open(is_owner: bool, is_suspended: bool) -&gt; bool
+    ensures suspended { is_suspended ≡ true → result ≡ false }
+    ensures stranger { is_owner ≡ false → result ≡ false }
+</code></pre>
+<p><code>→</code> means “implies”, and <code>suspended</code> and <code>stranger</code> are names for the two promises. What would a rival write, and what’s missing from the contract?</p>
+<p><strong>2. The honest bank.</strong> This function moves money between two accounts, and returns both new balances. The contract says that no money is created or lost:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/transfer-rival/src/main.rt</code></div>
+
+<pre><code class="language-rattle">fn transfer(from: u64, to: u64, amount: u64) -&gt; Accounts
+    requires { amount ≤ from }
+    requires { from + to &lt; 2 ^ 64 }
+    ensures { result.from + result.to ≡ from + to }
+</code></pre>
+<p><code>Accounts</code> is a struct with two fields:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/transfer-rival/src/main.rt</code></div>
+
+<pre><code class="language-rattle">struct Accounts {
+    from: u64,
+    to: u64,
+}
+</code></pre>
+<p>Take its parts out with <code>let Accounts { from, to } = transfer(100, 20, 30);</code>. (Level-up B explains why.) Find two different wrong programs that meet the contract. Then fix the contract.</p>
+<p><strong>3. The small print.</strong> The agent improves <code>withdraw</code>. The <code>ensures</code> is the good one from this lesson, and the code is right. Which of the four questions finds the problem?</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/narrow/src/main.rt</code></div>
+
+<pre><code class="language-rattle">fn withdraw(balance: u64, amount: u64) -&gt; u64
+    requires { amount ≤ balance }
+    requires { balance ≤ 1000 }
+    ensures { result + amount ≡ balance }
+</code></pre>
+<p><strong>4. Your own code.</strong> Pick a small function that you wrote or reviewed recently. In plain English, write down what it promises. Then play the rival: what’s the worst program that keeps that promise?</p>
+<h2 id="solutions"><a class="header" href="#solutions">Solutions</a></h2>
+<details>
+<summary><strong>1. The locked door</strong></summary>
+<p>The rival writes <code>false</code>, and nobody ever gets in. Both rules say when to refuse, and neither says when to agree. Add the missing half:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/door-fixed/src/main.rt</code></div>
+
+<pre><code class="language-rattle">    ensures owner { is_owner ≡ true → is_suspended ≡ false → result ≡ true }
+</code></pre>
+<p>Read it as “if the person is the owner, and isn’t suspended, the answer is yes.” Now <code>false</code> is refused, and <code>is_owner &amp;&amp; !is_suspended</code> is proved.</p>
+<p>Security rules often have this gap. “Nobody gets in who shouldn’t” is easy to remember, and “everybody gets in who should” is easy to forget.</p>
+</details>
+<details>
+<summary><strong>2. The honest bank</strong></summary>
+<p>A rival could move nothing and return both balances unchanged. Or it could move everything into one account. The total stays the same either way. Say what happens to each account:</p>
+<div class="snippet-tag">Checked: from <code>lessons/trust/cases/transfer-fixed/src/main.rt</code></div>
+
+<pre><code class="language-rattle">    ensures sent { result.from + amount ≡ from }
+    ensures received { result.to ≡ to + amount }
+</code></pre>
+<p>You don’t need the old promise any more, since it follows from these two.</p>
+</details>
+<details>
+<summary><strong>3. The small print</strong></summary>
+<p>Question 2, what does it assume? The new <code>requires</code> leaves out everyone with a balance above 1000. The promise is still perfect, but it’s now made to fewer people. When a proof is hard, adding an assumption is an easy way out, so look for a <code>requires</code> that you didn’t ask for.</p>
+</details>
+<details>
+<summary><strong>4. Your own code</strong></summary>
+<p>There’s no single answer. If you found a bad program quickly, that’s normal. Most of us are used to leaving the obvious parts unsaid, because a person would have filled them in.</p>
+</details>
+<h2 id="where-to-go-next"><a class="header" href="#where-to-go-next">Where to go next</a></h2>
+<p><a href="lesson02.html">Lesson 2</a> teaches contracts properly. Before that come two level-ups, and you may need only one. Ask yourself:</p>
+<ul>
+<li><strong>Could you write a function that counts the items in a list without using a loop?</strong> If not, read <a href="levelupa.html">Level-up A, <em>Thinking in functions</em></a>.</li>
+<li><strong>Do you know what it means for a function to borrow a value instead of owning it?</strong> If not, read <a href="levelupb.html">Level-up B, <em>Thinking in ownership</em></a>.</li>
+</ul>
+<p>If you said yes to the first, still look through Level-up A for how AnTT is written, because later lessons use it. It won’t take long. Then go to Lesson 2.</p>
+
+                    </main>
+
+                    <div class="page-end">
+                        <nav class="page-turn" aria-label="Page navigation">
+                            <a rel="prev" href="download.html" class="nav-chapters previous" aria-keyshortcuts="Left"><small>Previous</small><span>Read it your way</span></a>
+                            <a rel="next prefetch" href="levelupa.html" class="nav-chapters next" aria-keyshortcuts="Right"><small>Next</small><span>Level-up A. Thinking in functions</span></a>
+                        </nav>
+
+                        <p class="contribute">
+                            <span>Something wrong or unclear on this page?</span>
+                            <a href="https://github.com/jsl/rattle-book/edit/main/src/lesson01.md" rel="edit">Suggest an edit</a>
+                            <a href="https://github.com/jsl/rattle-book/issues/new?body=Page%3A%20lesson01.md%0A%0A">Report a problem</a>
+                        </p>
+
+                        <footer class="site-footer">
+                            <p class="made-by">Written by AI agents. Directed by Justin Leitgeb. <a href="about.html">Who made this book</a></p>
+                            <ul>
+                                <li><a href="download.html">EPUB and PDF</a></li>
+                                <li><a href="https://rattleshed.dev/">Rattle Shed</a></li>
+                                <li><a href="https://github.com/jsl/rattle-book">GitHub</a></li>
+                                <li><a href="https://x.com/justinleitgeb">Justin on X</a></li>
+                                <li class="sponsor"><a href="https://www.stackbuilders.com/">by <img src="images/stackbuilders.svg" width="107" height="24" alt="Stack Builders"></a></li>
+                            </ul>
+                            <p class="independent">An independent book, not affiliated with or endorsed by Anthropic or the Rattle Foundation. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+                        </footer>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="theme/rattle-highlight/rattle-highlight-37fbb5ae.js"></script>
+
+
+
+    </div>
+    </body>
+</html>

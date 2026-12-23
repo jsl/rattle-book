@@ -1,0 +1,11 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use List, [], ◌∷◌, ◌+◌, ◌++◌, ◌≡◌, refl
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from Rattle.totals.specs use sum
+
+pub sum-append : (xs ys : List ℕ) → sum (xs ++ ys) ≡ sum xs + sum ys
+sum-append [] ys = omega
+sum-append (x ∷ xs) ys = ?step

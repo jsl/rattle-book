@@ -1,0 +1,11 @@
+#[unconfined]
+fn announce(names: Vec<u32>) {
+    println!("{} tickets", names.len());
+}
+
+#[unconfined]
+fn main() {
+    let tickets = vec![7, 8, 9];
+    announce(tickets);
+    println!("{}", tickets.len());
+}

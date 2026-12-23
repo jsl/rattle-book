@@ -1,0 +1,17 @@
+#[total]
+fn swap(a: &mut u32, b: &mut u32)
+    ensures first { a.new ≡ b.old }
+    ensures second { b.new ≡ a.old }
+{
+    let kept = *a;
+    *a = *b;
+    *b = kept;
+}
+
+#[unconfined]
+fn main() {
+    let mut x = 1;
+    let mut y = 2;
+    swap(&mut x, &mut y);
+    println!("{} {}", x, y);
+}

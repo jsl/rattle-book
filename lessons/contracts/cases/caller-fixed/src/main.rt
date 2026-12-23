@@ -1,0 +1,21 @@
+#[total]
+fn withdraw(balance: u64, amount: u64) -> u64
+    requires { amount ≤ balance }
+    ensures { result + amount ≡ balance }
+{
+    balance - amount
+}
+
+#[total]
+fn pay_rent(balance: u64) -> u64
+{
+    if balance < 900 {
+        return balance;
+    }
+    withdraw(balance, 900)
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", pay_rent(1000));
+}

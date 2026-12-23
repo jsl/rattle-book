@@ -1,0 +1,31 @@
+#[derive(Drop)]
+struct Percent {
+    value: u8,
+    ghost in_range: { value ≤ 100 },
+}
+
+impl Percent {
+    #[total]
+    fn new(value: u8) -> Option<Percent>
+        ensures made { (p : _) → result ≡ Some p → p.value ≡ value }
+        ensures refused { result ≡ None → 100 < value }
+    {
+        if value <= 100 { Some(Percent { value }) } else { None }
+    }
+
+    #[total]
+    fn of(&self, amount: u32) -> u32
+        requires { amount ≤ 1000000 }
+        ensures { result ≤ amount }
+    {
+        amount * self.value as u32 / 100
+    }
+}
+
+#[unconfined]
+fn main() {
+    match Percent::new(20) {
+        Some(p) => println!("{}", p.of(50)),
+        None => println!("No"),
+    }
+}

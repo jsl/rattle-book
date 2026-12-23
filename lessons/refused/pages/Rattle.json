@@ -1,0 +1,12 @@
+{
+  "name": "pages",
+  "version": "0.1.0",
+  "crates": {
+    "pages": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

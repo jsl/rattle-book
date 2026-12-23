@@ -1,0 +1,47 @@
+{
+  "package": "brackets",
+  "cases": {
+    "brackets": {
+      "expect": "proved",
+      "prints": "Some(true)\nSome(false)\nSome(false)\n"
+    },
+    "stack-weak": {
+      "expect": "proved",
+      "prints": "true\n",
+      "remove": [
+        "proofs/Invariants.antt"
+      ]
+    },
+    "stack-wrong-item": {
+      "expect": "proved",
+      "prints": "true\n",
+      "remove": [
+        "proofs/Invariants.antt"
+      ]
+    },
+    "weak-push": {
+      "expect": "refused",
+      "goals": [
+        "loop-c-preserved"
+      ]
+    },
+    "weak-pop": {
+      "expect": "refused",
+      "goals": [
+        "returns-then-c-wanted-clause-answer",
+        "loop-c-preserved"
+      ]
+    },
+    "curly": {
+      "expect": "proved",
+      "prints": "Some(true)\nSome(false)\nSome(false)\n"
+    },
+    "gives-up": {
+      "expect": "proved",
+      "prints": "None\nNone\nNone\n",
+      "remove": [
+        "proofs/Invariants.antt"
+      ]
+    }
+  }
+}

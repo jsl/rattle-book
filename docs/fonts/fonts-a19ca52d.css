@@ -1,0 +1,8 @@
+/* The book's own copies of its fonts. See tools/fonts.py for how they were made; the licenses are
+   DM-SANS-OFL.txt, NEWSREADER-OFL.txt and JULIAMONO-OFL.txt, in this folder. */
+@font-face { font-family: "DM Sans"; src: url("../fonts/dm-sans-7dae8a67.woff2") format("woff2"); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../fonts/newsreader-ce530ca7.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../fonts/newsreader-italic-385da5f0.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
+/* JuliaMono, shortened to the symbols that the book uses, and renamed as its license asks. */
+@font-face { font-family: "Proofs Mono"; src: url("../fonts/proofs-mono-cc03f653.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Proofs Mono"; src: url("../fonts/proofs-mono-semibold-12337210.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }

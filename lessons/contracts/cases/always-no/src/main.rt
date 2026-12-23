@@ -1,0 +1,14 @@
+#[total]
+fn withdraw(balance: u64, amount: u64) -> Option<u64>
+    ensures enough { (left : ℕ) → result ≡ Some left → left + amount ≡ balance }
+{
+    None
+}
+
+#[unconfined]
+fn main() {
+    match withdraw(100, 30) {
+        Some(left) => println!("Left: {}", left),
+        None => println!("Not enough money."),
+    }
+}

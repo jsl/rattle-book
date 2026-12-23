@@ -1,0 +1,20 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use List, [], ◌∷◌, ◌++◌, ◌≡◌, ◌-◌, Option, Some, length, take, refl
+from native.List use get_elem?
+from std.List use reverse, reverse-append
+from Rattle.core.specs.Lemmas.Auto use auto
+
+pub reverse-push : (xs : List ℕ) (x : ℕ) → reverse (xs ++ [ x ]) ≡ x ∷ reverse xs
+reverse-push xs x = reverse-append xs [ x ]
+
+pub pop-last : (xs : List ℕ) (item : ℕ)
+  → get_elem? xs (length xs - 1) ≡ Some item
+  → xs ≡ take (length xs - 1) xs ++ [ item ]
+pop-last [] item found = grind
+pop-last (x ∷ []) item found = grind
+pop-last (x ∷ y ∷ xs) item found = grind (pop-last (y ∷ xs) item)
+
+pub ruleset default_tactic = (auto, reverse-push, pop-last)

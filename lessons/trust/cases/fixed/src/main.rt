@@ -1,0 +1,12 @@
+#[total]
+fn withdraw(balance: u64, amount: u64) -> u64
+    requires { amount ≤ balance }
+    ensures { result + amount ≡ balance }
+{
+    balance - amount
+}
+
+#[unconfined]
+fn main() {
+    println!("Balance after withdrawing 30 from 100: {}", withdraw(100, 30));
+}

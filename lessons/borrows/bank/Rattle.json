@@ -1,0 +1,12 @@
+{
+  "name": "bank",
+  "version": "0.1.0",
+  "crates": {
+    "bank": {
+      "path": ".",
+      "deps": [
+        "std"
+      ]
+    }
+  }
+}

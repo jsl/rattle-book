@@ -1,0 +1,7 @@
+#[unconfined]
+fn main() {
+    let mut tickets = vec![7, 8, 9];
+    let first = &tickets[0];
+    tickets.push(10);
+    println!("{}", first);
+}

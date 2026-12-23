@@ -1,0 +1,15 @@
+#[total]
+fn may_open(is_owner: bool, is_suspended: bool) -> bool
+    ensures suspended { is_suspended ≡ true → result ≡ false }
+    ensures stranger { is_owner ≡ false → result ≡ false }
+    ensures owner { is_owner ≡ true → is_suspended ≡ false → result ≡ true }
+{
+    is_owner && !is_suspended
+}
+
+#[unconfined]
+fn main() {
+    println!("Owner: {}", may_open(true, false));
+    println!("Suspended owner: {}", may_open(true, true));
+    println!("Stranger: {}", may_open(false, false));
+}

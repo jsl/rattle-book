@@ -1,0 +1,38 @@
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+data List : Type 0 where
+  empty : List
+  add : Nat → List → List
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+abbrev count : List → Nat
+count empty = 0
+count (add first rest) = suc (count (add first rest))
+
+abbrev sum : List → Nat
+sum empty = 0
+sum (add first rest) = plus first (sum rest)
+
+abbrev each : (Nat → Nat) → List → List
+each f empty = empty
+each f (add first rest) = add (f first) (each f rest)
+
+abbrev three : List
+three = add 5 (add 3 (add 8 empty))
+
+data Same {A : Type 0} (x : A) : A → Type 0 where
+  same : Same x x
+
+check-count : Same (count three) 3
+check-count = same
+
+check-sum : Same (sum three) 16
+check-sum = same
+
+check-each : Same (each suc three) (add 6 (add 4 (add 9 empty)))
+check-each = same

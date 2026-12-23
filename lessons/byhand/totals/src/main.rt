@@ -1,0 +1,14 @@
+#[total]
+fn join_totals(a: &[u32], b: &[u32], sum_a: u32, sum_b: u32) -> u32
+    requires first { sum_a ≡ specs.sum a.now }
+    requires second { sum_b ≡ specs.sum b.now }
+    requires fits { sum_a + sum_b < 2 ^ 32 }
+    ensures { result ≡ specs.sum (a.now ++ b.now) }
+{
+    sum_a + sum_b
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", join_totals(&[1, 2], &[3], 3, 3));
+}

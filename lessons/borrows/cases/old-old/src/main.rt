@@ -1,0 +1,14 @@
+#[total]
+fn deposit(balance: &mut u64, amount: u64)
+    requires { balance.old + amount < 2 ^ 64 }
+    ensures { balance.old ≡ balance.old + amount }
+{
+    *balance += amount;
+}
+
+#[unconfined]
+fn main() {
+    let mut savings = 100;
+    deposit(&mut savings, 30);
+    println!("Savings: {}", savings);
+}

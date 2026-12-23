@@ -1,0 +1,41 @@
+use std::marker::Model;
+
+#[derive(Drop)]
+struct Seats {
+    sold: u32,
+    total: u32,
+    ghost not_oversold: { sold ≤ total },
+}
+
+impl Model for Seats {
+    ghost Value = { ℕ };
+    ghost Seats = { λ sold total. total - sold };
+}
+
+impl Seats {
+    #[total]
+    fn new(total: u32) -> Seats
+        ensures { result ≡ total }
+    {
+        Seats { sold: 0, total }
+    }
+
+    #[total]
+    fn sell(&mut self) -> bool
+        ensures sold { result ≡ true → self.new + 1 ≡ self.old }
+        ensures full { result ≡ false → self.new ≡ 0 × self.old ≡ 0 }
+    {
+        if self.sold < self.total {
+            self.sold += 1;
+            true
+        } else {
+            false
+        }
+    }
+}
+
+#[unconfined]
+fn main() {
+    let mut show = Seats::new(1);
+    println!("{} {}", show.sell(), show.sell());
+}

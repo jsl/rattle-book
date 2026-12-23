@@ -1,0 +1,15 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ
+from RattleGenerated.Prelude use ◌≡◌, ◌≤◌, ◌+◌, length
+from std.List use reverse
+from Rattle.brackets.crate.given use check-given
+from Rattle.brackets.specs use run, balanced
+
+abbrev pub check {𝓁} : check-given {𝓁, _}
+check = record {
+  loop-c = λ now.
+    (run now.c-iterator (reverse now.stack) ≡ balanced now.text.now)
+    × (length now.stack + length now.c-iterator ≤ length now.text.now);
+}

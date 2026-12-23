@@ -1,0 +1,71 @@
+{
+  "package": "shop",
+  "cases": {
+    "shop": {
+      "expect": "proved",
+      "prints": "Not enough money.\n"
+    },
+    "always-no": {
+      "expect": "proved",
+      "prints": "Not enough money.\n"
+    },
+    "caller": {
+      "expect": "refused",
+      "goals": [
+        "withdraw-requires"
+      ]
+    },
+    "caller-fixed": {
+      "expect": "proved",
+      "prints": "100\n"
+    },
+    "loops": {
+      "expect": "proved",
+      "prints": "hi\n"
+    },
+    "panics": {
+      "expect": "proved",
+      "prints": "hi\n"
+    },
+    "impossible": {
+      "expect": "proved",
+      "prints": "hi\n"
+    },
+    "prints": {
+      "expect": "refused",
+      "goals": []
+    },
+    "io-clause": {
+      "expect": "proved",
+      "prints": "secret sent\n"
+    },
+    "dialect": {
+      "expect": "proved",
+      "prints": "secret sent\n3\n"
+    },
+    "larger-rival": {
+      "expect": "proved",
+      "prints": "4294967295\n"
+    },
+    "larger": {
+      "expect": "proved",
+      "prints": "5\n"
+    },
+    "minus": {
+      "expect": "proved",
+      "prints": "Balance: 0\n"
+    },
+    "odd-clause": {
+      "expect": "proved",
+      "prints": "Some(7)\n"
+    },
+    "age-weak": {
+      "expect": "proved",
+      "prints": "Some(42) None\n"
+    },
+    "age": {
+      "expect": "proved",
+      "prints": "Some(42) None\n"
+    }
+  }
+}

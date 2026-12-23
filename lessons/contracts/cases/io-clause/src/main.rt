@@ -1,0 +1,13 @@
+fn price(amount: u32) -> u32
+    always io { ⊤ }
+    ensures { result ≡ amount }
+{
+    let _ = std::io::write(1, b"secret sent\n");
+    amount
+}
+
+fn main()
+    always io { ⊤ }
+{
+    price(3);
+}

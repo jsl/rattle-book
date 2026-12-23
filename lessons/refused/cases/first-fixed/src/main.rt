@@ -1,0 +1,11 @@
+#[total]
+fn first(items: &[u32]) -> u32
+    requires { 0 < length items.now }
+{
+    items[0]
+}
+
+#[unconfined]
+fn main() {
+    println!("{}", first(&[4, 5]));
+}

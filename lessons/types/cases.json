@@ -1,0 +1,38 @@
+{
+  "package": "seats",
+  "cases": {
+    "seats": {
+      "expect": "proved",
+      "prints": "true true false\nLeft: 0\n"
+    },
+    "no-invariant": {
+      "expect": "refused",
+      "goals": [
+        "overflow_sub-result",
+        "returns"
+      ]
+    },
+    "oversell": {
+      "expect": "refused",
+      "goals": [
+        "invariant_of-self"
+      ]
+    },
+    "model": {
+      "expect": "proved",
+      "prints": "true false\n"
+    },
+    "model-left": {
+      "expect": "proved",
+      "prints": "true false\n"
+    },
+    "closes-early": {
+      "expect": "proved",
+      "prints": "true false\n"
+    },
+    "percent": {
+      "expect": "proved",
+      "prints": "10\n"
+    }
+  }
+}

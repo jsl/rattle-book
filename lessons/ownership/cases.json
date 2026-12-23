@@ -1,0 +1,39 @@
+{
+  "package": "tickets",
+  "cases": {
+    "tickets": {
+      "expect": "proved",
+      "prints": "3 tickets\n4\n"
+    },
+    "moved": {
+      "expect": "refused",
+      "goals": []
+    },
+    "conflict": {
+      "expect": "refused",
+      "goals": []
+    },
+    "lost": {
+      "expect": "refused",
+      "goals": []
+    },
+    "refund": {
+      "expect": "proved",
+      "prints": "Still owed 30\n"
+    },
+    "thrown-away": {
+      "expect": "proved",
+      "prints": "Paid 0\n"
+    },
+    "twice": {
+      "expect": "refused",
+      "goals": []
+    },
+    "overflow": {
+      "expect": "refused",
+      "goals": [
+        "overflow_add-result"
+      ]
+    }
+  }
+}

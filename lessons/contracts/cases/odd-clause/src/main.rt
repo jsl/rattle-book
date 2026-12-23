@@ -1,0 +1,16 @@
+#[total]
+fn withdraw(balance: u64, amount: u64) -> Option<u64>
+    ensures enough { amount ≤ balance → (left : ℕ) → result ≡ Some left → left + amount ≡ balance }
+    ensures refused { result ≡ None → balance < amount }
+{
+    if amount <= balance {
+        Some(balance - amount)
+    } else {
+        Some(7)
+    }
+}
+
+#[unconfined]
+fn main() {
+    println!("{:?}", withdraw(100, 130));
+}

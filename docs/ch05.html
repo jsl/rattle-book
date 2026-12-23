@@ -3,24 +3,25 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Use it exactly once: linear types - Proofs All the Way Down: The Ideas Inside the Rattle Compiler</title>
+        <title>Use it exactly once: linear types - Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler</title>
 
 
         <!-- Custom HTML head -->
+        <meta name="author" content="AI agents, directed by Justin Leitgeb">
 
-        <meta name="description" content="The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them.">
+        <meta name="description" content="Learn to write and prove Rattle programs, then see the ideas inside the compiler: their history, theory, and how Rattle realizes them.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff">
 
-        <link rel="icon" href="favicon-de23e50b.svg">
-        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="icon" href="favicon-bd91bd23.svg">
+        <link rel="shortcut icon" href="favicon-e242540b.png">
         <link rel="stylesheet" href="css/variables-8adf115d.css">
         <link rel="stylesheet" href="css/general-e96d0476.css">
         <link rel="stylesheet" href="css/chrome-d279d366.css">
         <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
 
         <!-- Fonts -->
-        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+        <link rel="stylesheet" href="fonts/fonts-a19ca52d.css">
 
         <!-- Highlight.js Stylesheets -->
         <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
@@ -28,7 +29,8 @@
         <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
 
         <!-- Custom theme stylesheets -->
-        <link rel="stylesheet" href="theme/book-976f9e56.css">
+        <link rel="stylesheet" href="theme/rattle-highlight/rattle-highlight-300c29fe.css">
+        <link rel="stylesheet" href="theme/book-66e8e507.css">
 
 
         <!-- Provide site root and default themes to javascript -->
@@ -36,12 +38,13 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f523d9c5.js";
+            window.path_to_searchindex_js = "searchindex-db111192.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-1834b5d4.js"></script>
+        <script src="toc-9d5df30d.js"></script>
     </head>
     <body>
+    <a class="skip-link" href="#mdbook-content">Skip to the text</a>
     <div id="mdbook-help-container">
         <div id="mdbook-help-popup">
             <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
@@ -75,7 +78,7 @@
             const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
             let theme;
             try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
-            if (theme === null || theme === undefined) { theme = default_theme; }
+            if (theme !== 'light' && theme !== 'navy') { theme = default_theme; }
             const html = document.documentElement;
             html.classList.remove('light')
             html.classList.add(theme);
@@ -119,35 +122,32 @@
                 <div id="mdbook-menu-bar-hover-placeholder"></div>
                 <div id="mdbook-menu-bar" class="menu-bar sticky">
                     <div class="left-buttons">
-                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" role="button" tabindex="0" title="Contents" aria-label="Contents" aria-controls="mdbook-sidebar">
                             <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
                         </label>
-                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                    </div>
+
+                    <a class="menu-title" href="index.html"><svg class="mark" viewBox="0 0 30 25" width="30" height="25" aria-hidden="true"><path d="M1.5 1.5h27L15 23.5z"/><path class="core" d="M8.500 6h13L15 16.600z"/></svg><span>Proofs All the Way Down</span></a>
+
+                    <div class="right-buttons">
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Search" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Light or dark" aria-label="Light or dark" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M448 256c0-106-86-192-192-192V448c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256S114.6 0 256 0S512 114.6 512 256z"/></svg></span>
                         </button>
                         <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
                             <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
                             <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Dark</button></li>
                         </ul>
-                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
-                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
-                        </button>
-                    </div>
-
-                    <h1 class="menu-title">Proofs All the Way Down: The Ideas Inside the Rattle Compiler</h1>
-
-                    <div class="right-buttons">
-                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                        <a class="wide-only" href="print.html" title="Print this book" aria-label="Print this book">
                             <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
                         </a>
-                        <a href="https://github.com/jsl/rattle-book" title="Git repository" aria-label="Git repository">
+                        <a class="wide-only" href="https://github.com/jsl/rattle-book" title="The book on GitHub" aria-label="The book on GitHub">
                             <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></span>
                         </a>
-
+                        <a class="shed-link" href="https://rattleshed.dev/" title="Rattle Shed" aria-label="Rattle Shed"><img src="images/rattle-shed.svg" width="22" height="22" alt=""><span>Rattle Shed</span></a>
                     </div>
                 </div>
 
@@ -170,6 +170,10 @@
                 <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
                 <script>
                     document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    // The toggle is a label, so give it a button's keys.
+                    document.getElementById('mdbook-sidebar-toggle').addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); }
+                    });
                     document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
                     Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
                         link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
@@ -196,12 +200,12 @@
 </div>
 
 <h2 id="51-a-bug-that-a-type-can-refuse"><a class="header" href="#51-a-bug-that-a-type-can-refuse">5.1 A bug that a type can refuse</a></h2>
-<p>The author’s notes from an earlier, unpublished experiment describe a December 2026 vulnerability in <code>JSON.parse</code> in V8, the JavaScript engine behind Chrome and Node, as the motive for the experiment. Take the details as the notes give them, not as a sourced account of V8.<sup class="footnote-reference" id="fr-m1-1"><a href="#footnote-m1">1</a></sup> The shape of the bug, though, is common in parsers. A non-recursive JSON parser keeps an explicit stack of the arrays and objects it has opened but not yet closed. In the notes’ description, rejecting deeply nested malformed input returned early on an error path <em>without restoring that stack</em>, leaving it inconsistent, and memory was corrupted.</p>
+<p>Notes from an earlier, unpublished experiment, run by AI agents under Justin Leitgeb’s direction, describe a December 2026 vulnerability in <code>JSON.parse</code> in V8, the JavaScript engine behind Chrome and Node, as the motive for the experiment. Take the details as the notes give them, not as a sourced account of V8.<sup class="footnote-reference" id="fr-m1-1"><a href="#footnote-m1">1</a></sup> The shape of the bug, though, is common in parsers. A non-recursive JSON parser keeps an explicit stack of the arrays and objects it has opened but not yet closed. In the notes’ description, rejecting deeply nested malformed input returned early on an error path <em>without restoring that stack</em>, leaving it inconsistent, and memory was corrupted.</p>
 <p>You can’t fix this bug class by being careful. Every parser has dozens of error paths, each one written on a different day, and each one has to remember the same cleanup. Code review catches most of them. A fuzzer catches some more. Neither can promise the last one.</p>
-<p>Here’s the same design written in Rattle. It’s taken from the author’s verified JSON decoder experiment (unpublished):</p>
+<p>Here’s the same design written in Rattle. It’s taken from our verified JSON decoder experiment (unpublished):</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">/// A frame must be pushed, closed into a value, or handed to `discard`.
+<pre><code class="language-rattle">/// A frame must be pushed, closed into a value, or handed to `discard`.
 /// Letting one go out of scope does not compile.
 enum Frame {
     Array  { items: Vec&lt;Json&gt; },
@@ -214,12 +218,13 @@ struct Stack {
     frames: Vec&lt;Frame&gt;,
     limit: usize,
     ghost bounded: { length frames ≤ limit },
-}</code></pre>
+}
+</code></pre>
 <p>That is the decoder’s own <code>Stack</code>; the broken program below declares a smaller one.<sup class="footnote-reference" id="fr-m2-1"><a href="#footnote-m2">2</a></sup></p>
 <p>Neither type says <code>#[derive(Drop)]</code>. In Rattle that makes them <strong>linear</strong>: a value of the type must be <em>used up</em> exactly once, and letting it go out of scope is a compile-time error. The experiment then wrote that mistake on purpose, in three small variations:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">// BROKEN 1: on a too-deep input, return the error and forget the stack.
+<pre><code class="language-rattle">// BROKEN 1: on a too-deep input, return the error and forget the stack.
 #[total]
 pub fn too_deep(depth: usize, limit: usize) -&gt; Result&lt;Json, Error&gt; {
     let stack = Stack { frames: Vec::new() };
@@ -238,7 +243,8 @@ pub fn close_array(stack: &amp;mut Stack, pos: usize) -&gt; Result&lt;Json, Erro
         Some(_) =&gt; Err(Error { offset: pos }),   // the Frame inside is lost
         None =&gt; Err(Error { offset: pos }),
     }
-}</code></pre>
+}
+</code></pre>
 <p>The third variation pops a frame “to look at it” and returns an error before pushing it back.</p>
 <p>Built with the real Rattle compiler as <code>rattle build --unproved</code>, the file was refused with exactly three errors, one for each function, all saying:<sup class="footnote-reference" id="fr-m3-1"><a href="#footnote-m3">3</a></sup></p>
 <pre><code>error: a value that can't be dropped is lost here; pass it on, or give its type `Drop` by a derive or a bound
@@ -305,32 +311,36 @@ pub fn close_array(stack: &amp;mut Stack, pos: usize) -&gt; Result&lt;Json, Erro
 <h3 id="rule-1-a-type-is-linear-unless-it-has-drop"><a class="header" href="#rule-1-a-type-is-linear-unless-it-has-drop">Rule 1. A type is linear unless it has <code>Drop</code></a></h3>
 <div class="snippet-tag">Checked: compiles with <code>rattle build --unproved</code></div>
 
-<pre><code class="language-rust">struct Ticket(u8);            // linear: must be consumed
+<pre><code class="language-rattle">struct Ticket(u8);            // linear: must be consumed
 
 #[derive(Drop)]
 struct Pause { is_over: bool } // affine: may go out of scope
 
 #[derive(Clone, Copy)]
-struct Error { offset: usize } // unrestricted: may be copied and dropped</code></pre>
+struct Error { offset: usize } // unrestricted: may be copied and dropped
+</code></pre>
 <p>A linear value goes out of scope only by being <em>passed on</em>. It can be moved into a function, returned, stored in a field, or <strong>taken apart by a pattern that names every field</strong>:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">let Ticket(number) = ticket;            // consumes `ticket`, binds its u8
-let Stack { frames, limit: _ } = stack; // consumes `stack`; `_` fields are dropped</code></pre>
+<pre><code class="language-rattle">let Ticket(number) = ticket;            // consumes `ticket`, binds its u8
+let Stack { frames, limit: _ } = stack; // consumes `stack`; `_` fields are dropped
+</code></pre>
 <p>That last form is the basic way to destroy a linear value: open it up. Any <code>_</code> fields have to be droppable themselves.</p>
 <h3 id="rule-2-generic-parameters-are-linear-too"><a class="header" href="#rule-2-generic-parameters-are-linear-too">Rule 2. Generic parameters are linear too</a></h3>
 <p>A type parameter <code>T</code> is assumed linear unless it’s bounded:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">fn discard_it&lt;T&gt;(x: T) {}         // error: `x` can't be dropped
-fn discard_it&lt;T: Drop&gt;(x: T) {}   // fine</code></pre>
+<pre><code class="language-rattle">fn discard_it&lt;T&gt;(x: T) {}         // error: `x` can't be dropped
+fn discard_it&lt;T: Drop&gt;(x: T) {}   // fine
+</code></pre>
 <p>This is the opposite of Rust’s habit. Rust assumes every <code>T</code> is droppable, and adds implicit bounds like <code>Sized</code> that you opt out of with <code>?Sized</code>. Rattle makes droppability something generic code <em>asks for</em>. A generic container is therefore droppable only when its contents are. In the standard library, <code>Vec&lt;T&gt;</code> implements <code>Drop</code> only if <code>T: Drop</code>. That’s why <code>Stack</code> in §5.1 is linear even though it never mentions linearity: it holds a <code>Vec&lt;Frame&gt;</code>, and <code>Frame</code> is linear.</p>
 <h3 id="rule-3-a-type-with-a-linear-field-cant-have-a-destructor"><a class="header" href="#rule-3-a-type-with-a-linear-field-cant-have-a-destructor">Rule 3. A type with a linear field can’t have a destructor</a></h3>
 <p>When a <code>Drop</code> value is dropped, the compiler runs its destructor and then drops each field. If a field is linear, that second step is impossible. So:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">#[derive(Drop)]
-struct Wrapper { frame: Frame }  // error: `Frame` has no `Drop`</code></pre>
+<pre><code class="language-rattle">#[derive(Drop)]
+struct Wrapper { frame: Frame }  // error: `Frame` has no `Drop`
+</code></pre>
 <p>Linearity spreads upward through ownership. Anything that owns a linear value is linear. It can offer a method that takes itself apart, like <code>Ring::destroy_empty</code> below, but it can’t become droppable. <code>#[derive(Drop)]</code> on the decoder’s <code>Stack</code> alone is refused with “the field <code>frames</code> of <code>Stack</code> doesn’t implement <code>Drop</code>”.<sup class="footnote-reference" id="fr-m5-1"><a href="#footnote-m5">5</a></sup></p>
 <h3 id="rule-4-every-normal-path-counts"><a class="header" href="#rule-4-every-normal-path-counts">Rule 4. Every normal path counts</a></h3>
 <p>The checker considers every control-flow path that leaves the function normally, so a linear value must be consumed on each one:</p>
@@ -345,7 +355,7 @@ struct Wrapper { frame: Frame }  // error: `Frame` has no `Drop`</code></pre>
 <p>The functions that are the usual ways to “lose” a value ask for <code>Drop</code>: <code>Box::leak</code>, <code>Box::into_raw</code>, and <code>MaybeUninit::new</code> and <code>write</code>. To deliberately dispose of a linear container, for example a <code>Vec</code> of linear items that you have proved empty, you call methods built for that, such as <code>Vec::destroy_empty</code>, which <code>requires</code> the length to be zero. At the very bottom there’s an <code>unsafe</code> function, <code>mem::forget_linear</code>.<sup class="footnote-reference" id="fr-m11-1"><a href="#footnote-m11">11</a></sup> The repository’s small test program shows the pattern:<sup class="footnote-reference" id="fr-m12-1"><a href="#footnote-m12">12</a></sup></p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">struct Ring&lt;T&gt; { items: Vec&lt;T&gt; }
+<pre><code class="language-rattle">struct Ring&lt;T&gt; { items: Vec&lt;T&gt; }
 
 impl&lt;T: Drop&gt; Drop for Ring&lt;T&gt; {          // droppable only when the items are
     fn drop(&amp;mut self) { self.items.pop(); }
@@ -359,7 +369,8 @@ impl&lt;T&gt; Ring&lt;T&gt; {
         unsafe { mem::forget_linear(self) };
         items.destroy_empty();
     }
-}</code></pre>
+}
+</code></pre>
 <p>The <code>requires</code> clause shows how linearity and verification work together. The <em>type checker</em> forces you to dispose of the ring explicitly. The <em>contract</em> says when disposal is legal. The <em>proof</em> shows that every caller only disposes of an empty ring. Without the proof, nothing does: an unproved build doesn’t check <code>requires</code> at all (§5.6, Pattern 1).</p>
 <h3 id="rule-6-linearity-doesnt-rule-out-leaks"><a class="header" href="#rule-6-linearity-doesnt-rule-out-leaks">Rule 6. Linearity doesn’t rule out leaks</a></h3>
 <p>This needs saying plainly, because it surprises people. Rattle’s documentation says linearity “doesn’t rule out a leak, since safe code can leave a linear value in a cycle of <code>Rc</code>s, a static or a <code>Slot</code>.”<sup class="footnote-reference" id="fr-m13-1"><a href="#footnote-m13">13</a></sup> Rattle made the same choice Rust made after the Leakpocalypse: a type rule that promises “every value is eventually consumed” would need to prevent reference cycles and global storage of linear values, and that costs too much.</p>
@@ -374,12 +385,12 @@ impl&lt;T&gt; Ring&lt;T&gt; {
 <p>There’s one architectural point worth noticing. Rattle’s borrow checker is <strong>untrusted</strong>. Its README says a mistake there “costs a good program or a missing proof, never a false theorem.”<sup class="footnote-reference" id="fr-m15-1"><a href="#footnote-m15">15</a></sup> That means <strong>linearity isn’t part of Rattle’s soundness argument.</strong> If the checker had a bug and let a linear value leak, no theorem would become false, because the theorems never claimed that values aren’t leaked (“Nothing rules out a leak”), and because the proofs are checked against the lowered MIR, which has no drops, whatever the borrow checker concluded.<sup class="footnote-reference" id="fr-m16-1"><a href="#footnote-m16">16</a></sup> Linearity is a guarantee <em>for the programmer</em>, enforced by a front-end analysis, not a premise the verifier depends on.</p>
 <p>My interpretation is that this is the right division of labor. Where Rattle <em>does</em> need “this obligation can’t be forgotten” for soundness, for example the obligation to wake up threads waiting on a lock, it tracks it in the <strong>program logic</strong> as ghost resources and debts (Chapter 10), and checks it with proofs. Linear types and the logic’s ghost accounting are two layers of the same idea. The type layer catches the obvious mistakes cheaply and early. The logic layer carries the guarantees that matter for the theorems.</p>
 <h2 id="56-patterns-what-linear-types-are-for"><a class="header" href="#56-patterns-what-linear-types-are-for">5.6 Patterns: what linear types are for</a></h2>
-<p>The author’s experiments and Rattle’s own standard library show several recurring patterns. Each is named and illustrated below.</p>
+<p>Our experiments and Rattle’s own standard library show several recurring patterns. Each is named and illustrated below.</p>
 <h3 id="pattern-1-obligations-you-must-clean-this-up"><a class="header" href="#pattern-1-obligations-you-must-clean-this-up">Pattern 1. Obligations: “you must clean this up”</a></h3>
 <p>This is the JSON stack from §5.1. A linear value stands for <em>unfinished work</em>: an open container, a half-written buffer, a pending transaction. The API offers a small set of functions that finish the work:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">impl Stack {
+<pre><code class="language-rattle">impl Stack {
     /// Ends a decode that closed every container.
     fn finish(self) requires { self.frames ≡ [] } { … }
 
@@ -388,38 +399,42 @@ impl&lt;T&gt; Ring&lt;T&gt; {
 }
 
 /// Every error path of the decoder goes through here.
-fn fail(stack: Stack, offset: usize, kind: ErrorKind) -&gt; Result&lt;Json, Error&gt; { … }</code></pre>
+fn fail(stack: Stack, offset: usize, kind: ErrorKind) -&gt; Result&lt;Json, Error&gt; { … }
+</code></pre>
 <p>The move checker guarantees that every exit from the decoder except a panic calls one of these. The contract on <code>finish</code> (<code>requires frames ≡ []</code>) says that only a <em>fully closed</em> stack may be finished. The type rule and the contract work as a pair. The type rule says “you must end it,” and the contract says “and here’s what a legal ending looks like.”</p>
 <p>The experiment shows exactly where that pair splits. Its mutant table lists eleven mutants of the real decoder, compiled with <code>rattle build --unproved</code>.<sup class="footnote-reference" id="fr-m17-1"><a href="#footnote-m17">17</a></sup> Seven were refused: five “forgot the stack” shapes (an early <code>return</code>, a <code>?</code>, a <code>_</code> pattern, a <code>_name</code> binding, which is no escape, and an <code>unwind</code> loop that ignored each popped frame), plus <code>#[derive(Drop)]</code> on <code>Frame</code> alone (the <code>Stack</code> stays linear) and on <code>Stack</code> alone (refused outright). Four were accepted. Two were expected: <code>#[derive(Drop)]</code> on both types, which simply turns linearity off, and removing a <code>drop</code> of a value whose type is droppable anyway. One added the <code>panic!</code> from Rule 4. The fourth, mutant m5, matters most: it replaced the body of <code>unwind</code> with a bare <code>self.finish()</code> on a non-empty stack. That still type-checks, because the stack <em>is</em> consumed, and an unproved build doesn’t check <code>finish</code>’s <code>requires</code>. The mutant passed all 281,036 self-checks. Its frames leaked instead: over a million rejected inputs, its maximum resident size was 704,856 KB, against 10,956 KB for the correct build. (A leak, not memory corruption: <code>destroy_empty</code> frees only the buffer.) With proofs on, the pair is whole. Rattle’s Bazel build of a safety-only variant of the crate proved <code>finish</code>’s <code>requires</code> at both of its call sites,<sup class="footnote-reference" id="fr-m18-1"><a href="#footnote-m18">18</a></sup> and the same build proved the decoder <code>#[total]</code>, which rules out the panicking path too.</p>
 <p>So linear types close the “forgot the stack” class even with proofs off. The “said it was empty when it wasn’t” class, and the panicking path, need the proof.</p>
 <h3 id="pattern-2-exactly-once-protocols-replies-and-transactions"><a class="header" href="#pattern-2-exactly-once-protocols-replies-and-transactions">Pattern 2. Exactly-once protocols: replies and transactions</a></h3>
-<p>A second experiment, the author’s concurrency experiment (unpublished), models a server’s request handling and database transactions with linear tokens:</p>
+<p>A second experiment, our concurrency experiment (unpublished), models a server’s request handling and database transactions with linear tokens:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">pub struct ReplyToken { req_id: u64 }      // no Drop, no Clone, no Copy
+<pre><code class="language-rattle">pub struct ReplyToken { req_id: u64 }      // no Drop, no Clone, no Copy
 
 pub fn begin_request(req_id: u64) -&gt; ReplyToken { … }
 pub fn send_reply(tok: ReplyToken, status: u16) -&gt; ReplyReceipt {
     let ReplyToken { req_id } = tok;       // consumes the token
     …
-}</code></pre>
+}
+</code></pre>
 <p><code>TxToken</code> follows the same shape, with <code>begin_tx</code>, <code>commit_tx</code> and <code>abort_tx</code>. Together they give the two halves of “exactly once”:</p>
 <ul>
 <li>
 <p><strong>At most once</strong> comes from moves. Replying twice, or committing and then aborting, uses a moved value:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">let tx = begin_tx(tx_id);
+<pre><code class="language-rattle">let tx = begin_tx(tx_id);
 let o1 = commit_tx(tx);
-let o2 = abort_tx(tx);   // error: this value may have been moved</code></pre>
+let o2 = abort_tx(tx);   // error: this value may have been moved
+</code></pre>
 </li>
 <li>
 <p><strong>At least once</strong> comes from linearity. Returning early without replying or committing loses the token:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">let tx = begin_tx(tx_id);
+<pre><code class="language-rattle">let tx = begin_tx(tx_id);
 if !valid { return None; }   // error: a value that can't be dropped is lost here
-Some(commit_tx(tx))</code></pre>
+Some(commit_tx(tx))
+</code></pre>
 </li>
 </ul>
 <p>Six deliberately broken programs in that experiment (double reply, double commit, dropped reply, dropped transaction, dropped lock token, and a wrong lock order) were compiled with the real compiler (<code>rattle build --unproved</code>). Every one was refused, with the messages shown.<sup class="footnote-reference" id="fr-m19-1"><a href="#footnote-m19">19</a></sup> Ordinary Rust gives you only the first half. The second half, “you must reply,” is the part that prevents hung requests and transactions that are left open by accident.</p>
@@ -428,11 +443,12 @@ Some(commit_tx(tx))</code></pre>
 <p>The same experiment encodes lock <em>levels</em> as linear capability tokens:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">pub struct Level1 { level: u8 }   // linear
+<pre><code class="language-rattle">pub struct Level1 { level: u8 }   // linear
 pub struct Level2 { level: u8 }   // linear
 
 pub fn acquire_hub(_held: &amp;Level1) -&gt; Level2 { … }   // need level 1 to take level 2
-pub fn release_hub(tok: Level2) { let Level2 { level: _ } = tok; }</code></pre>
+pub fn release_hub(tok: Level2) { let Level2 { level: _ } = tok; }
+</code></pre>
 <p>To take the “hub” lock you must show (by borrowing) that you hold a level-1 token. To release it you must hand its token back. Passing the wrong capability is an ordinary type error: the experiment’s bad-lock-order program passes a <code>&amp;Level2</code> where a <code>&amp;Level1</code> is expected, and is refused with <code>expected &amp;Level1, found &amp;Level2</code>. Forgetting to release is a linearity error.</p>
 <p>That is less than “lock order is enforced”, and it’s worth being exact about the gap. The tokens aren’t tied to any mutex. <code>acquire_app</code> needs only a <code>&amp;Level0</code>, and the root token stays alive throughout, so calling <code>acquire_app(&amp;l0)</code> <em>after</em> <code>acquire_hub(&amp;l1)</code> compiles, even though it takes level 1 while holding level 2. Release order isn’t enforced either: <code>release_app(l1)</code> before <code>release_hub(l2)</code> compiles, because the <code>&amp;l1</code> borrow ended when <code>acquire_hub</code> returned. And the crate’s own skip-level helpers (<code>acquire_hub_root(&amp;Level0)</code>, <code>acquire_queue_app(&amp;Level1)</code>) show that the API means “you hold <em>some</em> lower token”, not “you are currently at the highest level”. Vault’s keys were flow-sensitive sets of held keys, which these tokens aren’t. Plain structs give you the <em>capability</em> half of Vault’s idea, not its tracking of what is held now.</p>
 <p>For real ordering, Rattle’s standard library has <code>Mutex&lt;T, Leveled&gt;</code>. It gives locks numeric levels, and the <em>program logic</em> proves “that your code takes locks from the highest level to the lowest and releases every guard” (Chapter 10).<sup class="footnote-reference" id="fr-m20-1"><a href="#footnote-m20">20</a></sup> Note that it orders levels downward, while the toy tokens count upward. The token pattern is a lightweight, proof-free check on which capability you pass, usable in any Rust-like language with linear types, not an approximation of that proof.</p>
@@ -440,31 +456,34 @@ pub fn release_hub(tok: Level2) { let Level2 { level: _ } = tok; }</code></pre>
 <p>A function that takes ownership and <em>might fail</em> has a problem: what happens to the argument if it fails? With affine types the answer is usually “it’s dropped.” With linear types that’s not allowed, so the function has to <strong>return the value to its caller</strong>:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">/// Pushes `frame`, or, when `limit` frames are already open,
+<pre><code class="language-rattle">/// Pushes `frame`, or, when `limit` frames are already open,
 /// gives it back unchanged. The caller then owns the frame again.
 fn push(&amp;mut self, frame: Frame) -&gt; Result&lt;(), Frame&gt;
-    ensures full { … result ≡ Err back → back ≡ frame … }</code></pre>
+    ensures full { … result ≡ Err back → back ≡ frame … }
+</code></pre>
 <p>The <code>Err</code> case carries the <code>Frame</code> back. The contract even proves it’s the <em>same</em> frame, unchanged. Rust has a few APIs in this style, such as <code>Rc::try_unwrap</code> and <code>Arc::try_unwrap</code>, which return the value on failure, and the unstable <code>Vec::push_within_capacity</code>. With linear types the style becomes mandatory, and you can’t accidentally write the version that drops the argument.</p>
 <h3 id="pattern-5-promises-that-must-be-kept"><a class="header" href="#pattern-5-promises-that-must-be-kept">Pattern 5. Promises that must be kept</a></h3>
 <p>Rattle’s own standard library uses linearity for one of its subtlest jobs: making waiting on a condition variable <em>provably terminating</em>. In <code>std::sync::promise</code>, calling <code>Condvar::promise</code> returns a triple:</p>
 <div class="snippet-tag">Checked: quoted from <code>rattle/library/std/src/sync/promise.rt</code></div>
 
-<pre><code class="language-rust">pub fn promise&lt;'a, B&gt;(&amp;'a mut self, brand: Brand&lt;B&gt;) -&gt; (Promise&lt;'a, B&gt;, Waiter&lt;'a, B&gt;, Flag&lt;B&gt;)</code></pre>
+<pre><code class="language-rattle">pub fn promise&lt;'a, B&gt;(&amp;'a mut self, brand: Brand&lt;B&gt;) -&gt; (Promise&lt;'a, B&gt;, Waiter&lt;'a, B&gt;, Flag&lt;B&gt;)
+</code></pre>
 <p><code>Waiter</code> and <code>Flag</code> implement <code>Drop</code>. <strong><code>Promise</code> doesn’t.</strong> It’s linear. The only ways to consume it are to keep it, with <code>notify_all(self, flag)</code>, or to hand it to a new thread with <code>spawn</code>. The module’s documentation says “the thread has a debt at the brand’s level until it notifies.”<sup class="footnote-reference" id="fr-m21-1"><a href="#footnote-m21">21</a></sup> The type checker makes sure the <code>Promise</code> value isn’t casually forgotten. The program logic tracks the matching <em>ghost</em> debt, and uses it to prove that every waiter is eventually woken.</p>
 <p>This example shows the two layers from §5.5 working together. The value-level <code>Promise</code> is a handle the programmer can see. The logic-level debt is what the termination proof relies on. As the logic’s documentation notes, if a guard is deliberately leaked “its promise can be forsaken”.<sup class="footnote-reference" id="fr-m22-1"><a href="#footnote-m22">22</a></sup> The logic accounts for that case explicitly instead of assuming it away.</p>
 <h3 id="pattern-6-typestate"><a class="header" href="#pattern-6-typestate">Pattern 6. Typestate</a></h3>
 <p>Combine Patterns 2 and 4 and you get typestate. Each state is a separate linear type, and each transition consumes one state and returns the next:</p>
 <div class="snippet-tag">Excerpt: not compiled on its own</div>
 
-<pre><code class="language-rust">struct Connecting { … }   // linear
+<pre><code class="language-rattle">struct Connecting { … }   // linear
 struct Open { … }         // linear
 #[derive(Drop)]
 struct Closed;            // droppable
 
 fn connect(c: Connecting) -&gt; Result&lt;Open, (Connecting, Error)&gt; { … }
 fn send(o: Open, msg: &amp;[u8]) -&gt; Open { … }
-fn close(o: Open) -&gt; Closed { … }</code></pre>
-<p>This one is a sketch: none of the author’s experiments compiled it.</p>
+fn close(o: Open) -&gt; Closed { … }
+</code></pre>
+<p>This one is a sketch: none of our experiments compiled it.</p>
 <p>You can’t send on a closed connection, because you don’t have an <code>Open</code> anymore. You can’t forget to close, because you can’t drop an <code>Open</code>. Strom and Yemini’s 1986 typestate needed a dedicated analysis to do this. Linear types give it to you with ordinary structs.</p>
 <h2 id="57-the-costs"><a class="header" href="#57-the-costs">5.7 The costs</a></h2>
 <p>Linear types aren’t free, and Rattle’s documentation is frank about the rough edges.</p>
@@ -488,7 +507,7 @@ fn close(o: Open) -&gt; Closed { … }</code></pre>
 <li>The idea passed through Wadler’s in-place updates, Clean’s uniqueness types, typestate, Cyclone and Vault, session types, Rust’s affine ownership and its 2015 decision that leaks are safe, Linear Haskell’s linear arrows, and Move’s abilities. Rattle’s “linear unless <code>Drop</code>” is closest to Move.</li>
 <li>Rattle’s rules: types and type parameters are linear by default. Containers are droppable only if their contents are. A type with a linear field can’t have a destructor. Every normal exit, including early returns, <code>?</code> and every match arm, must consume each linear value. A panic is the exception: nothing unwinds, so a value live at a <code>panic!</code> is abandoned with the process, and only <code>#[total]</code> or <code>#[never_panics]</code> proofs rule that path out. <code>for</code> and <code>await</code> are restricted accordingly.</li>
 <li>It’s implemented by reusing move analysis: where drop glue would go for a non-<code>Drop</code> type, report an error instead. It’s cheap in Rattle because nothing unwinds. It lives in Rattle’s <em>untrusted</em> borrow checker. Linearity protects programmers, and the verifier doesn’t rely on it.</li>
-<li>The main uses are obligations, exactly-once protocols, capability tokens, give-back-on-failure, kept promises and typestate. The author’s experiments confirmed refusals for obligations, exactly-once tokens, capability tokens and (through one mutant) give-back-on-failure, even with proofs switched off. The promise and typestate examples follow from the same rules but weren’t run.</li>
+<li>The main uses are obligations, exactly-once protocols, capability tokens, give-back-on-failure, kept promises and typestate. Our experiments confirmed refusals for obligations, exactly-once tokens, capability tokens and (through one mutant) give-back-on-failure, even with proofs switched off. The promise and typestate examples follow from the same rules but weren’t run.</li>
 <li>With proofs off, the type rule and the contract come apart: a decoder that finished a non-empty stack compiled, passed its self-check and leaked about 700 MB. Only the proof of <code>finish</code>’s <code>requires</code> closes that.</li>
 <li>Linearity prevents <em>forgetting</em>, not deliberate leaks and not non-termination. Liveness needs the logic.</li>
 </ul>
@@ -517,7 +536,7 @@ fn close(o: Open) -&gt; Closed { … }</code></pre>
 <li>D. Marshall, M. Vollmer and D. Orchard, “Linearity and Uniqueness: An Entente Cordiale,” ESOP 2022.</li>
 <li>On Rust and leaks: the 2015 discussions of <code>thread::scoped</code> and the safety of <code>mem::forget</code> (RFC 1066).</li>
 <li>Rattle sources: <code>rattle/docs/GUIDE.md</code> and <code>REFERENCE.md</code> (“A type is linear unless it has <code>Drop</code>”), <code>rattle/compiler/borrowck/README.md</code>, <code>rattle/tests/programs/linear/src/main.rt</code>, <code>rattle/library/std/src/sync/promise.rt</code>, <code>rattle/library/std/README.md</code>, <code>rattle/docs/REFERENCE.md</code> (“A panic aborts”).</li>
-<li>The author’s experiments (unpublished): the verified JSON decoder experiment (its notes, source, deliberately broken programs, mutant table and proof status notes) and the concurrency experiment (its source, deliberately broken programs and proof status notes).</li>
+<li>Our experiments (unpublished): the verified JSON decoder experiment (its notes, source, deliberately broken programs, mutant table and proof status notes) and the concurrency experiment (its source, deliberately broken programs and proof status notes).</li>
 </ul>
 <h2 id="notes"><a class="header" href="#notes">Notes</a></h2>
 <hr>
@@ -532,7 +551,7 @@ fn close(o: Open) -&gt; Closed { … }</code></pre>
 <p>The run was on 2026-12-18, with a stage-2 build of the compiler. The first attempt was refused for a different reason: <code>`Stack` is less visible than the item that shows it</code> (the message is in <code>rattle/compiler/resolve/src/error.rt:440</code>). Rattle makes a private type in a public signature a hard error, where rustc only lints, and that error stopped the build before the linearity check ran. The three linearity errors appeared once <code>Stack</code> was made <code>pub</code>. <a href="#fr-m3-1">↩</a></p>
 </li>
 <li id="footnote-m4">
-<p>From the author’s decoder experiment (unpublished). <a href="#fr-m4-1">↩</a></p>
+<p>From our decoder experiment (unpublished). <a href="#fr-m4-1">↩</a></p>
 </li>
 <li id="footnote-m5">
 <p>From the decoder experiment’s mutant table (unpublished). <a href="#fr-m5-1">↩</a></p>
@@ -571,13 +590,13 @@ fn close(o: Open) -&gt; Closed { … }</code></pre>
 <p>“Nothing rules out a leak”: <code>rattle/logic/guarantees/README.md:43</code>, and the same words in <code>rattle/logic/README.md:132</code>. That MIR has no drops: <code>rattle/logic/semantics/README.md:18</code>. <a href="#fr-m16-1">↩</a></p>
 </li>
 <li id="footnote-m17">
-<p>The mutant table, the self-check count and the resident-size measurements are from the author’s decoder experiment (unpublished). <a href="#fr-m17-1">↩</a></p>
+<p>The mutant table, the self-check count and the resident-size measurements are from our decoder experiment (unpublished). <a href="#fr-m17-1">↩</a></p>
 </li>
 <li id="footnote-m18">
 <p>According to the decoder experiment’s proof status notes (unpublished). <a href="#fr-m18-1">↩</a></p>
 </li>
 <li id="footnote-m19">
-<p>From the author’s concurrency experiment (unpublished). <a href="#fr-m19-1">↩</a></p>
+<p>From our concurrency experiment (unpublished). <a href="#fr-m19-1">↩</a></p>
 </li>
 <li id="footnote-m20">
 <p><code>rattle/docs/GUIDE.md:250</code>. <a href="#fr-m20-1">↩</a></p>
@@ -595,30 +614,32 @@ fn close(o: Open) -&gt; Closed { … }</code></pre>
 
                     </main>
 
-                    <nav class="nav-wrapper" aria-label="Page navigation">
-                        <!-- Mobile navigation buttons -->
-                            <a rel="prev" href="ch04.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
-                            </a>
+                    <div class="page-end">
+                        <nav class="page-turn" aria-label="Page navigation">
+                            <a rel="prev" href="ch04.html" class="nav-chapters previous" aria-keyshortcuts="Left"><small>Previous</small><span>Threads and what each one has seen</span></a>
+                            <a rel="next prefetch" href="ch06.html" class="nav-chapters next" aria-keyshortcuts="Right"><small>Next</small><span>Generics without copies</span></a>
+                        </nav>
 
-                            <a rel="next prefetch" href="ch06.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
-                            </a>
+                        <p class="contribute">
+                            <span>Something wrong or unclear on this page?</span>
+                            <a href="https://github.com/jsl/rattle-book/edit/main/src/ch05.md" rel="edit">Suggest an edit</a>
+                            <a href="https://github.com/jsl/rattle-book/issues/new?body=Page%3A%20ch05.md%0A%0A">Report a problem</a>
+                        </p>
 
-                        <div style="clear: both"></div>
-                    </nav>
+                        <footer class="site-footer">
+                            <p class="made-by">Written by AI agents. Directed by Justin Leitgeb. <a href="about.html">Who made this book</a></p>
+                            <ul>
+                                <li><a href="download.html">EPUB and PDF</a></li>
+                                <li><a href="https://rattleshed.dev/">Rattle Shed</a></li>
+                                <li><a href="https://github.com/jsl/rattle-book">GitHub</a></li>
+                                <li><a href="https://x.com/justinleitgeb">Justin on X</a></li>
+                                <li class="sponsor"><a href="https://www.stackbuilders.com/">by <img src="images/stackbuilders.svg" width="107" height="24" alt="Stack Builders"></a></li>
+                            </ul>
+                            <p class="independent">An independent book, not affiliated with or endorsed by Anthropic or the Rattle Foundation. Text: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+                        </footer>
+                    </div>
                 </div>
             </div>
-
-            <nav class="nav-wide-wrapper" aria-label="Page navigation">
-                    <a rel="prev" href="ch04.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
-                    </a>
-
-                    <a rel="next prefetch" href="ch06.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
-                    </a>
-            </nav>
 
         </div>
 
@@ -644,6 +665,7 @@ fn close(o: Open) -&gt; Closed { … }</code></pre>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
+        <script src="theme/rattle-highlight/rattle-highlight-37fbb5ae.js"></script>
 
 
 

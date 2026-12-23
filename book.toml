@@ -1,7 +1,7 @@
 [book]
-title = "Proofs All the Way Down: The Ideas Inside the Rattle Compiler"
-authors = ["Justin Leitgeb"]
-description = "The core ideas in the Rattle compiler: their history, theory, and how Rattle realizes them."
+title = "Proofs All the Way Down: Learning Rattle, and the Ideas Inside Its Compiler"
+authors = ["AI agents, directed by Justin Leitgeb"]
+description = "Learn to write and prove Rattle programs, then see the ideas inside the compiler: their history, theory, and how Rattle realizes them."
 language = "en"
 src = "src"
 
@@ -12,8 +12,10 @@ create-missing = false
 [output.html]
 default-theme = "light"
 preferred-dark-theme = "navy"
-additional-css = ["theme/book.css"]
+additional-css = ["theme/rattle-highlight/rattle-highlight.css", "theme/book.css"]
+additional-js = ["theme/rattle-highlight/rattle-highlight.js"]
 git-repository-url = "https://github.com/jsl/rattle-book"
+edit-url-template = "https://github.com/jsl/rattle-book/edit/main/{path}"
 site-url = "/rattle-book/"
 no-section-label = true
 
@@ -26,6 +28,10 @@ enable = true
 
 [output.html.search]
 enable = true
+
+# The cover only repeats other pages' titles.
+[output.html.search.chapter]
+"cover.md" = { enable = false }
 
 [preprocessor.snippets]
 command = "python3 tools/snippets.py preprocess"

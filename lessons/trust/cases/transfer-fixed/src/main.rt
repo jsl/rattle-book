@@ -1,0 +1,20 @@
+struct Accounts {
+    from: u64,
+    to: u64,
+}
+
+#[total]
+fn transfer(from: u64, to: u64, amount: u64) -> Accounts
+    requires { amount ≤ from }
+    requires { from + to < 2 ^ 64 }
+    ensures sent { result.from + amount ≡ from }
+    ensures received { result.to ≡ to + amount }
+{
+    Accounts { from: from - amount, to: to + amount }
+}
+
+#[unconfined]
+fn main() {
+    let Accounts { from, to } = transfer(100, 20, 30);
+    println!("{} and {}", from, to);
+}

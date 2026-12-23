@@ -1,0 +1,49 @@
+{
+  "package": "bank",
+  "cases": {
+    "bank": {
+      "expect": "proved",
+      "prints": "Savings: 130\n"
+    },
+    "old-old": {
+      "expect": "refused",
+      "goals": [
+        "returns"
+      ]
+    },
+    "limit-lost": {
+      "expect": "proved",
+      "prints": "Balance: 130, limit: 0\n"
+    },
+    "limit-refused": {
+      "expect": "refused",
+      "goals": [
+        "returns-clause-limit"
+      ]
+    },
+    "limit": {
+      "expect": "proved",
+      "prints": "Balance: 130, limit: 500, available: 120\n"
+    },
+    "list": {
+      "expect": "proved",
+      "prints": "3\n"
+    },
+    "list-weak": {
+      "expect": "proved",
+      "prints": "3 0\n"
+    },
+    "cell": {
+      "expect": "proved",
+      "prints": "0\n"
+    },
+    "swap": {
+      "expect": "proved",
+      "prints": "2 1\n"
+    },
+    "transfer": {
+      "expect": "proved",
+      "prints": "70 and 50\n"
+    }
+  }
+}
